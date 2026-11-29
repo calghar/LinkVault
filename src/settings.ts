@@ -6,6 +6,7 @@ import { validateLinkNotesFolder } from "./link-notes/paths";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
+export type LinkNoteTagMode = "off" | "inherit" | "llm";
 
 export interface LinkVaultSettings {
 	// Knowledge Base
@@ -38,6 +39,8 @@ export interface LinkVaultSettings {
 	// Link notes
 	createLinkNotes: boolean;
 	linkNotesFolder: string;
+	linkNoteTags: LinkNoteTagMode;
+	tagPrompt: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -136,6 +139,15 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 
 	createLinkNotes: false,
 	linkNotesFolder: "Links",
+	linkNoteTags: "off",
+	tagPrompt: `Pick tags for this saved link from the list of existing tags. Use only tags from the list. Pick at most three, or none if no tag fits.
+
+Title: {{title}}
+Key points: {{keypoints}}
+
+Existing tags: {{tagList}}
+
+Reply ONLY with a JSON array of tags, for example ["tag-one","tag-two"]. Reply [] if none fit.`,
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -596,5 +608,39 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
+
+		new Setting(containerEl)
+			.setName("Link note tags")
+			.setDesc(
+				"Off writes no tags. Inherit copies the tags of the KB note the link was filed in. LLM asks the model to pick up to three. Only tags already used in the vault are written."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("off", "Off")
+					.addOption("inherit", "Inherit from KB note")
+					.addOption("llm", "Pick with the model")
+					.setValue(this.plugin.settings.linkNoteTags)
+					.onChange(async (value) => {
+						this.plugin.settings.linkNoteTags = value as LinkNoteTagMode;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Tag prompt")
+			.setDesc(
+				"Prompt for the model tag mode. Must return a JSON array of tags. Variables: {{title}}, {{keypoints}}, {{tagList}}"
+			)
+			.addTextArea((text) => {
+				text.inputEl.rows = 8;
+				text.inputEl.cols = 50;
+				text.inputEl.addClass("linkvault-prompt");
+				text.setPlaceholder(DEFAULT_SETTINGS.tagPrompt)
+					.setValue(this.plugin.settings.tagPrompt)
+					.onChange(async (value) => {
+						this.plugin.settings.tagPrompt = value;
+						await this.plugin.saveSettings();
+					});
+			});
 	}
 }

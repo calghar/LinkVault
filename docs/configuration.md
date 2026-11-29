@@ -77,6 +77,10 @@ All prompts are customisable with template variables:
 | File match prompt | `{{title}}`, `{{keypoints}}`, `{{fileList}}` |
 | Section match prompt | `{{title}}`, `{{keypoints}}`, `{{sectionList}}`, `{{targetFile}}` |
 | New note prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{fileList}}` |
+| Tag prompt | `{{title}}`, `{{keypoints}}`, `{{tagList}}` — must return a JSON array of tags |
+
+The tag prompt sits in the "Link notes" block and runs only when **Link note tags** is "Pick with
+the model". `{{tagList}}` is the 50 most used tags in the vault. See [Link notes](link-notes.md).
 
 An unrecognised `{{variable}}` is left in the prompt verbatim rather than replaced with
 nothing, so a typo is visible in the raw request under **Debug mode**.
