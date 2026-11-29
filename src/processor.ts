@@ -21,6 +21,7 @@ import {
 	findDuplicate,
 } from "./vault";
 import { parseMatchReply } from "./match";
+import { createLinkNote } from "./link-notes/note";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -463,7 +464,29 @@ export async function processLink(
 		}
 	}
 
-	if (settings.afterProcessing === "trash") {
+	// Written last and best-effort: the row stays, and a failure keeps the Inbox note.
+	let linkNoteFailed = false;
+	if (settings.createLinkNotes) {
+		try {
+			await createLinkNote(app, settings, {
+				url,
+				title: metadata.title,
+				summary: metadata.keypoints,
+				why: typeof fm?.why === "string" ? fm.why : "",
+				kind: metadata.kind,
+				field: metadata.domain,
+				kbNote: targetFileName,
+			});
+		} catch (err) {
+			linkNoteFailed = true;
+			console.error(LOG_PREFIX, "Link note failed:", err);
+			new Notice(
+				`LinkVault: link saved, but no link note was created — kept ${file.basename} in ${settings.inboxFolder}.`
+			);
+		}
+	}
+
+	if (settings.afterProcessing === "trash" && !linkNoteFailed) {
 		await trashFile(app, file);
 	}
 

@@ -1,5 +1,6 @@
 import { App, TFile, TFolder, Notice, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
+import { isInsideFolder } from "./link-notes/paths";
 
 export function getKBFiles(
 	app: App,
@@ -23,11 +24,13 @@ export function getKBFiles(
 	const files: TFile[] = [];
 	collectMarkdownFiles(folder, files);
 
+	// Link notes are never KB notes, even if kbFolder is later edited to contain them.
 	return files.filter(
 		(f) =>
 			!exclusions.has(
 				f.basename.toLowerCase()
-			)
+			) &&
+			!(settings.createLinkNotes && isInsideFolder(f.path, settings.linkNotesFolder))
 	);
 }
 
@@ -384,7 +387,7 @@ function escapeTableCell(value: string): string {
 	return value.replaceAll("|", String.raw`\|`).replaceAll("\n", " ");
 }
 
-function escapeMarkdownUrl(url: string): string {
+export function escapeMarkdownUrl(url: string): string {
 	return url.replaceAll(")", "%29");
 }
 

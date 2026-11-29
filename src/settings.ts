@@ -2,6 +2,7 @@ import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidia
 import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
+import { validateLinkNotesFolder } from "./link-notes/paths";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
@@ -33,6 +34,10 @@ export interface LinkVaultSettings {
 
 	// Debug
 	debugMode: boolean;
+
+	// Link notes
+	createLinkNotes: boolean;
+	linkNotesFolder: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -128,6 +133,9 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 
 	contentTruncateChars: 3000,
 	debugMode: false,
+
+	createLinkNotes: false,
+	linkNotesFolder: "Links",
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -549,6 +557,42 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.debugMode)
 					.onChange(async (value) => {
 						this.plugin.settings.debugMode = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl).setName("Link notes").setHeading();
+
+		new Setting(containerEl)
+			.setName("Create link notes")
+			.setDesc(
+				"Write one note per filed link, with properties, into the link notes folder."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.createLinkNotes)
+					.onChange(async (value) => {
+						this.plugin.settings.createLinkNotes = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		const folderDesc = "Folder for link notes. Must be outside the KB and inbox folders.";
+		const folderSetting = new Setting(containerEl)
+			.setName("Link notes folder")
+			.setDesc(folderDesc)
+			.addText((text) =>
+				text
+					.setPlaceholder(DEFAULT_SETTINGS.linkNotesFolder)
+					.setValue(this.plugin.settings.linkNotesFolder)
+					.onChange(async (value) => {
+						const error = validateLinkNotesFolder({
+							...this.plugin.settings,
+							linkNotesFolder: value,
+						});
+						folderSetting.setDesc(error ?? folderDesc);
+						if (error) return;
+						this.plugin.settings.linkNotesFolder = value;
 						await this.plugin.saveSettings();
 					})
 			);
