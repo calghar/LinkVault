@@ -23,6 +23,8 @@ import {
 import { parseMatchReply } from "./match";
 
 const LOG_PREFIX = "[LinkVault]";
+const DONE_NOTICE_MS = 5000;
+const DONE_NOTICE_DEBUG_MS = 10000;
 
 export interface ExtractedMetadata {
 	title: string;
@@ -361,6 +363,52 @@ export async function processLink(
 		return;
 	}
 
+	reportOutcome(settings, await processInboxNote(app, settings, file));
+}
+
+export type Outcome =
+	| { kind: "filed"; title: string; target: string; section: string }
+	| { kind: "duplicate"; existing: string }
+	| { kind: "left-unnamed"; title: string }
+	| { kind: "no-kb-files" }
+	| { kind: "match-error"; message: string };
+
+// Maps an outcome to the notice processLink has always shown for it.
+function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
+	switch (outcome.kind) {
+		case "filed": {
+			const msg = `"${outcome.title}" -> ${outcome.target} > ${outcome.section}`;
+			new Notice(msg, settings.debugMode ? DONE_NOTICE_DEBUG_MS : DONE_NOTICE_MS);
+			log(settings, "Done:", msg);
+			return;
+		}
+		case "duplicate":
+			new Notice(
+				`LinkVault: already filed in ${outcome.existing} — nothing written.`
+			);
+			return;
+		case "left-unnamed":
+			new Notice(
+				`LinkVault: could not name a note for "${outcome.title}" — left in ${settings.inboxFolder}.`
+			);
+			return;
+		case "no-kb-files":
+			new Notice(
+				`LinkVault: no KB notes found in "${settings.kbFolder}".`
+			);
+			return;
+		case "match-error":
+			new Notice(`LinkVault: ${outcome.message}`);
+			return;
+	}
+}
+
+// Core of processLink for one Inbox note: reports what happened, shows only progress notices.
+export async function processInboxNote(
+	app: App,
+	settings: LinkVaultSettings,
+	file: TFile
+): Promise<Outcome> {
 	const noteContent = await app.vault.cachedRead(file);
 	const cache = app.metadataCache.getFileCache(file);
 	const fm = cache?.frontmatter;
@@ -379,33 +427,23 @@ export async function processLink(
 	log(settings, "Extracted metadata:", metadata);
 
 	const kbFiles = getKBFiles(app, settings);
-	if (kbFiles.length === 0) {
-		new Notice(
-			`LinkVault: no KB notes found in "${settings.kbFolder}".`
-		);
-		return;
-	}
+	if (kbFiles.length === 0) return { kind: "no-kb-files" };
 
 	let choice: FileChoice;
 	try {
 		choice = await chooseKBFile(app, provider, settings, metadata, kbFiles);
 	} catch (err) {
-		new Notice(
-			`LinkVault: ${err instanceof Error ? err.message : String(err)}`
-		);
-		return;
+		return {
+			kind: "match-error",
+			message: err instanceof Error ? err.message : String(err),
+		};
 	}
 
 	// Before anything is created or written: a URL already in the KB needs no target at all,
 	// and checking here means a duplicate never leaves an empty new note behind.
 	if (url.length > 0) {
 		const duplicate = await findDuplicate(app, settings, url);
-		if (duplicate) {
-			new Notice(
-				`LinkVault: already filed in ${duplicate.basename} — nothing written.`
-			);
-			return;
-		}
+		if (duplicate) return { kind: "duplicate", existing: duplicate.basename };
 	}
 
 	let targetFile: TFile;
@@ -425,12 +463,7 @@ export async function processLink(
 		);
 
 		// The one case that still leaves a link unfiled: no usable name could be produced.
-		if (note === null) {
-			new Notice(
-				`LinkVault: could not name a note for "${metadata.title}" — left in ${settings.inboxFolder}.`
-			);
-			return;
-		}
+		if (note === null) return { kind: "left-unnamed", title: metadata.title };
 
 		({ targetFile, createdNew } = await createKBFile(
 			app, settings, note, kbFiles
@@ -467,7 +500,10 @@ export async function processLink(
 		await trashFile(app, file);
 	}
 
-	const msg = `"${metadata.title}" -> ${targetFileName} > ${sectionName}`;
-	new Notice(msg, settings.debugMode ? 10000 : 5000);
-	log(settings, "Done:", msg);
+	return {
+		kind: "filed",
+		title: metadata.title,
+		target: targetFileName,
+		section: sectionName,
+	};
 }

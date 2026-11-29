@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Internal
 
+- Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices
 - Added `src/rules.ts`, a parser and matcher for routing rules, not yet used by the pipeline
 
 ### Planned
