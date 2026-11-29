@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - **Confirm before filing** setting (`Off` by default): `New notes` asks before a new note is created, and `All` also lets you change the section, title and key points before anything is written; cancel leaves the note in the Inbox, and a batch defers such notes as `needs confirmation`
 
+- Added an optional review note that records bare-name matches, section fallbacks and links left in Inbox
+
 ### Internal
 
 - Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices

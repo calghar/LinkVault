@@ -3,6 +3,7 @@ import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 import { parseRules } from "./rules";
+import { reviewPathAllowed } from "./review";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
@@ -40,6 +41,7 @@ export interface LinkVaultSettings {
 	detectBadPages: boolean;
 	routingRules: string;
 	confirmFiling: "off" | "new-notes" | "all";
+	reviewNotePath: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -140,6 +142,7 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 	detectBadPages: false,
 	routingRules: "",
 	confirmFiling: "off",
+	reviewNotePath: "",
 };
 
 const ROUTING_RULES_DESC =
@@ -619,6 +622,26 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.confirmFiling)
 					.onChange(async (value) => {
 						this.plugin.settings.confirmFiling = value as LinkVaultSettings["confirmFiling"];
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Review note")
+			.setDesc(
+				"Path of a note that lists bare-name matches, section fallbacks, missing rule sections and links left in the inbox. Empty turns it off. A path inside the knowledge base or inbox folder is refused."
+			)
+			.addText((text) =>
+				text
+					.setPlaceholder("Review.md")
+					.setValue(this.plugin.settings.reviewNotePath)
+					.onChange(async (value) => {
+						const { kbFolder, inboxFolder } = this.plugin.settings;
+						if (!reviewPathAllowed(value, kbFolder, inboxFolder)) {
+							new Notice("LinkVault: the review note cannot be inside the knowledge base or inbox folder.");
+							return;
+						}
+						this.plugin.settings.reviewNotePath = value;
 						await this.plugin.saveSettings();
 					})
 			);

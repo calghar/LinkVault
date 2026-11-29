@@ -98,6 +98,10 @@ export function createFakeApp(files: Record<string, string>): FakeApp {
 				}
 				return Promise.resolve(add(path, content));
 			},
+			createFolder: (path: string) => {
+				folderFor(`${path}/x`);
+				return Promise.resolve();
+			},
 			modify: (file: TFile, content: string) => {
 				read(file);
 				text.set(file.path, content);

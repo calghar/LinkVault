@@ -122,6 +122,26 @@ Cancel or close the dialog and the note stays in the Inbox with the reason `canc
 is created, written or trashed. The dialog is for **Process link to KB** only. A batch never asks:
 a note that would need an answer stays in the Inbox as `needs confirmation`.
 
+## Review note
+
+**Review note** (Capture settings) is a path such as `Review.md`. It is empty by default, and
+nothing is written then. A path inside the KB or Inbox folder is refused.
+
+Each item below appends one line, in single-note and batch runs. The note is created if absent,
+and existing lines are never changed.
+
+- a file matched by a bare name instead of `MATCH:`
+- a section fallback (`no clear section`)
+- a rule section that does not exist (`rule section missing`)
+- a note left in the Inbox, with the reason
+
+```
+- [ ] 2026-11-29 [[Tools-Resources#Talks & Videos]] "Cluster audit" <https://example.com/a> — bare-name match
+- [ ] 2026-11-29 [[Inbox/05-thin-clip]] "Just a moment..." <https://example.com/b> — blocked page: just a moment
+```
+
+A clean filing and a duplicate write no line.
+
 ## Duplicate links
 
 Before writing, LinkVault checks whether the URL is already filed anywhere in your KB — not

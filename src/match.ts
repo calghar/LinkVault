@@ -9,7 +9,7 @@
 //   NONE            no candidate fits and nothing is proposed
 
 export type MatchReply =
-	| { kind: "match"; name: string }
+	| { kind: "match"; name: string; bare: boolean }
 	| { kind: "new"; name: string }
 	| { kind: "none" };
 
@@ -36,7 +36,7 @@ export function parseMatchReply(
 
 	if (upper.startsWith("MATCH:")) {
 		const found = findCandidate(line.slice(6).trim(), candidates);
-		return found ? { kind: "match", name: found } : { kind: "none" };
+		return found ? { kind: "match", name: found, bare: false } : { kind: "none" };
 	}
 
 	if (upper.startsWith("NEW:")) {
@@ -47,5 +47,5 @@ export function parseMatchReply(
 	if (upper === "NONE") return { kind: "none" };
 
 	const bare = findCandidate(line, candidates);
-	return bare ? { kind: "match", name: bare } : { kind: "none" };
+	return bare ? { kind: "match", name: bare, bare: true } : { kind: "none" };
 }
