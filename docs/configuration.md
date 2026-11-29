@@ -101,6 +101,32 @@ only when the reply names a file *exactly* — see that page for why.
 Editing a prompt opts it out of automatic updates: once its text differs from a shipped
 default, LinkVault treats it as yours and never replaces it.
 
+### Capture
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| Use clipper properties | Use Web Clipper properties in place of the extract call when possible | off |
+| Detect bad pages | Leave empty clips and block or error pages in the Inbox without calling the model | off |
+
+With **Use clipper properties** on, a note whose `title` is set and whose `description` is 20 or
+more characters and differs from the title (ignoring case) is filed with that title and the
+description, cut to the key-point limit, as its key points. The extract call is skipped.
+
+Otherwise the extract and new-note prompts' `{{content}}` starts with the `site`, `author`,
+`published`, `description`, `tags` and `highlights` properties that hold text or a list of text,
+then the note body, all within the content truncation limit. Other value types are ignored.
+
+With **Detect bad pages** on, a note is left in the Inbox, with no model call and whatever
+**After processing** says, when its body (frontmatter excluded) has:
+
+- fewer than 150 words and contains one of `just a moment`, `enable javascript and cookies`,
+  `verify you are human`, `access denied`, `page not found` or `sign in to continue`
+  (ignoring case). The notice says `blocked page: <phrase>`.
+- fewer than 25 words and no such phrase. The notice says `empty page`.
+
+A page of 150 words or more is never rejected. Short real pages can match, so the setting is off
+by default.
+
 ### Debug
 
 **Debug mode** logs every prompt and raw model reply to the developer console

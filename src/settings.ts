@@ -33,6 +33,10 @@ export interface LinkVaultSettings {
 
 	// Debug
 	debugMode: boolean;
+
+	// Capture
+	useClipperProperties: boolean;
+	detectBadPages: boolean;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -128,6 +132,9 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 
 	contentTruncateChars: 3000,
 	debugMode: false,
+
+	useClipperProperties: false,
+	detectBadPages: false,
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -534,6 +541,36 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 								num;
 							await this.plugin.saveSettings();
 						}
+					})
+			);
+
+		new Setting(containerEl).setName("Capture").setHeading();
+
+		new Setting(containerEl)
+			.setName("Use clipper properties")
+			.setDesc(
+				"Add the clipper's site, author, published, description, tags and highlights to the content sent to the model. A description of 20+ characters is filed as the key points with no extract call."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.useClipperProperties)
+					.onChange(async (value) => {
+						this.plugin.settings.useClipperProperties = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Detect bad pages")
+			.setDesc(
+				"Leave empty clips and block or error pages in the inbox without calling the model."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.detectBadPages)
+					.onChange(async (value) => {
+						this.plugin.settings.detectBadPages = value;
+						await this.plugin.saveSettings();
 					})
 			);
 
