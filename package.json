@@ -1,6 +1,6 @@
 {
 	"name": "linkvault",
-	"version": "1.6.2",
+	"version": "1.6.3",
 	"description": "Save and categorise links into your knowledge base using AI",
 	"main": "main.js",
 	"scripts": {

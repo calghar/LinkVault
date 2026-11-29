@@ -10,6 +10,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.
 
+## [1.6.3] - 2026-11-29
+
+### Added
+
+- Added `npm run lint:scanner`, which runs the Obsidian community scanner's configuration with no warnings allowed, and `npm run lint:fix`, which applies the automatic fixes; the pre-commit hook points at `lint:fix` when lint fails
+
+### Changed
+
+- Changed `eslint-plugin-obsidianmd` to `0.6.0`, and `npm run lint` now runs the scanner pass after the repository rules
+- Moved the `eval/` harness to `scripts/eval/`, so `npm run eval` and the paths in the docs use `scripts/eval/`
+
+### Fixed
+
+- Fixed the scanner's `prefer-create-el` warnings in `src/batch.ts`: the batch summary now uses `createDiv`
+- Fixed the scanner's unsafe-value, `fetch`, `global` and console warnings in the eval harness: the harness is no longer scanned as plugin code
+
 ## [1.6.2] - 2026-11-29
 
 ### Added
