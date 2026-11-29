@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added `newNotePrompt` to the prompt migration, with an empty superseded list
 - Documented the live test harness in `docs/development.md` and `scripts/live/README.md`
 - Refactored provider HTTP handling in `src/llm.ts` to share one request helper, with unchanged requests
+- Added an offline eval replay runner (`npm run eval`) that files cases from stored model replies and compares outcomes with a baseline
 
 ## [1.2.0] - 2026-08-08
 

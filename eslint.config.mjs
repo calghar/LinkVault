@@ -4,7 +4,7 @@ import obsidianmd from "eslint-plugin-obsidianmd";
 
 export default [
 	{
-		ignores: ["node_modules/**", "main.js", "esbuild.config.mjs"],
+		ignores: ["node_modules/**", "main.js", "esbuild.config.mjs", "eval/.out/**"],
 	},
 	{
 		files: ["src/**/*.ts"],
@@ -32,6 +32,14 @@ export default [
 	{
 		files: ["tests/**/*.ts"],
 		languageOptions: { parser: tsparser },
+		rules: js.configs.recommended.rules,
+	},
+	{
+		files: ["eval/**/*.ts"],
+		languageOptions: {
+			parser: tsparser,
+			globals: { console: "readonly", process: "readonly" },
+		},
 		rules: js.configs.recommended.rules,
 	},
 ];

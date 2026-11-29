@@ -1,0 +1,122 @@
+import { createHash } from "node:crypto";
+import { extractJSON } from "../src/processor";
+import { DEFAULT_SETTINGS } from "../src/settings";
+
+export interface EvalCase {
+	id: string;
+	title: string;
+	url: string;
+	content: string;
+	expectedNote: string | null;
+	expectedSection?: string | null;
+}
+
+export interface Outcome {
+	note: string | null;
+	section: string | null;
+}
+
+export interface StoredStep {
+	hash: string;
+	reply: string;
+}
+
+export interface CaseResult {
+	case: EvalCase;
+	outcome: Outcome;
+	prompts: string[];
+	replies: string[];
+	stale: string | null;
+}
+
+// declined = left in Inbox: right when no note is expected, a miss otherwise.
+export type Status = "correct" | "misrouted" | "declined";
+
+const CHARS_PER_TOKEN = 4;
+
+export function hashPrompt(prompt: string): string {
+	return createHash("sha256").update(prompt).digest("hex");
+}
+
+export function classify(c: EvalCase, outcome: Outcome): Status {
+	if (outcome.note === null) return "declined";
+	return outcome.note === c.expectedNote ? "correct" : "misrouted";
+}
+
+// Stale: a sent prompt differs from its recorded hash, or has no record. Unsent records are fine,
+// so editing a reply can change the flow and flip the outcome.
+export function staleReason(
+	prompts: string[],
+	steps: StoredStep[] | undefined
+): string | null {
+	if (!steps) return "no stored replies";
+	for (let i = 0; i < prompts.length; i++) {
+		if (i >= steps.length) return `step ${i + 1} has no stored reply`;
+		if (hashPrompt(prompts[i]) !== steps[i].hash) {
+			return `step ${i + 1} prompt changed`;
+		}
+	}
+	return null;
+}
+
+const JSON_STEPS = [DEFAULT_SETTINGS.extractPrompt, DEFAULT_SETTINGS.newNotePrompt];
+const MATCH_STEPS = [DEFAULT_SETTINGS.fileMatchPrompt, DEFAULT_SETTINGS.sectionMatchPrompt];
+
+const startsLike = (prompt: string, template: string): boolean =>
+	prompt.startsWith(template.split("{{")[0]);
+
+// JSON steps need parseable JSON; match steps need MATCH:/NEW:/NONE (a bare name is malformed).
+export function isMalformed(prompt: string, reply: string): boolean {
+	if (JSON_STEPS.some((t) => startsLike(prompt, t))) {
+		return extractJSON(reply) === null;
+	}
+	if (MATCH_STEPS.some((t) => startsLike(prompt, t))) {
+		return !/^(MATCH:|NEW:|NONE$)/i.test(reply.trim().split("\n")[0].trim());
+	}
+	return false;
+}
+
+export function summarize(results: CaseResult[]) {
+	const live = results.filter((r) => !r.stale);
+	const count = (status: Status) =>
+		live.filter((r) => classify(r.case, r.outcome) === status).length;
+	const sectioned = live.filter(
+		(r) =>
+			classify(r.case, r.outcome) === "correct" && r.case.expectedSection != null
+	);
+	const tokens = live
+		.flatMap((r) => r.prompts)
+		.reduce((sum, p) => sum + Math.ceil(p.length / CHARS_PER_TOKEN), 0);
+	const calls = live.reduce((sum, r) => sum + r.prompts.length, 0);
+	return {
+		cases: live.length,
+		stale: results.length - live.length,
+		correct: count("correct"),
+		misrouted: count("misrouted"),
+		declined: count("declined"),
+		declinedExpected: live.filter(
+			(r) => r.outcome.note === null && r.case.expectedNote === null
+		).length,
+		sectionHits: sectioned.filter((r) => r.outcome.section === r.case.expectedSection).length,
+		sectionTotal: sectioned.length,
+		malformed: live.filter((r) =>
+			r.replies.some((reply, i) => isMalformed(r.prompts[i] ?? "", reply))
+		).length,
+		callsPerLink: live.length ? calls / live.length : 0,
+		promptTokens: tokens,
+	};
+}
+
+// Ids of non-stale cases whose outcome differs from the baseline entry.
+export function diffBaseline(
+	results: CaseResult[],
+	baseline: Record<string, Outcome>
+): string[] {
+	return results
+		.filter((r) => !r.stale)
+		.filter((r) => {
+			const base = baseline[r.case.id];
+			return base?.note !== r.outcome.note || base?.section !== r.outcome.section;
+		})
+		.map((r) => r.case.id);
+}
