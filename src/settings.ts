@@ -5,6 +5,7 @@ import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
+export type ModelProfile = "standard" | "small";
 
 export interface LinkVaultSettings {
 	// Knowledge Base
@@ -30,6 +31,9 @@ export interface LinkVaultSettings {
 	sectionMatchPrompt: string;
 	newNotePrompt: string;
 	contentTruncateChars: number;
+
+	// Model profile
+	modelProfile: ModelProfile;
 
 	// Debug
 	debugMode: boolean;
@@ -128,6 +132,8 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 
 	contentTruncateChars: 3000,
 	debugMode: false,
+
+	modelProfile: "standard",
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -412,6 +418,23 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 							button.setDisabled(false);
 							button.setButtonText("Test connection");
 						}
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Model profile")
+			.setDesc(
+				"The small profile suits local models with 1 to 8 billion parameters. It swaps in prompts tuned for them, but only for prompts you have not edited."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("standard", "Standard")
+					.addOption("small", "Small local model")
+					.setValue(this.plugin.settings.modelProfile)
+					.onChange(async (value) => {
+						this.plugin.settings.modelProfile =
+							value as ModelProfile;
+						await this.plugin.saveSettings();
 					})
 			);
 

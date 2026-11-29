@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- Added the `modelProfile` setting (`standard` or `small`); `small` sends the small-model prompts for unedited extract and file match prompts
+
 ### Planned
 
 - **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.

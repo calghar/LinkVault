@@ -21,6 +21,7 @@ import {
 	findDuplicate,
 } from "./vault";
 import { parseMatchReply } from "./match";
+import { effectivePrompt } from "./profile";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -92,7 +93,9 @@ async function extractMetadata(
 	fallbackTitle: string
 ): Promise<ExtractedMetadata> {
 	try {
-		const prompt = renderPrompt(settings.extractPrompt, { content });
+		const prompt = renderPrompt(effectivePrompt(settings, "extractPrompt"), {
+			content,
+		});
 		const raw = await ask(provider, settings, prompt, "extract");
 		log(settings, "Extract raw response:", raw);
 
@@ -158,7 +161,7 @@ async function chooseKBFile(
 	);
 	log(settings, "Available KB files:", described);
 
-	const prompt = renderPrompt(settings.fileMatchPrompt, {
+	const prompt = renderPrompt(effectivePrompt(settings, "fileMatchPrompt"), {
 		title: metadata.title,
 		keypoints: routingSummary(metadata),
 		fileList: described.join("\n"),
@@ -200,7 +203,7 @@ async function deriveNewNote(
 	existingBasenames: string[]
 ): Promise<DerivedNote | null> {
 	try {
-		const prompt = renderPrompt(settings.newNotePrompt, {
+		const prompt = renderPrompt(effectivePrompt(settings, "newNotePrompt"), {
 			title: metadata.title,
 			keypoints: metadata.keypoints,
 			content,
@@ -321,7 +324,7 @@ async function matchSection(
 
 	let chosen: string | null = null;
 	try {
-		const prompt = renderPrompt(settings.sectionMatchPrompt, {
+		const prompt = renderPrompt(effectivePrompt(settings, "sectionMatchPrompt"), {
 			title: metadata.title,
 			keypoints: routingSummary(metadata),
 			sectionList: sections.join("\n"),

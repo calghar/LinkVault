@@ -101,6 +101,17 @@ only when the reply names a file *exactly* — see that page for why.
 Editing a prompt opts it out of automatic updates: once its text differs from a shipped
 default, LinkVault treats it as yours and never replaces it.
 
+### Model profile
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| Model profile | `standard` or `small` (local models of 1B to 8B parameters) | `standard` |
+
+`small` sends the shipped small-model prompt for the extract and file match steps, but only
+while the stored prompt still equals the shipped default. An edited prompt is sent as written in
+both profiles. Switching profile never rewrites a stored prompt, and a missing or unrecognised
+value behaves as `standard`.
+
 ### Debug
 
 **Debug mode** logs every prompt and raw model reply to the developer console
