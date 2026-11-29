@@ -1,4 +1,4 @@
-import { App, requestUrl } from "obsidian";
+import { App, requestUrl, type RequestUrlParam } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
 import { readApiKey } from "./secrets";
 
@@ -128,6 +128,33 @@ function resolveApiKey(app: App, providerName: string): string {
 	return key;
 }
 
+// One request: transport errors and non-200 statuses become LLMError; `pick` extracts the
+// reply text and a non-string result is a format error. Without `pick` it returns "".
+async function send<T = unknown>(
+	params: Omit<RequestUrlParam, "throw">,
+	name = "",
+	pick?: (json: T | undefined) => unknown
+): Promise<string> {
+	let response;
+	try {
+		response = await requestUrl({ ...params, throw: false });
+	} catch (err) {
+		throw classifyError(err);
+	}
+	if (response.status !== 200) {
+		throw parseErrorResponse(
+			response.status,
+			JSON.stringify(response.json ?? response.text)
+		);
+	}
+	if (!pick) return "";
+	const text = pick(response.json as T | undefined);
+	if (typeof text !== "string") {
+		throw new LLMError(`Unexpected ${name} response format.`, "server_error");
+	}
+	return text;
+}
+
 class AnthropicProvider implements LLMProvider {
 	constructor(
 		private readonly app: App,
@@ -143,10 +170,9 @@ class AnthropicProvider implements LLMProvider {
 
 	async ask(prompt: string): Promise<string> {
 		const apiKey = resolveApiKey(this.app, "Anthropic");
-		return withRetry(async () => {
-			let response;
-			try {
-				response = await requestUrl({
+		return withRetry(() =>
+			send<{ content?: { text?: string }[] }>(
+				{
 					url: `${this.baseUrl}/v1/messages`,
 					method: "POST",
 					headers: {
@@ -159,54 +185,29 @@ class AnthropicProvider implements LLMProvider {
 						max_tokens: this.settings.maxTokens,
 						messages: [{ role: "user", content: prompt }],
 					}),
-					throw: false,
-				});
-			} catch (err) {
-				throw classifyError(err);
-			}
-			if (response.status !== 200) {
-				throw parseErrorResponse(
-					response.status,
-					JSON.stringify(response.json ?? response.text)
-				);
-			}
-			const json = response.json as { content?: { text?: string }[] } | undefined;
-			const text = json?.content?.[0]?.text;
-			if (typeof text !== "string") {
-				throw new LLMError("Unexpected Anthropic response format.", "server_error");
-			}
-			return text;
-		});
+				},
+				"Anthropic",
+				(json) => json?.content?.[0]?.text
+			)
+		);
 	}
 
 	async testConnection(): Promise<boolean> {
 		const apiKey = resolveApiKey(this.app, "Anthropic");
-		let response;
-		try {
-			response = await requestUrl({
-				url: `${this.baseUrl}/v1/messages`,
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					"x-api-key": apiKey,
-					"anthropic-version": "2023-06-01",
-				},
-				body: JSON.stringify({
-					model: this.settings.model,
-					max_tokens: 1,
-					messages: [{ role: "user", content: "Hi" }],
-				}),
-				throw: false,
-			});
-		} catch (err) {
-			throw classifyError(err);
-		}
-		if (response.status !== 200) {
-			throw parseErrorResponse(
-				response.status,
-				JSON.stringify(response.json ?? response.text)
-			);
-		}
+		await send({
+			url: `${this.baseUrl}/v1/messages`,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"x-api-key": apiKey,
+				"anthropic-version": "2023-06-01",
+			},
+			body: JSON.stringify({
+				model: this.settings.model,
+				max_tokens: 1,
+				messages: [{ role: "user", content: "Hi" }],
+			}),
+		});
 		return true;
 	}
 }
@@ -219,10 +220,9 @@ class OllamaProvider implements LLMProvider {
 	}
 
 	async ask(prompt: string): Promise<string> {
-		return withRetry(async () => {
-			let response;
-			try {
-				response = await requestUrl({
+		return withRetry(() =>
+			send<{ response?: string }>(
+				{
 					url: `${this.host}/api/generate`,
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
@@ -238,43 +238,15 @@ class OllamaProvider implements LLMProvider {
 							num_predict: this.settings.maxTokens,
 						},
 					}),
-					throw: false,
-				});
-			} catch (err) {
-				throw classifyError(err);
-			}
-			if (response.status !== 200) {
-				throw parseErrorResponse(
-					response.status,
-					JSON.stringify(response.json ?? response.text)
-				);
-			}
-			const json = response.json as { response?: string } | undefined;
-			const text = json?.response;
-			if (typeof text !== "string") {
-				throw new LLMError("Unexpected Ollama response format.", "server_error");
-			}
-			return text;
-		});
+				},
+				"Ollama",
+				(json) => json?.response
+			)
+		);
 	}
 
 	async testConnection(): Promise<boolean> {
-		let response;
-		try {
-			response = await requestUrl({
-				url: `${this.host}/api/tags`,
-				method: "GET",
-				throw: false,
-			});
-		} catch (err) {
-			throw classifyError(err);
-		}
-		if (response.status !== 200) {
-			throw parseErrorResponse(
-				response.status,
-				JSON.stringify(response.json ?? response.text)
-			);
-		}
+		await send({ url: `${this.host}/api/tags`, method: "GET" });
 		return true;
 	}
 }
@@ -294,10 +266,9 @@ class OpenRouterProvider implements LLMProvider {
 
 	async ask(prompt: string): Promise<string> {
 		const apiKey = resolveApiKey(this.app, "OpenRouter");
-		return withRetry(async () => {
-			let response;
-			try {
-				response = await requestUrl({
+		return withRetry(() =>
+			send<{ choices?: { message?: { content?: string } }[] }>(
+				{
 					url: `${this.baseUrl}/chat/completions`,
 					method: "POST",
 					headers: {
@@ -311,53 +282,28 @@ class OpenRouterProvider implements LLMProvider {
 							{ role: "user", content: prompt },
 						],
 					}),
-					throw: false,
-				});
-			} catch (err) {
-				throw classifyError(err);
-			}
-			if (response.status !== 200) {
-				throw parseErrorResponse(
-					response.status,
-					JSON.stringify(response.json ?? response.text)
-				);
-			}
-			const json = response.json as { choices?: { message?: { content?: string } }[] } | undefined;
-			const text = json?.choices?.[0]?.message?.content;
-			if (typeof text !== "string") {
-				throw new LLMError("Unexpected OpenRouter response format.", "server_error");
-			}
-			return text;
-		});
+				},
+				"OpenRouter",
+				(json) => json?.choices?.[0]?.message?.content
+			)
+		);
 	}
 
 	async testConnection(): Promise<boolean> {
 		const apiKey = resolveApiKey(this.app, "OpenRouter");
-		let response;
-		try {
-			response = await requestUrl({
-				url: `${this.baseUrl}/chat/completions`,
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${apiKey}`,
-				},
-				body: JSON.stringify({
-					model: this.settings.model,
-					max_tokens: 1,
-					messages: [{ role: "user", content: "Hi" }],
-				}),
-				throw: false,
-			});
-		} catch (err) {
-			throw classifyError(err);
-		}
-		if (response.status !== 200) {
-			throw parseErrorResponse(
-				response.status,
-				JSON.stringify(response.json ?? response.text)
-			);
-		}
+		await send({
+			url: `${this.baseUrl}/chat/completions`,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${apiKey}`,
+			},
+			body: JSON.stringify({
+				model: this.settings.model,
+				max_tokens: 1,
+				messages: [{ role: "user", content: "Hi" }],
+			}),
+		});
 		return true;
 	}
 }
