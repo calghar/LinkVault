@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- Added an Ollama **Keep alive** setting that sets `keep_alive` on requests; empty sends nothing
+
 ### Planned
 
 - **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.

@@ -33,6 +33,9 @@ export interface LinkVaultSettings {
 
 	// Debug
 	debugMode: boolean;
+
+	// Ollama keep-alive: "" leaves the field out of the request.
+	ollamaKeepAlive: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -128,7 +131,16 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 
 	contentTruncateChars: 3000,
 	debugMode: false,
+
+	ollamaKeepAlive: "",
 };
+
+// An integer (seconds, negative keeps the model loaded) or an integer with an s, m or h unit.
+const KEEP_ALIVE_PATTERN = /^-?\d+[smh]?$/;
+
+export function isValidKeepAlive(value: string): boolean {
+	return KEEP_ALIVE_PATTERN.test(value);
+}
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
 // memory of the machine serving it.
@@ -346,6 +358,27 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						text.setValue(
 							String(this.plugin.settings.ollamaNumCtx)
 						);
+					});
+				});
+
+			new Setting(containerEl)
+				.setName("Keep alive")
+				.setDesc(
+					"How long Ollama keeps the model loaded, for example 10m, 1h, 300 (seconds) or -1 (forever). Empty uses the server default."
+				)
+				.addText((text) => {
+					text.setPlaceholder("10m")
+						.setValue(this.plugin.settings.ollamaKeepAlive)
+						.onChange(async (value) => {
+							const trimmed = value.trim();
+							if (trimmed === "" || isValidKeepAlive(trimmed)) {
+								this.plugin.settings.ollamaKeepAlive = trimmed;
+								await this.plugin.saveSettings();
+							}
+						});
+					// Invalid input is ignored, so on blur the field shows what is stored.
+					text.inputEl.addEventListener("blur", () => {
+						text.setValue(this.plugin.settings.ollamaKeepAlive);
 					});
 				});
 		}
