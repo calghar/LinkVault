@@ -3,10 +3,12 @@
 LinkVault processes notes from your Inbox folder. The easiest way to get links there is with
 [Obsidian Web Clipper](https://obsidian.md/clipper).
 
-The plugin reads two frontmatter properties from clipped notes:
+The plugin reads these frontmatter properties from clipped notes:
 
 - **`url`** (required) — the source URL, used for the link column in the KB table
 - **`title`** (optional) — a fallback title if the AI extraction fails
+- **`why`** (optional) — your own reason for saving the link. With link notes on, it is copied
+  verbatim into the link note; a blank or missing value is left out
 
 ## Recommended template
 
@@ -25,6 +27,7 @@ In the Web Clipper extension, create a new template with these settings:
 | `date` | Date | `{{date}}` |
 | `url` | Text | `{{url}}` |
 | `title` | Text | `{{title}}` |
+| `why` | Text | Optional. Leave the value empty and type your reason after clipping |
 | `description` | Text | `{{description}}` |
 | `author` | Text | `{{author}}` |
 | `published` | Text | `{{published}}` |

@@ -99,6 +99,9 @@ describe("migrateApiKey", () => {
 			"rebuild-kb-index",
 			"process-inbox",
 			"undo-last-filing",
+			"open-random-unread-link",
+			"mark-link-read",
+			"build-link-digest",
 		]);
 	});
 

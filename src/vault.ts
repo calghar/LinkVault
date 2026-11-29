@@ -1,5 +1,6 @@
 import { App, TFile, TFolder, Notice, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
+import { isInsideFolder } from "./link-notes/paths";
 
 export function getKBFiles(
 	app: App,
@@ -23,11 +24,13 @@ export function getKBFiles(
 	const files: TFile[] = [];
 	collectMarkdownFiles(folder, files);
 
+	// Link notes are never KB notes, even if kbFolder is later edited to contain them.
 	return files.filter(
 		(f) =>
 			!exclusions.has(
 				f.basename.toLowerCase()
-			)
+			) &&
+			!(settings.createLinkNotes && isInsideFolder(f.path, settings.linkNotesFolder))
 	);
 }
 
@@ -392,11 +395,11 @@ export async function trashFile(app: App, file: TFile): Promise<void> {
 	await app.fileManager.trashFile(file);
 }
 
-function escapeTableCell(value: string): string {
+export function escapeTableCell(value: string): string {
 	return value.replaceAll("|", String.raw`\|`).replaceAll("\n", " ");
 }
 
-function escapeMarkdownUrl(url: string): string {
+export function escapeMarkdownUrl(url: string): string {
 	return url.replaceAll(")", "%29");
 }
 
@@ -469,11 +472,13 @@ export function buildIndexBody(entries: IndexEntry[]): string {
 // ok=false signals malformed markers (only one present, or end before begin) — caller must not write.
 export function writeManagedRegion(
 	existing: string,
-	body: string
+	body: string,
+	beginMarker = INDEX_BEGIN,
+	endMarker = INDEX_END
 ): { text: string; ok: boolean } {
-	const region = `${INDEX_BEGIN}\n${body}\n${INDEX_END}`;
-	const begin = existing.indexOf(INDEX_BEGIN);
-	const end = existing.indexOf(INDEX_END);
+	const region = `${beginMarker}\n${body}\n${endMarker}`;
+	const begin = existing.indexOf(beginMarker);
+	const end = existing.indexOf(endMarker);
 
 	if (begin === -1 && end === -1) {
 		const sep =
@@ -483,7 +488,7 @@ export function writeManagedRegion(
 	if (begin === -1 || end === -1 || end < begin) {
 		return { text: existing, ok: false };
 	}
-	const endClose = end + INDEX_END.length;
+	const endClose = end + endMarker.length;
 	return {
 		text: existing.slice(0, begin) + region + existing.slice(endClose),
 		ok: true,

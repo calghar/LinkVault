@@ -81,6 +81,11 @@ All prompts are customisable with template variables:
 | File match prompt | `{{title}}`, `{{keypoints}}`, `{{fileList}}` |
 | Section match prompt | `{{title}}`, `{{keypoints}}`, `{{sectionList}}`, `{{targetFile}}` |
 | New note prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{fileList}}` |
+| Tag prompt | `{{title}}`, `{{keypoints}}`, `{{tagList}}` — must return a JSON array of tags |
+| Link note summary prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{why}}` — must return `{"summary": "..."}`; used only while **Create link notes** is on (see [Link notes](link-notes.md)) |
+
+The tag prompt sits in the "Link notes" block and runs only when **Link note tags** is "Pick with
+the model". `{{tagList}}` is the 50 most used tags in the vault. See [Link notes](link-notes.md).
 
 An unrecognised `{{variable}}` is left in the prompt verbatim rather than replaced with
 nothing, so a typo is visible in the raw request under **Debug mode**.
@@ -161,6 +166,18 @@ model's `kind` is kept otherwise: `youtube.com/watch` and `youtu.be/<id>` are `v
 `arxiv.org/abs` and `arxiv.org/pdf` are `paper`, `github.com/<owner>/<repo>` is `repo`, and any
 other path ending in `.pdf` is `pdf`. The `small` profile applies the same rules whatever this
 setting says, including `pdf`.
+### Table row
+
+**Row template** (default empty) sets the row written into the KB table. Empty keeps
+`| title | [Link](url) | keypoints |`. Variables: `{{title}}`, `{{url}}`, `{{keypoints}}`,
+`{{date}}` (local `YYYY-MM-DD`), `{{kind}}`, `{{field}}`, `{{tags}}` (inline tags of the target
+note, empty if none), `{{note}}` (wikilink to the link note, empty when link notes are off).
+Values have `|` and newlines escaped. An unrecognised `{{variable}}` stays verbatim.
+
+The settings tab refuses a template that is not one line, does not start and end with `|`, lacks
+`({{url}})`, or has a different cell count from the table header. A stored template that stops
+validating (for example after a header change) is ignored and the built-in row is written.
+Example: `| {{title}} | [Link]({{url}}) | {{keypoints}} ({{date}}) |`.
 
 ### Debug
 

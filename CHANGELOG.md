@@ -26,6 +26,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Added an optional review note that records bare-name matches, section fallbacks and links left in Inbox
 
+- Added the `createLinkNotes` toggle (off) and `linkNotesFolder` (`Links`) settings. The folder must lie outside the KB and inbox folders, and its files are excluded from routing and duplicate scans while link notes are on
+- Added link notes: with `createLinkNotes` on, each filed link also gets a note in the link notes folder with `url`, `title`, `summary`, `why`, `kind`, `field`, `tags`, `status`, `date_saved` and `kb_note` properties, written after the row. A failure keeps the row and the Inbox note. See `docs/link-notes.md`
+- Added `LinkVault.base` in the link notes folder: a Bases file with the views "All links", "Unread over 7 days" and "By KB note". It is created once, never overwritten, and created again after a delete
+- Added the commands "Open random unread link" (`open-random-unread-link`) and "Mark link as read" (`mark-link-read`) for link notes
+- Added the `linkNoteTags` setting (`off` by default). `inherit` writes the KB note's tags, limited to tags already used in the vault, to the link note's `tags` property
+- Added the `llm` link note tag mode and the `tagPrompt` setting: one extra model call picks up to three tags from the 50 most used vault tags; picks outside the list are dropped
+- Added a duplicate check by link note `url` while `createLinkNotes` is on; the notice names the note's `kb_note` and nothing is written
+- Added a link note `summary` from one extra model call, capped at 500 characters, with the new `linkNoteSummaryPrompt` setting; blank or missing Inbox `why` is left out, and a failed call falls back to the key points
+- Added the `rowTemplate` setting (empty) to shape the KB table row with `{{title}}`, `{{url}}`, `{{keypoints}}`, `{{date}}`, `{{kind}}`, `{{field}}`, `{{tags}}` and `{{note}}`. Empty keeps the 1.2.x row
+- Added the `relatedLinks` setting (off by default): a new link note gets a marked region listing up to five other link notes that share a tag or its `kb_note`. Only link notes are written
+- Added the command "Build link digest" (`build-link-digest`): writes the link notes saved in the last 7 days, grouped by `kb_note`, into `LinkVault Digest.md` between markers; text outside the markers is kept and malformed markers write nothing
+
 ### Internal
 
 - Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices
