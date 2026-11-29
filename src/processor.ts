@@ -3,6 +3,7 @@ import type { LinkVaultSettings } from "./settings";
 import {
 	configuredContextWindow,
 	createProvider,
+	type AskOptions,
 	type LLMProvider,
 } from "./llm";
 import {
@@ -22,7 +23,7 @@ import {
 	findDuplicate,
 } from "./vault";
 import { parseMatchReply } from "./match";
-import { effectivePrompt } from "./profile";
+import { effectivePrompt, structuredOptions } from "./profile";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -97,7 +98,13 @@ async function extractMetadata(
 		const prompt = renderPrompt(effectivePrompt(settings, "extractPrompt"), {
 			content,
 		});
-		const raw = await ask(provider, settings, prompt, "extract");
+		const raw = await ask(
+			provider,
+			settings,
+			prompt,
+			"extract",
+			structuredOptions(settings, "extractPrompt")
+		);
 		log(settings, "Extract raw response:", raw);
 
 		const parsed = extractJSON(raw);
@@ -130,7 +137,8 @@ async function ask(
 	provider: LLMProvider,
 	settings: LinkVaultSettings,
 	prompt: string,
-	label: string
+	label: string,
+	options?: AskOptions
 ): Promise<string> {
 	const contextWindow = configuredContextWindow(settings);
 	const estimate = Math.ceil(prompt.length / CHARS_PER_TOKEN);
@@ -144,7 +152,7 @@ async function ask(
 		);
 	}
 
-	return provider.ask(prompt);
+	return provider.ask(prompt, options);
 }
 
 async function chooseKBFile(
@@ -212,7 +220,13 @@ async function deriveNewNote(
 			content,
 			fileList: existingBasenames.join("\n"),
 		});
-		const raw = await ask(provider, settings, prompt, "new-note");
+		const raw = await ask(
+			provider,
+			settings,
+			prompt,
+			"new-note",
+			structuredOptions(settings, "newNotePrompt")
+		);
 		log(settings, "New note raw response:", raw);
 
 		const parsed = extractJSON(raw);

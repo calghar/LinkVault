@@ -119,6 +119,15 @@ value behaves as `standard`.
 `small` also cuts an over-long table title or key points at the last space inside the limit and
 adds `...`. `standard` keeps the original cut.
 
+With `small` and Ollama, the extract and new note requests also carry a JSON schema in the
+`format` field, so the reply always parses. A server that answers the schema with a 4xx status
+(other than 429) is asked again once without it. File match and section match requests never
+carry a schema, and `standard` request bodies are unchanged.
+
+**Test connection** with Ollama also checks the model and adds a hint to the notice when the model
+is not installed, when **Context window** is above the model's own limit, or when the model has
+8 billion parameters or fewer while the profile is `standard`. The click never changes a setting.
+
 ### Debug
 
 **Debug mode** logs every prompt and raw model reply to the developer console
