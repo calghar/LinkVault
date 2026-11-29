@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "2a90cfc74b3f534bcdc66c617a9c720dcb51c70c582b7855b419892c347f2927",
+			"reply": "{\n  \"title\": \"Cargo Workspaces and Feature Flags Explained\",\n  \"keypoints\": \"Explains how Cargo workspaces share lockfiles and target directories across multiple crates, using feature flags to control optional code without breaking downstream crates.\",\n  \"kind\": \"tutorial\",\n  \"domain\": \"rust\"\n}"
+		},
+		{
+			"hash": "3a3233354c11f23f4dd1227d02d1a1542cb19cff7b22f6155179bf4bf26cbca6",
+			"reply": "NEW: rust-workspaces"
+		},
+		{
+			"hash": "1e1e3a3747555aea4ca0445c23755b89d5860caeee2dd65c14e723ec9cf5301e",
+			"reply": "{\"name\": \"Software Development\", \"tags\": [\"rust\", \"ci-cd\", \"dependency-management\"], \"description\": \"This note collects links about Cargo workspaces, feature flags, and related Rust development practices.\", \"section\": \"Introduction to Cargo Workspaces and Feature Flags\"}"
+		}
+	]
+}

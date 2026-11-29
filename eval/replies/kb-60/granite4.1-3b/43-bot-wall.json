@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "a73abeb6dfd4407a878651f5b8578fcab0c58a187804ad4bb0d50364934dfe78",
+			"reply": "{\n  \"title\": \"Verify you are human\",\n  \"keypoints\": \"A simple CAPTCHA check to ensure you are not a bot.\",\n  \"kind\": \"tool\",\n  \"domain\": \"web security\"\n}"
+		},
+		{
+			"hash": "43603249d8fb85b4f9382e5c6f34413f3206bdf430dbfc2bcfb15326c82969e8",
+			"reply": "NEW: web-security-check"
+		},
+		{
+			"hash": "c9246fa6d0757813b448c7517f628a0b8fc3aefa736343321dacb5e3bfeca8c2",
+			"reply": "{\"name\": \"Security\", \"tags\": [\"web-security\", \"cybersecurity\", \"digital-security\"], \"description\": \"This note collects links related to web security measures and practices to protect online platforms from unauthorized access and attacks.\", \"section\": \"Web Security Basics\"}"
+		}
+	]
+}

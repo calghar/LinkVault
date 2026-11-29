@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "c994efbcb767db5b4b80e968ad078db5efa906f162a766b012c1aa5da15ab0a6",
+			"reply": "{\n  \"title\": \"Expense Ratios and Tax Drag Across Three Funds\",\n  \"keypoints\": \"Models three index funds in taxable and tax-sheltered accounts, showing how a 0.05% expense ratio difference compounds to ~8% over 30 years due to tax drag from distributions.\",\n  \"kind\": \"report\",\n  \"domain\": \"finance\"\n}"
+		},
+		{
+			"hash": "4efffe84abd416d7a5082e8b818e5443b764b916d8b952b5fa944409b5685939",
+			"reply": "NONE"
+		},
+		{
+			"hash": "2980cf0951fea4545c3fad84e30364399c17ea364b0e35bceb1c00947d95d284",
+			"reply": "{\"name\": \"Finance\", \"tags\": [\"investment-analysis\", \"expense-ratios\", \"tax-efficiency\"], \"description\": \"This note collects links related to investment analysis, expense ratios, and tax drag across various funds and investment strategies.\", \"section\": \"Investment Analysis\"}"
+		}
+	]
+}

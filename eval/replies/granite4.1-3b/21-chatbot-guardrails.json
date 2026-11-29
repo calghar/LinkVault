@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "5c70a1d738d623ff5b19bf6de37c35776316990268b9a4bbb441a4e19e4f2ff5",
+			"reply": "{\n  \"title\": \"Output Guardrails for Customer-Facing Chatbots\",\n  \"keypoints\": \"A study comparing three methods to prevent policy violations in customer-support chatbots using a public model.\",\n  \"kind\": \"paper\",\n  \"domain\": \"AI\"\n}"
+		},
+		{
+			"hash": "6ed2466eb80f07020c92a453f8d8f6521334e44b853f17b51cdc887838bd9811",
+			"reply": "MATCH: AI-Security"
+		},
+		{
+			"hash": "93aa79f5d944f645a754ca9e30cdb5f015ab0baee8567c71f2c06e7b73afa3f5",
+			"reply": "MATCH: Prompt Injection & Adversarial Attacks"
+		}
+	]
+}

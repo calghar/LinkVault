@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "c0959417785ff0b9f602211eae97aff58e9e4bd93d67cc48df39b231e0e3775d",
+			"reply": "{\n  \"title\": \"Tempo Runs in Marathon Training\",\n  \"keypoints\": \"Explains how to perform tempo runs near lactate threshold, integrates them into a 16-week marathon training plan, and highlights common mistakes like running too fast and skipping warm-up.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"sports training\"\n}"
+		},
+		{
+			"hash": "e6a05dc310ff2d9b02f1a5e857f33c066f09fcf65f72290cab9855882b328d7e",
+			"reply": "MATCH: Road-Running"
+		},
+		{
+			"hash": "bc967f3e14f2c1f867ea5f7e5b8388c1cf91a6584e955e33d4b223c2c7517a0e",
+			"reply": "MATCH: Speed Work"
+		}
+	]
+}

@@ -1,0 +1,18 @@
+You are filing a saved link into a knowledge base. Each file below covers ONE specific topic.
+
+Each line is a file: its name, then what it collects, then the sections it holds.
+
+Files:
+{{fileList}}
+
+Link: "{{title}} — {{keypoints}}"
+
+A file is a match ONLY if the link is squarely about that file's topic. A link that merely
+touches the topic, or that covers many topics with no single focus, is NOT a match.
+
+Reply with exactly one line, one of these two forms:
+MATCH: <exact filename from the list above>
+NONE
+
+Use NONE if the link has no single clear topic, or if you are unsure.
+No explanation. No other text.

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout } from "node:timers";
 import { parseArgs } from "node:util";
@@ -8,6 +9,17 @@ import { scriptLLM } from "../tests/scripted-llm";
 import { processLink } from "../src/processor";
 import { writeApiKey } from "../src/secrets";
 import { DEFAULT_SETTINGS, type LinkVaultSettings } from "../src/settings";
+import { describeCandidate } from "../src/vault";
+import {
+	candidateToVerify,
+	GUARD_ARMS,
+	guardedReply,
+	isYes,
+	linkOf,
+	verifyPrompt,
+	type GuardArm,
+} from "./guard";
+import { armRow, armRuns, ARM_HEADER, pairedReport, type ResultsFile, type RunRecord } from "./paired";
 import {
 	classify,
 	compareResults,
@@ -16,6 +28,7 @@ import {
 	hashPrompt,
 	percentile,
 	staleReason,
+	startsLike,
 	summarize,
 	type CaseResult,
 	type EvalCase,
@@ -38,6 +51,10 @@ const { values: flags, positionals } = parseArgs({
 		record: { type: "boolean", default: false },
 		"ollama-host": { type: "string", default: DEFAULT_SETTINGS.ollamaHost },
 		compare: { type: "boolean", default: false },
+		"prompt-file": { type: "string" },
+		guard: { type: "string", default: "none" },
+		paired: { type: "boolean", default: false },
+		out: { type: "string" },
 	},
 });
 const KEY_ENV: Record<string, string> = {
@@ -53,7 +70,10 @@ const settings: LinkVaultSettings = {
 	model,
 	ollamaHost: flags["ollama-host"],
 	afterProcessing: "keep",
+	// Experiment arm: replaces the file-match prompt without touching shipped defaults.
+	...(flags["prompt-file"] ? { fileMatchPrompt: readFileSync(flags["prompt-file"], "utf8").replace(/\n$/, "") } : {}),
 };
+const guardArm = flags.guard as GuardArm;
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 
@@ -62,6 +82,7 @@ interface Call {
 	prompt: string;
 	reply: string | null;
 	ms: number;
+	verify?: boolean;
 }
 let calls: Call[] = [];
 
@@ -71,13 +92,8 @@ interface WireJson {
 	choices?: { message?: { content?: string } }[];
 }
 
-// `fetch` stands in for Obsidian's `requestUrl` so the provider classes build the real requests.
-async function liveRequest(options: RequestOptions): Promise<RequestResponse> {
-	const sent = options.body
-		? (JSON.parse(options.body) as { prompt?: string; messages?: { content: string }[] })
-		: {};
-	const call: Call = { prompt: sent.prompt ?? sent.messages?.[0]?.content ?? "", reply: null, ms: 0 };
-	calls.push(call);
+// One timed request; `call` collects the reply and latency.
+async function timedFetch(options: RequestOptions, call: Call): Promise<RequestResponse> {
 	const start = performance.now();
 	try {
 		const res = await globalThis.fetch(options.url, {
@@ -102,6 +118,37 @@ async function liveRequest(options: RequestOptions): Promise<RequestResponse> {
 	} finally {
 		call.ms = performance.now() - start;
 	}
+}
+
+// KB note name to its `describeCandidate` line, for the verification prompt.
+let candidateLines = new Map<string, string>();
+
+// Verifies the note a match reply names (one extra call) and hands the plugin the verdict as MATCH or NONE.
+async function guardMatch(options: RequestOptions, call: Call, res: RequestResponse): Promise<RequestResponse> {
+	if (guardArm === "none" || res.status !== 200 || call.reply === null) return res;
+	if (!startsLike(call.prompt, settings.fileMatchPrompt)) return res;
+	const name = candidateToVerify(guardArm, call.reply, [...candidateLines.keys()]);
+	const link = linkOf(call.prompt);
+	if (name === null || link === null) return res;
+	const check: Call = { prompt: verifyPrompt(link, candidateLines.get(name) ?? name), reply: null, ms: 0, verify: true };
+	calls.push(check);
+	const body = JSON.stringify({ ...(JSON.parse(options.body ?? "{}") as object), prompt: check.prompt });
+	// A failed verification continues as NONE.
+	const confirmed = await timedFetch({ ...options, body }, check).then(
+		() => isYes(check.reply ?? ""),
+		() => false
+	);
+	return { ...res, json: { ...(res.json as object), response: guardedReply(name, confirmed) } };
+}
+
+// `fetch` stands in for Obsidian's `requestUrl` so the provider classes build the real requests.
+async function liveRequest(options: RequestOptions): Promise<RequestResponse> {
+	const sent = options.body
+		? (JSON.parse(options.body) as { prompt?: string; messages?: { content: string }[] })
+		: {};
+	const call: Call = { prompt: sent.prompt ?? sent.messages?.[0]?.content ?? "", reply: null, ms: 0 };
+	calls.push(call);
+	return guardMatch(options, call, await timedFetch(options, call));
 }
 
 // Which KB note holds the URL and under which `##` section; null/null when it is still in Inbox.
@@ -166,7 +213,45 @@ function liveSetupError(): string | null {
 	return env && !process.env[env] ? `${flags.provider} needs ${env} in the environment` : null;
 }
 
+// One record per run: the summary and each case's status and latency, for paired comparison.
+function recordRun(results: CaseResult[], runCalls: Record<string, Call[]>, kbNotes: ReadonlySet<string>): RunRecord {
+	const total = (list: Call[]) => list.reduce((sum, call) => sum + call.ms, 0);
+	const cases = Object.fromEntries(
+		results.map((r) => {
+			const list = runCalls[r.case.id];
+			return [
+				r.case.id,
+				{
+					...r.outcome,
+					status: classify(r.case, r.outcome, kbNotes),
+					expected: r.case.expectedNote,
+					ms: Math.round(total(list)),
+					verifyMs: Math.round(total(list.filter((call) => call.verify))),
+				},
+			];
+		})
+	);
+	return {
+		summary: summarize(results, kbNotes),
+		p95LinkMs: percentile(Object.values(cases).map((c) => c.ms), 95),
+		cases,
+	};
+}
+
 async function main(): Promise<number> {
+	if (flags.paired) {
+		// Each positional is `label=a.json,b.json` (the files are one arm's runs).
+		const [a, b] = positionals.map((arg) => {
+			const [label, files] = arg.includes("=") ? arg.split("=") : [arg, arg];
+			return { label, runs: armRuns(files.split(",").map((f) => readJson<ResultsFile>(f))) };
+		});
+		console.log(b ? pairedReport(a.label, a.runs, b.label, b.runs) : `${ARM_HEADER}\n${armRow(a.label, a.runs)}`);
+		return 0;
+	}
+	if (!GUARD_ARMS.includes(guardArm) || (guardArm !== "none" && !flags.live)) {
+		console.error("--guard none|unconfirmed|every, and only with --live");
+		return 2;
+	}
 	if (flags.compare) {
 		const [a, b] = positionals;
 		if (!b) {
@@ -194,14 +279,23 @@ async function main(): Promise<number> {
 	const kbNotes = new Set(
 		Object.keys(kb).map((p) => p.split("/").pop()?.replace(/\.md$/, "") ?? p)
 	);
+	candidateLines = new Map(
+		Object.entries(kb)
+			.map(([path, text]) => [path.split("/").pop()?.replace(/\.md$/, "") ?? path, text] as const)
+			.filter(([name]) => name !== settings.indexFile)
+			.map(([name, text]) => [name, describeCandidate(name, text)])
+	);
+	// A case whose note is not in this KB should decline here.
 	const cases = readFileSync(flags.cases, "utf8")
 		.split("\n")
 		.filter((line) => line.trim() !== "")
-		.map((line) => JSON.parse(line) as EvalCase);
+		.map((line) => JSON.parse(line) as EvalCase)
+		.map((c) => (c.expectedNote !== null && !kbNotes.has(c.expectedNote) ? { ...c, expectedNote: null, expectedSection: undefined } : c));
 
 	let results: CaseResult[] = [];
 	let lastCalls: Record<string, Call[]> = {};
 	const latencies: number[] = [];
+	const perRun: RunRecord[] = [];
 	for (let run = 0; run < (flags.live ? Number.parseInt(flags.runs, 10) : 1); run++) {
 		results = [];
 		lastCalls = {};
@@ -211,6 +305,7 @@ async function main(): Promise<number> {
 			lastCalls[c.id] = ran.calls;
 			latencies.push(...ran.calls.map((call) => call.ms));
 		}
+		perRun.push(recordRun(results, lastCalls, kbNotes));
 	}
 
 	for (const r of results) {
@@ -241,8 +336,8 @@ async function main(): Promise<number> {
 			}
 			console.log(`replies recorded: ${repliesDir}`);
 		}
-		const file = `eval/results/${model.replace(/[:/]/g, "-")}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-		mkdirSync("eval/results", { recursive: true });
+		const file = flags.out ?? `eval/results/${model.replace(/[:/]/g, "-")}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+		mkdirSync(dirname(file), { recursive: true });
 		const byCase = Object.fromEntries(
 			results.map((r) => [
 				r.case.id,
@@ -254,7 +349,8 @@ async function main(): Promise<number> {
 			])
 		);
 		const summary = { ...s, requests: latencies.length, p50Ms: p50, p95Ms: p95 };
-		writeFileSync(file, `${JSON.stringify({ provider: flags.provider, model, runs: flags.runs, summary, cases: byCase }, null, "\t")}\n`);
+		const arm = { kb: flags.kb, promptFile: flags["prompt-file"] ?? null, guard: guardArm };
+		writeFileSync(file, `${JSON.stringify({ provider: flags.provider, model, runs: flags.runs, ...arm, summary, cases: byCase, perRun }, null, "\t")}\n`);
 		console.log(`results written: ${file}`);
 		return 0;
 	}

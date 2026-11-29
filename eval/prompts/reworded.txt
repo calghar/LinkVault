@@ -1,0 +1,15 @@
+You are filing a saved link into a knowledge base. Each line below is one file: its name, what it collects, and its sections.
+
+Files:
+{{fileList}}
+
+Link: "{{title}} — {{keypoints}}"
+
+Pick the file whose description covers this link's main subject. A link that only touches a file's topic in passing is not a match.
+
+Reply with exactly one line:
+MATCH: <exact file name from the list>
+or
+NONE
+
+Reply NONE if no file covers the main subject. No other text.

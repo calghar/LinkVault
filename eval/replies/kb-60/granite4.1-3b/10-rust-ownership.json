@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "ed330140db9a5fe2e0e5110248d5e8da938ee6e94a3c2e3d79ba39a0d5183b4f",
+			"reply": "{\n  \"title\": \"Ownership and Borrowing in Rust, Explained with Diagrams\",\n  \"keypoints\": \"Explains moves, borrows, lifetimes with diagrams showing why borrow checker rejects mutable references, differences between clone and move, and how lifetime annotations tie returned references to inputs.\",\n  \"kind\": \"paper\",\n  \"domain\": \"programming language\"\n}"
+		},
+		{
+			"hash": "7685da1757dba5c11b3320dbc0fad8ff939a273724058525ac2be3d56127df81",
+			"reply": "MATCH: Rust-Programming"
+		},
+		{
+			"hash": "d5384b2dfa51a68b288e80521650b4e9442a4eed4ae0276e696ce9f6c4b52cf6",
+			"reply": "MATCH: Language Fundamentals"
+		}
+	]
+}

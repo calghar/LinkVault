@@ -1,0 +1,20 @@
+{
+	"steps": [
+		{
+			"hash": "6cfa74ae33404b9d30f105c3a59b292b5c73de00091fdb6546690cf513909bce",
+			"reply": "{\n  \"title\": \"Window Functions for Running Totals and Rankings\",\n  \"keypoints\": \"Tutorial on using window functions for running totals, ranking customers by spend, comparing months with LAG, and picking top rows per group.\",\n  \"kind\": \"tutorial\",\n  \"domain\": \"sql\"\n}"
+		},
+		{
+			"hash": "9eb1867af0fbc8d608372c81277304ef5695ec4658855491b16b23de2b6dcd2d",
+			"reply": "NEW: sql-tutorial"
+		},
+		{
+			"hash": "3b14b7d279af66eed3ec9c06bd6bf1e4873eaeb41b4afb824bbf9290d35ab920",
+			"reply": "{\"name\": \"Database-Internals\", \"tags\": [\"sql\", \"window-functions\", \"analytics\"], \"description\": \"This note collects links on using window functions for running totals, rankings, and comparative analyses in databases.\", \"section\": \"Introduction to Window Functions\"}"
+		},
+		{
+			"hash": "2a8b443e4dcb3f6f19868968408328d2157d2d3816026334dfed34e1c5d9f9a0",
+			"reply": "NONE"
+		}
+	]
+}

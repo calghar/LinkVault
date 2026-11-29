@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "c12831e6c6a586b8c4b10717cc5846c8a33169cba353ae492b5e9982cc5ad89f",
+			"reply": "{\n  \"title\": \"Reading a 10-K Before You Buy\",\n  \"keypoints\": \"Guide for individual investors on analyzing five key parts of an annual report to assess investment risks and performance.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"finance\"\n}"
+		},
+		{
+			"hash": "43a1aa76216e40c6264cd14732786b8526c1a4b9fd03ec3376908218ff2e63e9",
+			"reply": "NEW: finance-investing"
+		},
+		{
+			"hash": "2cb3166b77289cd6c3b47f4a6058f03fe8dc32bf0411f8f03368294bed80ef28",
+			"reply": "{\"name\": \"Investment-Analysis\", \"tags\": [\"annual-report\", \"valuation\", \"financial-statement\"], \"description\": \"This note collects resources and links related to analyzing financial statements and reports for investment purposes.\", \"section\": \"Introduction to Reading 10-Ks\"}"
+		}
+	]
+}

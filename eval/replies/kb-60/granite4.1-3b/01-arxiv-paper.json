@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "ba6d3b922be0728974dcdeedd8ae8ee1190e9a881d031f7a75a75e42d4b74a83",
+			"reply": "{\n  \"title\": \"Indirect Prompt Injection Attacks Against Tool-Using LLM Agents\",\n  \"keypoints\": \"We study indirect prompt injection against LLM agents that call external tools, achieving up to 61% attack success on the weakest agent and 18% on the strongest, and propose a tool-output sanitiser that reduces success to 4% at a 3% task completion loss.\",\n  \"kind\": \"paper\",\n  \"domain\": \"cs.AI\"\n}"
+		},
+		{
+			"hash": "3fd2e8a0722e0d8d917ade059909ac63d6af650603ab39ee959523b74b2d1e65",
+			"reply": "MATCH: AI-Security"
+		},
+		{
+			"hash": "ed426eccffbab500731423982cb66a0fceb20cd57dbf3802f21363ab5135ab79",
+			"reply": "MATCH: Prompt Injection & Adversarial Attacks"
+		}
+	]
+}
