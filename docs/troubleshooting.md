@@ -29,3 +29,5 @@ Enable **Debug mode** and check the raw file-match reply. A model that will not 
 `MATCH:` / `NEW:` / `NONE` contract is treated as declining every time, which shows up as
 new notes being created rather than existing ones being matched. Smaller local models vary a
 lot here — an instruct-tuned model follows the contract far more reliably than a base one.
+The **Small local model** profile does not change the match prompt. In testing, a 3B model
+misrouted a few links in 45 with either prompt, so a larger model is the first thing to try.

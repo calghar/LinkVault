@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "daa0c987a6dc8e5e0a4ff8563d95e48dc17b9c30eec0027e26d9c6120b83629a",
+			"reply": "{\n  \"title\": \"Dialling In a Grinder for Light-Roast Espresso\",\n  \"keypoints\": \"Learn the step-by-step process to adjust dose, brew temperature, and ratio for perfect light-roast espresso shots.\",\n  \"kind\": \"paper\",\n  \"domain\": \"coffee\"\n}"
+		},
+		{
+			"hash": "d7bb4b9e5d893b1eafa265c15da587011d106c542ec00d7d476fad8cae9c95ae",
+			"reply": "NEW: Home-Espresso"
+		},
+		{
+			"hash": "72b640d925f519bb9bd6ca1d8a53fffaaba4e4ac07d2e914e87f6ba06d196287",
+			"reply": "{\"name\": \"Coffee-Brewing\", \"tags\": [\"espresso\", \"coffee\", \"grinding\"], \"description\": \"This note collects links related to techniques and resources for achieving optimal espresso extraction through grinder adjustment and brewing parameters.\", \"section\": \"Introduction to Espresso Grinding\"}"
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "350a92cac2d4a78756cfc8a8e98e1c26890451de5deb7417ab4c36d74ebdef54",
+			"reply": "{\n  \"title\": \"Laminating Croissant Dough by Hand\",\n  \"keypoints\": \"Recipe for making croissant dough with butter layers, folding process, chilling steps, and troubleshooting tips.\",\n  \"kind\": \"recipe\",\n  \"domain\": \"pastry\"\n}"
+		},
+		{
+			"hash": "7d82cebf68c3859fea6de2f8adfff6b7308f4a8d677cfb9f9455f5716b4845be",
+			"reply": "NEW: pastry-techniques"
+		},
+		{
+			"hash": "188c9faf82cf73401ee60fd3ffe10bc1613626de56e1883afe03546610eb4be0",
+			"reply": "{\"name\": \"Baking\", \"tags\": [\"pastry\", \"dough\", \"croissants\"], \"description\": \"This note collects links related to the technique and recipes for hand-laminating croissant dough.\", \"section\": \"Croissant Dough Lamination Techniques\"}"
+		}
+	]
+}

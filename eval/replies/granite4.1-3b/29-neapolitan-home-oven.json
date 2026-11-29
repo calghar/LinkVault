@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "f1edd686933b8c808145411144db497c08abd2c664b044e0c16420e4f37433d4",
+			"reply": "{\n  \"title\": \"Neapolitan Dough in a Home Oven\",\n  \"keypoints\": \"Adapts Neapolitan dough for home oven, uses 62% hydration, 0.1% fresh yeast, cold fermentation 48 hours, bakes on preheated steel plate under grill, compares steel and stone baking surfaces.\",\n  \"kind\": \"recipe\",\n  \"domain\": \"food\"\n}"
+		},
+		{
+			"hash": "aa0c3a29c0415abd61813c51604737b21f1571e04a91448fda32ba284d5eb15f",
+			"reply": "NEW: Home-Espresso"
+		},
+		{
+			"hash": "83420cdf06f30b86cba34a301989f48a351d850214967ad2ff1c81d41f72066b",
+			"reply": "{\"name\": \"Food-Tech\", \"tags\": [\"home-cooking\", \"pizza-recipes\", \"oven-techniques\"], \"description\": \"This note collects links related to home cooking techniques and recipes, including baking methods and equipment modifications.\", \"section\": \"Home Cooking Techniques\"}"
+		}
+	]
+}

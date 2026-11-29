@@ -74,5 +74,109 @@
 	"19-lock-picking": {
 		"note": "Hobbyist-Security",
 		"section": "Introduction to Lock Sport"
+	},
+	"20-mcp-audit-logging": {
+		"note": "Security",
+		"section": "Security Best Practices"
+	},
+	"21-chatbot-guardrails": {
+		"note": "AI-Security",
+		"section": "Prompt Injection & Adversarial Attacks"
+	},
+	"22-k8s-service-accounts": {
+		"note": "Cloud-Security",
+		"section": "Clusters & Containers"
+	},
+	"23-hpa-tuning": {
+		"note": "Cloud-Security",
+		"section": "Clusters & Containers"
+	},
+	"24-go-modules": {
+		"note": "Go-Programming",
+		"section": "Language Fundamentals"
+	},
+	"25-cargo-workspaces": {
+		"note": "Programming-Tools",
+		"section": "Introduction to Cargo Workspaces and Feature Flags"
+	},
+	"26-wal-recovery": {
+		"note": "Database-Internals",
+		"section": "Storage Engines"
+	},
+	"27-window-functions": {
+		"note": "Database-Internals",
+		"section": "Storage Engines"
+	},
+	"28-batard-scoring": {
+		"note": "Baking-Techniques",
+		"section": "Introduction to Sourdough Shaping"
+	},
+	"29-neapolitan-home-oven": {
+		"note": "Food-Tech",
+		"section": "Home Cooking Techniques"
+	},
+	"30-milk-steaming": {
+		"note": "Coffee-Brewing",
+		"section": "Introduction to Latte Art"
+	},
+	"31-gongfu-oolong": {
+		"note": "Tea-Brewing",
+		"section": "Introduction to Gongfu Steeping for Oolong"
+	},
+	"32-trail-shoes": {
+		"note": "Trail-Running",
+		"section": "Gear"
+	},
+	"33-tempo-runs": {
+		"note": "Home-Espresso",
+		"section": "Machines & Grinders"
+	},
+	"34-expense-ratios": {
+		"note": "Index-Funds",
+		"section": "Fees & Tax"
+	},
+	"35-reading-10k": {
+		"note": "Investment-Analysis",
+		"section": "Introduction to Reading 10-Ks"
+	},
+	"36-csrf-samesite": {
+		"note": "Web-Security",
+		"section": "Introduction to CSRF Protection"
+	},
+	"37-bola": {
+		"note": "AI-Security",
+		"section": "Prompt Injection & Adversarial Attacks"
+	},
+	"38-beekeeping": {
+		"note": "Agriculture",
+		"section": "Introduction to Beekeeping"
+	},
+	"39-croissant": {
+		"note": "Baking",
+		"section": "Introduction to Croissant Lamination"
+	},
+	"40-chess-opening": {
+		"note": "Chess-Strategies",
+		"section": "Introduction to Chess Openings"
+	},
+	"41-knitting": {
+		"note": "Crafting",
+		"section": "Introduction to Knitting"
+	},
+	"42-used-car": {
+		"note": "Automotive-Safety",
+		"section": "Used Car Buying Essentials"
+	},
+	"43-bot-wall": {
+		"note": "Security",
+		"section": "CAPTCHA and Human Verification"
+	},
+	"44-weekly-roundup": {
+		"note": "Go-Programming",
+		"section": "Concurrency & Profiling"
+	},
+	"45-hut-to-hut": {
+		"note": "Outdoor-Adventures",
+		"section": "Hiking Itineraries and Resources"
 	}
 }

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "690bcbec9f6d1adb994defe3fead110fdce65e0de5afa9dbe9353a62a4c8a2ba",
+			"reply": "{\n  \"title\": \"Weekly Links Roundup: Go, Coffee and Index Funds\",\n  \"keypoints\": \"A newsletter featuring a post on Go error wrapping, reviews of espresso grinders, a long read on index fund fees, a talk on hospital scheduling software, a gallery of pocket synthesisers, and a lemon curd recipe.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"technology\"\n}"
+		},
+		{
+			"hash": "1e7696bb0aa9649a85fbb556a43d0997ecd584080a36bcd05976738aa460a28a",
+			"reply": "NEW: Go Coffee Index Funds"
+		},
+		{
+			"hash": "422429ee498327b0be12868846694478760415829bc4ce6a331bf9f08563f0a7",
+			"reply": "{\"name\": \"Technology News\", \"tags\": [\"go-programming\", \"investment\", \"finance\"], \"description\": \"A collection of weekly links featuring articles on Go programming, coffee reviews, and insights into index fund fees and related financial topics.\", \"section\": \"Weekly Links Roundup\"}"
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "ed8dc7c1fc0ea3166116930e292aba36ebe8ec1dc2a728b7a26d3aa2b584138c",
+			"reply": "{\n  \"title\": \"Audit Logging for MCP Tool Calls\",\n  \"keypoints\": \"Proposes a log schema for agent identity, session ID, tool name, argument hash, and result size; demonstrates detection of suspicious activity like credential misuse and oversized results.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"software\"\n}"
+		},
+		{
+			"hash": "ff9abd40ff536f0f4c68b9fa6ef128f102728524671ea7f608abeaee9640a9a4",
+			"reply": "NEW: MCP-Audit-Logging"
+		},
+		{
+			"hash": "387e3969ceef5f488c407fb2b7e7fbf1648505d788c5a1a12674508a47dbbeff",
+			"reply": "{\"name\": \"Security\", \"tags\": [\"audit-logging\", \"mcp-security\", \"logging-schemas\"], \"description\": \"This note collects links related to audit logging mechanisms and practices for secure tool calls in MCP environments.\", \"section\": \"Security Best Practices\"}"
+		}
+	]
+}

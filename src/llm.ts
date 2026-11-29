@@ -1,5 +1,5 @@
 import { App, requestUrl, type RequestUrlParam } from "obsidian";
-import type { LinkVaultSettings } from "./settings";
+import { isValidKeepAlive, type LinkVaultSettings } from "./settings";
 import { readApiKey } from "./secrets";
 
 export type LLMErrorCode =
@@ -14,6 +14,8 @@ export type LLMErrorCode =
 export class LLMError extends Error {
 	code: LLMErrorCode;
 	retryable: boolean;
+	// HTTP status when the error came from a reply, set by `send`.
+	status?: number;
 
 	constructor(message: string, code: LLMErrorCode, retryable = false) {
 		super(message);
@@ -23,8 +25,15 @@ export class LLMError extends Error {
 	}
 }
 
+export type JsonSchema = Record<string, unknown>;
+
+// Only Ollama reads `format`; the other providers ignore it.
+export interface AskOptions {
+	format?: JsonSchema;
+}
+
 export interface LLMProvider {
-	ask(prompt: string): Promise<string>;
+	ask(prompt: string, options?: AskOptions): Promise<string>;
 	testConnection(): Promise<boolean>;
 }
 
@@ -65,6 +74,19 @@ function parseErrorResponse(status: number, body: string): LLMError {
 	return new LLMError(
 		`Request failed (${status}): ${body}`,
 		"server_error"
+	);
+}
+
+const HTTP_CLIENT_ERROR_MIN = 400;
+const HTTP_SERVER_ERROR_MIN = 500;
+const HTTP_TOO_MANY_REQUESTS = 429;
+
+function isSchemaRejection(err: unknown): boolean {
+	if (!(err instanceof LLMError) || err.status === undefined) return false;
+	return (
+		err.status >= HTTP_CLIENT_ERROR_MIN &&
+		err.status < HTTP_SERVER_ERROR_MIN &&
+		err.status !== HTTP_TOO_MANY_REQUESTS
 	);
 }
 
@@ -142,9 +164,12 @@ async function send<T = unknown>(
 		throw classifyError(err);
 	}
 	if (response.status !== 200) {
-		throw parseErrorResponse(
-			response.status,
-			JSON.stringify(response.json ?? response.text)
+		throw Object.assign(
+			parseErrorResponse(
+				response.status,
+				JSON.stringify(response.json ?? response.text)
+			),
+			{ status: response.status }
 		);
 	}
 	if (!pick) return "";
@@ -216,10 +241,29 @@ class OllamaProvider implements LLMProvider {
 	constructor(private readonly settings: LinkVaultSettings) {}
 
 	private get host(): string {
-		return this.settings.ollamaHost.replace(/\/+$/, "");
+		return ollamaHost(this.settings);
 	}
 
-	async ask(prompt: string): Promise<string> {
+	// Empty or invalid sends nothing. A bare integer goes as a number: Ollama reads that as seconds.
+	private get keepAlive(): { keep_alive?: string | number } {
+		const value = this.settings.ollamaKeepAlive;
+		if (!isValidKeepAlive(value)) return {};
+		const seconds = Number(value);
+		return { keep_alive: Number.isInteger(seconds) ? seconds : value };
+	}
+
+	// A schema an older server rejects with a 4xx is resent once without it; 429 is a rate limit.
+	async ask(prompt: string, options?: AskOptions): Promise<string> {
+		const format = options?.format;
+		try {
+			return await this.generate(prompt, format);
+		} catch (err) {
+			if (format && isSchemaRejection(err)) return this.generate(prompt);
+			throw err;
+		}
+	}
+
+	private generate(prompt: string, format?: JsonSchema): Promise<string> {
 		return withRetry(() =>
 			send<{ response?: string }>(
 				{
@@ -237,6 +281,8 @@ class OllamaProvider implements LLMProvider {
 							num_ctx: this.settings.ollamaNumCtx,
 							num_predict: this.settings.maxTokens,
 						},
+						...(format && { format }),
+						...this.keepAlive,
 					}),
 				},
 				"Ollama",
@@ -314,6 +360,103 @@ export function configuredContextWindow(
 	settings: LinkVaultSettings
 ): number | null {
 	return settings.provider === "ollama" ? settings.ollamaNumCtx : null;
+}
+
+function ollamaHost(settings: LinkVaultSettings): string {
+	return settings.ollamaHost.replace(/\/+$/, "");
+}
+
+const SMALL_MODEL_MAX_BILLIONS = 8;
+const MILLIONS_IN_BILLIONS = 0.001;
+const CONTEXT_LENGTH_SUFFIX = ".context_length";
+
+export interface OllamaModelInfo {
+	contextLength: number | null;
+	billions: number | null;
+}
+
+// Reads an /api/show payload; whatever is absent or malformed comes back null, so no hint follows.
+export function parseOllamaModelInfo(show: unknown): OllamaModelInfo {
+	const payload = (show ?? {}) as {
+		details?: { parameter_size?: unknown } | null;
+		model_info?: unknown;
+	};
+	const info =
+		typeof payload.model_info === "object" && payload.model_info !== null
+			? Object.entries(payload.model_info)
+			: [];
+	const window = info.find(
+		([key, value]) =>
+			key.endsWith(CONTEXT_LENGTH_SUFFIX) &&
+			typeof value === "number" &&
+			value > 0
+	);
+	const size = /^(\d+(?:\.\d+)?)\s*([bm])$/i.exec(
+		String(payload.details?.parameter_size ?? "").trim()
+	);
+	const unit = size?.[2]?.toLowerCase() === "m" ? MILLIONS_IN_BILLIONS : 1;
+	return {
+		contextLength: window ? (window[1] as number) : null,
+		billions: size?.[1] ? Number.parseFloat(size[1]) * unit : null,
+	};
+}
+
+// Pure: `tags` is an /api/tags payload, `show` an /api/show payload. Never changes a setting.
+export function capabilityHints(
+	settings: LinkVaultSettings,
+	tags: unknown,
+	show: unknown
+): string[] {
+	const models = (tags as { models?: unknown } | null)?.models;
+	if (!Array.isArray(models)) return [];
+	const names = (models as { name?: unknown }[]).map((m) => m?.name);
+	const { model } = settings;
+	if (!names.includes(model) && !names.includes(`${model}:latest`)) {
+		return [`Model "${model}" is not installed on this Ollama host. Run: ollama pull ${model}`];
+	}
+
+	const { contextLength, billions } = parseOllamaModelInfo(show);
+	const hints: string[] = [];
+	if (contextLength !== null && settings.ollamaNumCtx > contextLength) {
+		hints.push(
+			`Context window ${settings.ollamaNumCtx} is above the model's limit of ${contextLength}. Lower it.`
+		);
+	}
+	if (
+		billions !== null &&
+		billions <= SMALL_MODEL_MAX_BILLIONS &&
+		settings.modelProfile !== "small"
+	) {
+		hints.push(
+			`This is a small model (${billions} billion parameters). Try the "Small local model" profile.`
+		);
+	}
+	return hints;
+}
+
+async function ollamaJson(url: string, body?: object): Promise<unknown> {
+	try {
+		const response = await requestUrl({
+			url,
+			method: body ? "POST" : "GET",
+			headers: { "Content-Type": "application/json" },
+			body: body && JSON.stringify(body),
+			throw: false,
+		});
+		return response.status === 200 ? response.json : null;
+	} catch {
+		return null;
+	}
+}
+
+// Best effort: an unreachable endpoint or an unexpected payload gives no hints.
+export async function ollamaCapabilityHints(
+	settings: LinkVaultSettings
+): Promise<string[]> {
+	const host = ollamaHost(settings);
+	const tags = await ollamaJson(`${host}/api/tags`);
+	const show = await ollamaJson(`${host}/api/show`, { model: settings.model });
+	return capabilityHints(settings, tags, show);
 }
 
 export function createProvider(

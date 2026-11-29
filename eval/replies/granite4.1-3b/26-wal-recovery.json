@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "b3a7d0fdf9cb56abe270f1a0486eaa3c46b3e6714a872daa61bd13c9c4a7e8cb",
+			"reply": "{\n  \"title\": \"Write-Ahead Logging and Crash Recovery\",\n  \"keypoints\": \"A write-ahead log makes a database durable by appending and flushing changes before touching data pages; after a crash, the engine replays the log from the last checkpoint to redo committed work and undo the rest.\",\n  \"kind\": \"paper\",\n  \"domain\": \"database\"\n}"
+		},
+		{
+			"hash": "49ea2b2122492deb2adaad5c913288439276d50d8ab0fe5c1bc422b54a2442ef",
+			"reply": "MATCH: Database-Internals"
+		},
+		{
+			"hash": "2ee86cd3ff6d139bcae99005d17cac0fc52745e755cabb1444513298d2cf70ce",
+			"reply": "MATCH: Storage Engines"
+		}
+	]
+}

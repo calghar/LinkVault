@@ -56,6 +56,18 @@ export function truncate(value: string, max: number): string {
 	return value.length > max ? value.slice(0, max - 3) + "..." : value;
 }
 
+// A space before this share of the limit would leave too little text, so the cut is hard instead.
+export const WORD_CUT_MIN_SHARE = 0.6;
+
+// Same length cap as `truncate`, but ends on a word where one fits.
+export function truncateAtWord(value: string, max: number): string {
+	if (value.length <= max) return value;
+	const room = max - 3;
+	const space = value.lastIndexOf(" ", room);
+	const cut = space >= max * WORD_CUT_MIN_SHARE ? space : room;
+	return value.slice(0, cut).trimEnd() + "...";
+}
+
 // ---- Candidate presentation ----
 
 // A description ends with its boundary against the nearest note, so a tighter bound would cut

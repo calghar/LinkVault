@@ -9,6 +9,8 @@ export interface EvalCase {
 	content: string;
 	expectedNote: string | null;
 	expectedSection?: string | null;
+	// Id of a case routed to a neighbouring note: the two form one near-neighbour pair.
+	pairWith?: string;
 }
 
 export interface Outcome {
@@ -67,7 +69,7 @@ export function staleReason(
 const JSON_STEPS = [DEFAULT_SETTINGS.extractPrompt, DEFAULT_SETTINGS.newNotePrompt];
 const MATCH_STEPS = [DEFAULT_SETTINGS.fileMatchPrompt, DEFAULT_SETTINGS.sectionMatchPrompt];
 
-const startsLike = (prompt: string, template: string): boolean =>
+export const startsLike = (prompt: string, template: string): boolean =>
 	prompt.startsWith(template.split("{{")[0]);
 
 // JSON steps need parseable JSON; match steps need MATCH:/NEW:/NONE (a bare name is malformed).
@@ -79,6 +81,24 @@ export function isMalformed(prompt: string, reply: string): boolean {
 		return !/^(MATCH:|NEW:|NONE$)/i.test(reply.trim().split("\n")[0].trim());
 	}
 	return false;
+}
+
+// 2 = right answer, 1 = routable link left unfiled, 0 = misrouted.
+export function score(status: Status, expectedNote: string | null): 0 | 1 | 2 {
+	if (status === "misrouted") return 0;
+	return status === "correct" || expectedNote === null ? 2 : 1;
+}
+
+// Exact two-sided sign test on discordant cases (H0: either direction equally likely).
+export function signTestP(wins: number, losses: number): number {
+	const n = wins + losses;
+	let term = 0.5 ** n;
+	let tail = term;
+	for (let i = 1; i <= Math.min(wins, losses); i++) {
+		term *= (n - i + 1) / i;
+		tail += term;
+	}
+	return Math.min(1, 2 * tail);
 }
 
 export function summarize(results: CaseResult[], kbNotes: ReadonlySet<string>) {
