@@ -8,6 +8,7 @@ import { processLink } from "./processor";
 import { rebuildKBIndex } from "./vault";
 import { readApiKey, writeApiKey } from "./secrets";
 import { migratePrompts } from "./prompt-migration";
+import { markActiveRead, openRandomUnread } from "./link-notes/status";
 
 // Obsidian ignores a command's returned promise, so a rejection would go unhandled.
 function runCommand(fn: () => Promise<void>): () => Promise<void> {
@@ -39,6 +40,18 @@ export default class LinkVaultPlugin extends Plugin {
 			id: "rebuild-kb-index",
 			name: "Rebuild KB index",
 			callback: runCommand(() => rebuildKBIndex(this.app, this.settings)),
+		});
+
+		this.addCommand({
+			id: "open-random-unread-link",
+			name: "Open random unread link",
+			callback: runCommand(() => openRandomUnread(this.app, this.settings)),
+		});
+
+		this.addCommand({
+			id: "mark-link-read",
+			name: "Mark link as read",
+			callback: runCommand(() => markActiveRead(this.app, this.settings)),
 		});
 
 		this.addSettingTab(new LinkVaultSettingTab(this.app, this));
