@@ -2,6 +2,7 @@ import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidia
 import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
+import { parseRules } from "./rules";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
@@ -37,6 +38,7 @@ export interface LinkVaultSettings {
 	// Capture
 	useClipperProperties: boolean;
 	detectBadPages: boolean;
+	routingRules: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -135,7 +137,20 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 
 	useClipperProperties: false,
 	detectBadPages: false,
+	routingRules: "",
 };
+
+const ROUTING_RULES_DESC =
+	"One rule per line: pattern -> Note, or pattern -> Note > Section. Lines starting with # are comments.";
+const ROUTING_RULES_PLACEHOLDER = "github.com -> Tools-Resources\n*.arxiv.org -> AI-Security > Papers";
+
+// Appends the line number of every rule that will be ignored, for the settings tab.
+export function ruleDescription(text: string): string {
+	const errors = parseRules(text).errors.map((e) => `Line ${e.line}: ${e.reason}`);
+	return errors.length === 0
+		? ROUTING_RULES_DESC
+		: `${ROUTING_RULES_DESC} Ignored: ${errors.join("; ")}.`;
+}
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
 // memory of the machine serving it.
@@ -573,6 +588,21 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
+
+		const rulesSetting = new Setting(containerEl)
+			.setName("Routing rules")
+			.setDesc(ruleDescription(this.plugin.settings.routingRules))
+			.addTextArea((text) => {
+				text.inputEl.rows = 4;
+				text.inputEl.cols = 50;
+				text.setPlaceholder(ROUTING_RULES_PLACEHOLDER)
+					.setValue(this.plugin.settings.routingRules)
+					.onChange(async (value) => {
+						this.plugin.settings.routingRules = value;
+						rulesSetting.setDesc(ruleDescription(value));
+						await this.plugin.saveSettings();
+					});
+			});
 
 		new Setting(containerEl).setName("Debug").setHeading();
 

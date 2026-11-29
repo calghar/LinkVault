@@ -11,10 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **Use clipper properties** setting (off by default): a Web Clipper `description` of 20+ characters is filed as the key points with no extract call; otherwise `site`, `author`, `published`, `description`, `tags` and `highlights` lead the content sent to the AI
 - **Detect bad pages** setting (off by default): a clip under 25 words, or under 150 words with a block-page phrase such as `just a moment`, is left in the Inbox with no AI call and the reason `empty page` or `blocked page: <phrase>` in the notice
 
+- **Routing rules** setting (empty by default): `pattern -> Note` or `pattern -> Note > Section` lines send matching links to that note with no file-match or new-note call; bad lines are listed by number in the settings tab
+
 ### Internal
 
 - Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices
-- Added `src/rules.ts`, a parser and matcher for routing rules, not yet used by the pipeline
+- Added `src/rules.ts`, a parser and matcher for routing rules
 
 ### Planned
 

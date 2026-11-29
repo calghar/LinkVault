@@ -82,6 +82,31 @@ are organised, rather than a fixed "Overview". The backlink points at your confi
 note, and the table header is your configured header marker, so a customised marker still
 produces a valid table.
 
+## Routing rules
+
+The **Routing rules** setting (Capture) sends links from chosen sites to a note you name, with no
+file-match or new-note call. It is empty by default, which changes nothing.
+
+```
+# one rule per line: pattern -> Note, or pattern -> Note > Section
+github.com -> Tools-Resources
+*.arxiv.org -> AI-Security > Notable Papers
+example.com/blog -> Blogs
+```
+
+- The first matching line, in text order, wins.
+- A pattern matches when the URL host equals the pattern host, ignoring case and a leading
+  `www.`. `*.host` matches subdomains of `host`, not `host` itself. A path after the host must be
+  a prefix of the URL path (case-sensitive).
+- A pattern needs at least two host labels, so `*.com` is rejected. `#` starts a comment.
+- **Note** is a note name in the KB, matched ignoring case. If it does not exist, the link stays
+  in the Inbox and the notice says `rule target <name> not found`.
+- **Section** is an H2 of that note, matched ignoring case. With a section, the section match is
+  skipped. If the note has no such section, the section match runs as usual and the filing is
+  flagged `rule section missing`.
+- A line that does not parse is ignored, and the settings tab shows its line number.
+- The extract call still runs, and the duplicate check runs for rule-routed links too.
+
 ## Duplicate links
 
 Before writing, LinkVault checks whether the URL is already filed anywhere in your KB — not
