@@ -14,6 +14,7 @@ import {
 	resolveMatch,
 	insertTableRow,
 	buildNewKBFile,
+	type NewNoteContext,
 	trashFile,
 	formatTableRow,
 	rebuildKBIndex,
@@ -24,6 +25,7 @@ import { parseMatchReply } from "./match";
 import { detectBadPage, usableClipperSummary, withClipperBlock } from "./capture";
 import type { FilingRecord } from "./undo";
 import { matchRule, parseRules, type RoutingRule } from "./rules";
+import { confirmMode, decideFiling, type Confirmer } from "./confirm-modal";
 
 const LOG_PREFIX = "[LinkVault]";
 const RULE_SECTION_MISSING = "rule section missing";
@@ -274,6 +276,16 @@ async function resolveNewNote(
 	return null;
 }
 
+function newNoteContext(settings: LinkVaultSettings, note: DerivedNote): NewNoteContext {
+	return {
+		tags: note.tags,
+		description: note.description,
+		section: note.section,
+		indexFile: settings.indexFile,
+		headerMarker: settings.headerMarker,
+	};
+}
+
 // Turns a described note into a target, reusing an existing note when the name collides.
 async function createKBFile(
 	app: App,
@@ -287,13 +299,7 @@ async function createKBFile(
 	const filePath = normalizePath(`${settings.kbFolder}/${note.name}.md`);
 	const targetFile = await app.vault.create(
 		filePath,
-		buildNewKBFile(note.name, {
-			tags: note.tags,
-			description: note.description,
-			section: note.section,
-			indexFile: settings.indexFile,
-			headerMarker: settings.headerMarker,
-		})
+		buildNewKBFile(note.name, newNoteContext(settings, note))
 	);
 	new Notice(`Created new KB note: ${note.name}`);
 	return { targetFile, createdNew: true };
@@ -352,7 +358,8 @@ async function matchSection(
 export async function processLink(
 	app: App,
 	settings: LinkVaultSettings,
-	onFiled?: (record: FilingRecord) => void
+	onFiled?: (record: FilingRecord) => void,
+	confirm?: Confirmer
 ): Promise<void> {
 	const file = app.workspace.getActiveFile();
 	if (!file) {
@@ -368,7 +375,7 @@ export async function processLink(
 		return;
 	}
 
-	reportOutcome(settings, await processInboxNote(app, settings, file, onFiled));
+	reportOutcome(settings, await processInboxNote(app, settings, file, onFiled, confirm));
 }
 
 export type Outcome =
@@ -377,7 +384,8 @@ export type Outcome =
 	| { kind: "left-unnamed"; title: string }
 	| { kind: "no-kb-files" }
 	| { kind: "match-error"; message: string }
-	| { kind: "left"; reason: string };
+	| { kind: "left"; reason: string }
+	| { kind: "needs-confirm" };
 
 // Maps an outcome to the notice processLink has always shown for it.
 function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
@@ -411,6 +419,11 @@ function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
 				`LinkVault: left in ${settings.inboxFolder} — ${outcome.reason}.`
 			);
 			return;
+		case "needs-confirm":
+			new Notice(
+				`LinkVault: needs confirmation — left in ${settings.inboxFolder}.`
+			);
+			return;
 	}
 }
 
@@ -425,7 +438,8 @@ export async function processInboxNote(
 	app: App,
 	settings: LinkVaultSettings,
 	file: TFile,
-	onFiled?: (record: FilingRecord) => void
+	onFiled?: (record: FilingRecord) => void,
+	confirm?: Confirmer
 ): Promise<Outcome> {
 	const noteContent = await app.vault.cachedRead(file);
 	const cache = app.metadataCache.getFileCache(file);
@@ -488,14 +502,14 @@ export async function processInboxNote(
 		if (duplicate) return { kind: "duplicate", existing: duplicate.basename };
 	}
 
-	let targetFile: TFile;
-	let createdNew = false;
+	let candidate: TFile | null = null;
+	let note: DerivedNote | null = null;
 
 	if (choice.kind === "existing") {
-		targetFile = choice.targetFile;
+		candidate = choice.targetFile;
 	} else {
 		// No existing note fits, so make one.
-		const note = await resolveNewNote(
+		note = await resolveNewNote(
 			provider,
 			settings,
 			metadata,
@@ -507,25 +521,70 @@ export async function processInboxNote(
 		// The one case that still leaves a link unfiled: no usable name could be produced.
 		if (note === null) return { kind: "left-unnamed", title: metadata.title };
 
-		({ targetFile, createdNew } = await createKBFile(
-			app, settings, note, kbFiles
-		));
+		const name = note.name;
+		candidate = kbFiles.find((f) => f.basename === name) ?? null;
+		if (candidate) note = null;
 	}
+
+	// A rule's section when it exists in the note, else the model's pick within the content.
+	const proposeSection = async (name: string, content: string) => {
+		const ruleSection = rule?.section ? resolveMatch(rule.section, getSections(content)) : null;
+		return {
+			section:
+				ruleSection ?? (await matchSection(provider, settings, metadata, name, content)),
+			reviewReason: rule?.section && !ruleSection ? RULE_SECTION_MISSING : undefined,
+		};
+	};
+
+	const mode = confirmMode(settings);
+	const draft = note ? buildNewKBFile(note.name, newNoteContext(settings, note)) : null;
+	const proposed =
+		mode === "all"
+			? await proposeSection(
+					candidate?.basename ?? note?.name ?? "",
+					candidate ? await app.vault.cachedRead(candidate) : (draft ?? "")
+				)
+			: null;
+	const decision = await decideFiling(app, {
+		mode,
+		confirm,
+		kbFiles,
+		target: candidate,
+		newName: note?.name ?? null,
+		proposal: {
+			section: proposed?.section ?? "",
+			title: metadata.title,
+			keypoints: metadata.keypoints,
+			newNoteSections: draft ? getSections(draft) : [],
+		},
+	});
+	if (decision.kind === "needs-confirm") return { kind: "needs-confirm" };
+	if (decision.kind === "cancel") return { kind: "left", reason: "cancelled" };
+	if (decision.file) {
+		candidate = decision.file;
+		note = null;
+	} else if (note && decision.name) {
+		note = { ...note, name: decision.name };
+	}
+
+	const resolved = note
+		? await createKBFile(app, settings, note, kbFiles)
+		: candidate && { targetFile: candidate, createdNew: false };
+	if (!resolved) return { kind: "left-unnamed", title: metadata.title };
+	const { targetFile, createdNew } = resolved;
 
 	const targetFileName = targetFile.basename;
 	log(settings, "Target KB note:", targetFileName, { createdNew });
 
-	const targetContent = await app.vault.cachedRead(targetFile);
-	const ruleSection = rule?.section
-		? resolveMatch(rule.section, getSections(targetContent))
-		: null;
-	const sectionName =
-		ruleSection ??
-		(await matchSection(provider, settings, metadata, targetFileName, targetContent));
-	const reviewReason = rule?.section && !ruleSection ? RULE_SECTION_MISSING : undefined;
+	const edits = decision.edits;
+	const { section: sectionName, reviewReason } = edits
+		? { section: edits.section, reviewReason: undefined }
+		: await proposeSection(targetFileName, await app.vault.cachedRead(targetFile));
 	log(settings, "Matched section:", sectionName, reviewReason ?? "");
 
-	const newRow = formatTableRow(metadata.title, url, metadata.keypoints);
+	const title = edits ? truncate(edits.title, CELL_TITLE_MAX) : metadata.title;
+	const keypoints = edits ? truncate(edits.keypoints, CELL_KEYPOINTS_MAX) : metadata.keypoints;
+	const newRow = formatTableRow(title, url, keypoints);
 	// Computed from the text current at write time, so edits made during the LLM calls survive.
 	const contentAfter = await app.vault.process(targetFile, (data) =>
 		insertTableRow(data, sectionName, newRow, settings.headerMarker)
@@ -557,7 +616,7 @@ export async function processInboxNote(
 
 	return {
 		kind: "filed",
-		title: metadata.title,
+		title,
 		target: targetFileName,
 		section: sectionName,
 		...(reviewReason && { reviewReason }),

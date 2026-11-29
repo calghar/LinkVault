@@ -107,6 +107,21 @@ example.com/blog -> Blogs
 - A line that does not parse is ignored, and the settings tab shows its line number.
 - The extract call still runs, and the duplicate check runs for rule-routed links too.
 
+## Confirm before filing
+
+**Confirm before filing** (Capture settings) defaults to `Off`.
+
+- **New notes** opens a dialog before a new note is created. Edit the name, or pick an existing
+  note to file into. A typed name takes the same checks as a generated one, and a name that matches
+  an existing note files into it. The section is then matched in the note you picked.
+- **All** also shows the section, title and key points before any row is written. The section
+  list is the chosen note's sections. A new note offers its own first section. Whitespace in the
+  title and key points is collapsed, and the usual 60 and 80 character limits apply.
+
+Cancel or close the dialog and the note stays in the Inbox with the reason `cancelled`; nothing
+is created, written or trashed. The dialog is for **Process link to KB** only. A batch never asks:
+a note that would need an answer stays in the Inbox as `needs confirmation`.
+
 ## Duplicate links
 
 Before writing, LinkVault checks whether the URL is already filed anywhere in your KB — not

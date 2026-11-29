@@ -5,8 +5,8 @@ import type { Outcome } from "./processor";
 export const MAX_CONSECUTIVE_ERRORS = 3;
 const SUMMARY_NOTICE_MS = 15000;
 
-// "needs-confirm" is emitted by the confirmation work (P2-08); the batch defers it, never asks.
-export type BatchOutcome = Outcome | { kind: "needs-confirm" };
+// A batch passes no confirmer, so notes that need an answer come back as "needs-confirm".
+export type BatchOutcome = Outcome;
 
 export interface BatchSummary {
 	total: number;
