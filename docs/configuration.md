@@ -107,6 +107,7 @@ default, LinkVault treats it as yours and never replaces it.
 | --- | --- | --- |
 | Use clipper properties | Use Web Clipper properties in place of the extract call when possible | off |
 | Detect bad pages | Leave empty clips and block or error pages in the Inbox without calling the model | off |
+| Routing rules | One rule per line, `pattern -> Note` or `pattern -> Note > Section`; matching links skip the file-match call. See [Routing](routing.md#routing-rules) | empty |
 
 With **Use clipper properties** on, a note whose `title` is set and whose `description` is 20 or
 more characters and differs from the title (ignoring case) is filed with that title and the

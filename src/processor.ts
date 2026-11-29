@@ -23,8 +23,10 @@ import {
 import { parseMatchReply } from "./match";
 import { detectBadPage, usableClipperSummary, withClipperBlock } from "./capture";
 import type { FilingRecord } from "./undo";
+import { matchRule, parseRules, type RoutingRule } from "./rules";
 
 const LOG_PREFIX = "[LinkVault]";
+const RULE_SECTION_MISSING = "rule section missing";
 const DONE_NOTICE_MS = 5000;
 const DONE_NOTICE_DEBUG_MS = 10000;
 
@@ -370,7 +372,7 @@ export async function processLink(
 }
 
 export type Outcome =
-	| { kind: "filed"; title: string; target: string; section: string }
+	| { kind: "filed"; title: string; target: string; section: string; reviewReason?: string }
 	| { kind: "duplicate"; existing: string }
 	| { kind: "left-unnamed"; title: string }
 	| { kind: "no-kb-files" }
@@ -410,6 +412,12 @@ function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
 			);
 			return;
 	}
+}
+
+// A non-string stored value reads as no rules.
+function ruleFor(settings: LinkVaultSettings, url: string): RoutingRule | null {
+	const text = typeof settings.routingRules === "string" ? settings.routingRules : "";
+	return matchRule(parseRules(text).rules, url);
 }
 
 // Core of processLink for one Inbox note: reports what happened, shows only progress notices.
@@ -454,9 +462,18 @@ export async function processInboxNote(
 	const kbFiles = getKBFiles(app, settings);
 	if (kbFiles.length === 0) return { kind: "no-kb-files" };
 
+	const rule = ruleFor(settings, url);
+	const ruleFile = rule && kbFiles.find((f) => resolveMatch(rule.note, [f.basename]));
+	if (rule && !ruleFile) {
+		return { kind: "left", reason: `rule target ${rule.note} not found` };
+	}
+	if (rule) log(settings, "Routing rule matched:", rule);
+
 	let choice: FileChoice;
 	try {
-		choice = await chooseKBFile(app, provider, settings, metadata, kbFiles);
+		choice = ruleFile
+			? { kind: "existing", targetFile: ruleFile }
+			: await chooseKBFile(app, provider, settings, metadata, kbFiles);
 	} catch (err) {
 		return {
 			kind: "match-error",
@@ -499,10 +516,14 @@ export async function processInboxNote(
 	log(settings, "Target KB note:", targetFileName, { createdNew });
 
 	const targetContent = await app.vault.cachedRead(targetFile);
-	const sectionName = await matchSection(
-		provider, settings, metadata, targetFileName, targetContent
-	);
-	log(settings, "Matched section:", sectionName);
+	const ruleSection = rule?.section
+		? resolveMatch(rule.section, getSections(targetContent))
+		: null;
+	const sectionName =
+		ruleSection ??
+		(await matchSection(provider, settings, metadata, targetFileName, targetContent));
+	const reviewReason = rule?.section && !ruleSection ? RULE_SECTION_MISSING : undefined;
+	log(settings, "Matched section:", sectionName, reviewReason ?? "");
 
 	const newRow = formatTableRow(metadata.title, url, metadata.keypoints);
 	// Computed from the text current at write time, so edits made during the LLM calls survive.
@@ -539,5 +560,6 @@ export async function processInboxNote(
 		title: metadata.title,
 		target: targetFileName,
 		section: sectionName,
+		...(reviewReason && { reviewReason }),
 	};
 }

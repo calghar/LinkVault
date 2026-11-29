@@ -13,10 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added the **Process all Inbox notes** command (`process-inbox`), which files every Inbox note in path order, stops when run again or after three errors in a row, and lists the notes it left
 - Added the **Undo last filing** command (`undo-last-filing`), which reverts the latest single or batch run newest first and reports rows you edited
 
+- **Routing rules** setting (empty by default): `pattern -> Note` or `pattern -> Note > Section` lines send matching links to that note with no file-match or new-note call; bad lines are listed by number in the settings tab
+
 ### Internal
 
 - Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices
-- Added `src/rules.ts`, a parser and matcher for routing rules, not yet used by the pipeline
+- Added `src/rules.ts`, a parser and matcher for routing rules
 
 ### Planned
 
