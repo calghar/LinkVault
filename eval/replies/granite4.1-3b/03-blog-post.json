@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "fbda1706f257abe6dc319ce88eb947bf36ae8e4e18a15547d8904bbc711a4957",
+			"reply": "{\n  \"title\": \"What We Learned Running MCP Servers in Production\",\n  \"keypoints\": \"After six months of running thirty internal MCP servers, we identified three main problems causing most incidents: tool description drift, long-lived credentials without rotation, and lack of audit trail for tool calls.\",\n  \"kind\": \"report\",\n  \"domain\": \"software engineering\"\n}"
+		},
+		{
+			"hash": "e1bcbfbce1fb18be896133fc4cfaadf677190a996023f75508e4d92e07cfa8d2",
+			"reply": "NEW: Cloud-Security-Software-Engineering"
+		},
+		{
+			"hash": "45384a0b0df694248f999aa44cf5dfcf140285bef1063f68d0e5cf3498071373",
+			"reply": "{\"name\": \"Infrastructure-Security\", \"tags\": [\"security\", \"operations\", \"scalability\"], \"description\": \"This note collects links related to security practices and operational lessons learned in running production server environments.\", \"section\": \"Infrastructure Security Insights\"}"
+		}
+	]
+}

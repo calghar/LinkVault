@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "075e3f8aeb18d89bc98110dc28b992ec3149ab1d25dad89f88450d6ad0013fcf",
+			"reply": "{\n  \"title\": \"Structured Logging with log/slog in Go Services\",\n  \"keypoints\": \"Tour of the log/slog package in Go 1.21 and later, covering handlers, attributes, groups, context-aware logging, and a request ID middleware.\",\n  \"kind\": \"tool\",\n  \"domain\": \"programming\"\n}"
+		},
+		{
+			"hash": "02fb771425509a2f1e8bf66bc6492bf49fdb0d6dbb384f9c6a9fc124fa08d901",
+			"reply": "MATCH: Go-Programming"
+		},
+		{
+			"hash": "50b5034a65aae5b016449700573013f5bef641ae7bf2c9d93550848759a2abe2",
+			"reply": "NONE"
+		}
+	]
+}

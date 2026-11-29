@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "1231cb6f216b3ac34ca6331d6f318a00b1f0ffb98d92745235f941d3f98829f6",
+			"reply": "{\n  \"title\": \"A Watering Schedule for Office Plants\",\n  \"keypoints\": \"Learn which office plants need weekly vs monthly watering, how to check soil moisture with your finger, and a rota to keep pothos, snake plants, and ferns alive during holidays.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"gardening\"\n}"
+		},
+		{
+			"hash": "a9f7a2459a72da31c7768a7a7a38ae7a1597dd6f2a115f6202a8a39ccba56460",
+			"reply": "NEW: Office Plant Care"
+		},
+		{
+			"hash": "2d9bd839a7f1902b51e20c669f59a8754fa08636f0fbd87709cbe8a93d87db2c",
+			"reply": "{\"name\": \"Plant-Care\", \"tags\": [\"gardening\", \"office-plants\", \"care-tips\"], \"description\": \"This note collects links and resources for caring for office plants, including watering schedules and plant maintenance tips.\", \"section\": \"Introduction to Office Plant Care\"}"
+		}
+	]
+}

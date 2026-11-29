@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "b495ff6121e58ed3559c835fc9a89338b50f2fbde0d3197af764b5c7d17d3362",
+			"reply": "{\n  \"title\": \"Fuzzing Rust Parsers with cargo-fuzz - Conference Talk\",\n  \"keypoints\": \"Walkthrough of setting up cargo-fuzz for a binary-format parser, writing structure-aware fuzz targets, and triaging crashes.\",\n  \"kind\": \"conference talk\",\n  \"domain\": \"software testing\"\n}"
+		},
+		{
+			"hash": "f6910b73744e6fc61563a731ad06c9b3278497be6477a02148fe573e6b357005",
+			"reply": "NEW: Rust-Fuzzing"
+		},
+		{
+			"hash": "a6ad9b84edc67b011c8a39a0e0b8993da4d39089e4cfbad8ab7fd3ae317dde9d",
+			"reply": "{\"name\": \"Software Security\", \"tags\": [\"fuzzing\", \"rust\", \"security-testing\"], \"description\": \"This note collects links related to fuzzing techniques and tools for enhancing security in Rust-based applications and parsers.\", \"section\": \"Introduction to Fuzzing in Rust\"}"
+		}
+	]
+}

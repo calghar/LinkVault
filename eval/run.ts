@@ -80,6 +80,9 @@ async function main(): Promise<number> {
 	const kb = Object.fromEntries(
 		Object.entries(loadFixtureVault(flags.kb)).map(([p, text]) => [`${KB_DIR}/${p}`, text])
 	);
+	const kbNotes = new Set(
+		Object.keys(kb).map((p) => p.split("/").pop()?.replace(/\.md$/, "") ?? p)
+	);
 	const cases = readFileSync(flags.cases, "utf8")
 		.split("\n")
 		.filter((line) => line.trim() !== "")
@@ -91,9 +94,9 @@ async function main(): Promise<number> {
 	for (const r of results) {
 		const { note, section } = r.outcome;
 		const where = note === null ? "Inbox" : `${note} > ${section ?? "?"}`;
-		console.log(`${r.stale ? "STALE" : classify(r.case, r.outcome)}\t${r.case.id}\t${r.stale ?? where}`);
+		console.log(`${r.stale ? "STALE" : classify(r.case, r.outcome, kbNotes)}\t${r.case.id}\t${r.stale ?? where}`);
 	}
-	const s = summarize(results);
+	const s = summarize(results, kbNotes);
 	console.log(
 		[
 			`\ncases ${s.cases} (stale ${s.stale}, left out of all totals)`,

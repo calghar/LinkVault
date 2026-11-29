@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "9e8ecddc3f8273b25953f3d4347d5c5d778b3894107d668f2ed140c91b9191bc",
+			"reply": "{\"title\": \"Just a moment\", \"keypoints\": \"Page requires JavaScript and cookies to load\", \"kind\": \"page\", \"domain\": \"web\"}"
+		},
+		{
+			"hash": "e0976f93c2d51d046f69058fe5db545030109e6170917a48e5b7dd56cb28ff69",
+			"reply": "NONE"
+		},
+		{
+			"hash": "2597ea2127b4c2d3d098597990af3aa0d2111cc085f71c228ec0de785da68ab3",
+			"reply": "{\"name\": \"Web-Accessibility\", \"tags\": [\"accessibility\", \"user-experience\", \"web-development\"], \"description\": \"This note collects links related to improving web accessibility and addressing issues requiring JavaScript and cookies\", \"section\": \"Introduction to Web Accessibility Links\"}"
+		}
+	]
+}

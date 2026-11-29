@@ -21,12 +21,19 @@ const ROUTABLE: EvalCase = {
 };
 const DECLINE: EvalCase = { ...ROUTABLE, id: "decline", expectedNote: null };
 
+const KB = new Set(["Alpha", "Beta"]);
+
 describe("classify", () => {
 	it("splits correct, misrouted and declined", () => {
-		expect(classify(ROUTABLE, { note: "Alpha", section: "Basics" })).toBe("correct");
-		expect(classify(ROUTABLE, { note: "Beta", section: "Basics" })).toBe("misrouted");
-		expect(classify(DECLINE, { note: "Alpha", section: "Basics" })).toBe("misrouted");
-		expect(classify(DECLINE, { note: null, section: null })).toBe("declined");
+		expect(classify(ROUTABLE, { note: "Alpha", section: "Basics" }, KB)).toBe("correct");
+		expect(classify(ROUTABLE, { note: "Beta", section: "Basics" }, KB)).toBe("misrouted");
+		expect(classify(DECLINE, { note: "Alpha", section: "Basics" }, KB)).toBe("misrouted");
+		expect(classify(DECLINE, { note: null, section: null }, KB)).toBe("declined");
+	});
+
+	it("counts a link filed into a new note as declined, not misrouted", () => {
+		expect(classify(ROUTABLE, { note: "Gamma", section: "Basics" }, KB)).toBe("declined");
+		expect(classify(DECLINE, { note: "Gamma", section: "Basics" }, KB)).toBe("declined");
 	});
 });
 
@@ -56,7 +63,7 @@ describe("summarize and diffBaseline", () => {
 	];
 
 	it("leaves stale cases out of the totals", () => {
-		expect(summarize(results)).toMatchObject({
+		expect(summarize(results, KB)).toMatchObject({
 			cases: 2,
 			stale: 1,
 			correct: 1,

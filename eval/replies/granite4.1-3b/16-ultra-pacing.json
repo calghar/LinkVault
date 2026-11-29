@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "a7d3ae6763a3b7db954a564f63f39c6b89d43e64da2dd52553c77cfc2705e135",
+			"reply": "{\n  \"title\": \"Pacing Your First 50 km Mountain Race\",\n  \"keypoints\": \"Race-week and race-day planning for a first 50 km trail race including starting slower, eating every 40 minutes, walking steep climbs, and using a pacing table from the elevation profile.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"sports training\"\n}"
+		},
+		{
+			"hash": "8f0d41ea14adb4aa694bace1d9f62dcdd635a62831f820a50a274ce3becc4d60",
+			"reply": "NEW: Trail Running - Race Planning"
+		},
+		{
+			"hash": "92448651c3c8e77d86e0b4bdd9dbd8a37e3635c3e9f45942140120cef9a196df",
+			"reply": "{\"name\": \"Outdoor Sports\", \"tags\": [\"running\", \"racing\", \"trail running\"], \"description\": \"This note collects links related to training, planning, and preparation for long-distance trail running events.\", \"section\": \"Introduction to Trail Running Preparation\"}"
+		}
+	]
+}

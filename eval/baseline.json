@@ -1,0 +1,78 @@
+{
+	"01-arxiv-paper": {
+		"note": "AI-Security",
+		"section": "Prompt Injection & Adversarial Attacks"
+	},
+	"02-github-repo": {
+		"note": "Security-Tools",
+		"section": "Security Tools & Monitoring"
+	},
+	"03-blog-post": {
+		"note": "Infrastructure-Security",
+		"section": "Infrastructure Security Insights"
+	},
+	"04-youtube-page": {
+		"note": "Software-Security",
+		"section": "Introduction to Fuzzing in Rust"
+	},
+	"05-thin-clip": {
+		"note": "Web-Accessibility",
+		"section": "Introduction to Web Accessibility Links"
+	},
+	"06-mcp-tool-poisoning": {
+		"note": "MCP-Security",
+		"section": "Attack Research"
+	},
+	"07-jailbreak-benchmark": {
+		"note": "AI-Security",
+		"section": "Prompt Injection & Adversarial Attacks"
+	},
+	"08-cloud-iam": {
+		"note": "Cloud-Security",
+		"section": "Cloud IAM"
+	},
+	"09-go-slog": {
+		"note": "Go-Programming",
+		"section": "Language Fundamentals"
+	},
+	"10-rust-ownership": {
+		"note": "Programming-Languages",
+		"section": "Understanding Rust's Ownership and Borrowing System"
+	},
+	"11-go-goroutine-leaks": {
+		"note": "Go-Programming",
+		"section": "Concurrency & Profiling"
+	},
+	"12-espresso-grinder": {
+		"note": "Coffee-Brewing",
+		"section": "Espresso Grinding Techniques"
+	},
+	"13-sourdough-hydration": {
+		"note": "Baking-Techniques",
+		"section": "Sourdough Basics"
+	},
+	"14-rebalancing": {
+		"note": "Index-Funds",
+		"section": "Portfolio Construction"
+	},
+	"15-btree-splits": {
+		"note": "Database-Internals",
+		"section": "Storage Engines"
+	},
+	"16-ultra-pacing": {
+		"note": "Outdoor-Sports",
+		"section": "Introduction to Trail Running Preparation"
+	},
+	"17-office-plants": {
+		"note": "Plant-Care",
+		"section": "Introduction to Office Plant Care"
+	},
+	"18-harbour-towns": {
+		"note": "Travel-Guides",
+		"section": "Travel Guide Overview"
+	},
+	"19-lock-picking": {
+		"note": "Hobbyist-Security",
+		"section": "Introduction to Lock Sport"
+	}
+}

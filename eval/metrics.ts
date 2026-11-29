@@ -29,7 +29,8 @@ export interface CaseResult {
 	stale: string | null;
 }
 
-// declined = left in Inbox: right when no note is expected, a miss otherwise.
+// declined = no existing note took the link (left in Inbox or filed into a new note): right when
+// no note is expected, a miss otherwise. misrouted = filed into the wrong existing note.
 export type Status = "correct" | "misrouted" | "declined";
 
 const CHARS_PER_TOKEN = 4;
@@ -38,8 +39,12 @@ export function hashPrompt(prompt: string): string {
 	return createHash("sha256").update(prompt).digest("hex");
 }
 
-export function classify(c: EvalCase, outcome: Outcome): Status {
-	if (outcome.note === null) return "declined";
+export function classify(
+	c: EvalCase,
+	outcome: Outcome,
+	kbNotes: ReadonlySet<string>
+): Status {
+	if (outcome.note === null || !kbNotes.has(outcome.note)) return "declined";
 	return outcome.note === c.expectedNote ? "correct" : "misrouted";
 }
 
@@ -76,13 +81,13 @@ export function isMalformed(prompt: string, reply: string): boolean {
 	return false;
 }
 
-export function summarize(results: CaseResult[]) {
+export function summarize(results: CaseResult[], kbNotes: ReadonlySet<string>) {
 	const live = results.filter((r) => !r.stale);
 	const count = (status: Status) =>
-		live.filter((r) => classify(r.case, r.outcome) === status).length;
+		live.filter((r) => classify(r.case, r.outcome, kbNotes) === status).length;
 	const sectioned = live.filter(
 		(r) =>
-			classify(r.case, r.outcome) === "correct" && r.case.expectedSection != null
+			classify(r.case, r.outcome, kbNotes) === "correct" && r.case.expectedSection != null
 	);
 	const tokens = live
 		.flatMap((r) => r.prompts)
@@ -95,7 +100,7 @@ export function summarize(results: CaseResult[]) {
 		misrouted: count("misrouted"),
 		declined: count("declined"),
 		declinedExpected: live.filter(
-			(r) => r.outcome.note === null && r.case.expectedNote === null
+			(r) => classify(r.case, r.outcome, kbNotes) === "declined" && r.case.expectedNote === null
 		).length,
 		sectionHits: sectioned.filter((r) => r.outcome.section === r.case.expectedSection).length,
 		sectionTotal: sectioned.length,

@@ -19,14 +19,16 @@ Exit 0 only when every non-stale case outcome equals the baseline. Exit 1 on a d
 
 ## Files
 
+- `kb/`: synthetic knowledge base (11 topic notes and `Index.md`) with near-neighbour pairs. Invented topics, `example.test` URLs.
 - `cases.jsonl`: one JSON object per line: `id`, `title`, `url`, `content`, `expectedNote` (`null` = should decline), optional `expectedSection`. Each case becomes one Inbox note.
-- `replies/<model>/<id>.json`: `{"steps": [{"hash", "reply"}]}`, one entry per request in order. `hash` is the SHA-256 of the prompt sent.
+- `replies/<model>/<id>.json`: `{"steps": [{"hash", "reply"}]}`, one entry per request in order. `hash` is the SHA-256 of the prompt sent. The shipped `replies/granite4.1-3b/` were recorded from `granite4.1:3b-q4_K_M` (Ollama, temperature 0, `num_ctx` 8192). A prompt change marks the affected cases stale until they are re-recorded.
 - `baseline.json`: `{"<id>": {"note", "section"}}`, `null` when the link stayed in Inbox.
 - `.out/` is the bundle, `results/` is for live runs. Both are gitignored.
 
 ## Outcomes and metrics
 
-- `correct`: filed in `expectedNote`. `misrouted`: filed in any other note. `declined`: left in Inbox.
+- `correct`: filed in `expectedNote`. `misrouted`: filed in another existing KB note. `declined`: left in Inbox or filed into a new note.
+- A decline case that gets a new note counts as `declined`, which is right for it. A routable case that gets a new note also counts as `declined`, a miss.
 - `correct section`: among correct cases with `expectedSection`.
 - `malformed reply`: cases with a reply that is not JSON (extract, new note) or not `MATCH:`/`NEW:`/`NONE` (match steps).
 - Prompt tokens are estimated as characters / 4.
