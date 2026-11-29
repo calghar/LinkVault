@@ -1,7 +1,13 @@
 import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidian";
 import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError } from "./llm";
-import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
+import {
+	readApiKey,
+	writeApiKey,
+	clearApiKey,
+	SECRET_ID,
+	OPENAI_COMPAT_SECRET_ID,
+} from "./secrets";
 
 export type LLMProviderType =
 	| "anthropic"
@@ -9,6 +15,13 @@ export type LLMProviderType =
 	| "openrouter"
 	| "openai-compatible";
 export type AfterProcessing = "trash" | "keep";
+export type OpenAICompatPreset =
+	| "lmstudio"
+	| "llamacpp"
+	| "vllm"
+	| "ollama"
+	| "mlx"
+	| "custom";
 
 export interface LinkVaultSettings {
 	// Knowledge Base
@@ -28,6 +41,8 @@ export interface LinkVaultSettings {
 	customBaseUrl: string;
 	maxTokens: number;
 	openaiCompatBaseUrl: string;
+	openaiCompatPreset: OpenAICompatPreset;
+	routingModel: string;
 
 	// Prompts
 	extractPrompt: string;
@@ -47,6 +62,40 @@ export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
 	"openai-compatible": "",
 };
 
+// A null baseUrl (custom) keeps the stored URL. Ports: each server's own docs.
+export const OPENAI_COMPAT_PRESETS: Record<
+	OpenAICompatPreset,
+	{ label: string; baseUrl: string | null }
+> = {
+	lmstudio: { label: "LM Studio", baseUrl: "http://localhost:1234/v1" },
+	llamacpp: { label: "llama.cpp server", baseUrl: "http://localhost:9931/v1" },
+	vllm: { label: "vLLM", baseUrl: "http://localhost:8000/v1" },
+	ollama: { label: "Ollama (/v1)", baseUrl: "http://localhost:11434/v1" },
+	mlx: { label: "MLX (mlx_lm.server)", baseUrl: "http://localhost:8080/v1" },
+	custom: { label: "Custom", baseUrl: null },
+};
+
+// Model names and the URL override belong to one provider, so a switch clears them.
+export function applyProviderSwitch(
+	settings: LinkVaultSettings,
+	provider: LLMProviderType
+): LinkVaultSettings {
+	const model = DEFAULT_MODELS[provider];
+	return { ...settings, provider, model, customBaseUrl: "", routingModel: "" };
+}
+
+export function applyPreset(
+	settings: LinkVaultSettings,
+	preset: OpenAICompatPreset
+): LinkVaultSettings {
+	const { baseUrl } = OPENAI_COMPAT_PRESETS[preset];
+	return {
+		...settings,
+		openaiCompatPreset: preset,
+		openaiCompatBaseUrl: baseUrl ?? settings.openaiCompatBaseUrl,
+	};
+}
+
 export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	kbFolder: "Knowledge Base",
 	kbIndexExclusions: "Knowledge Base Index",
@@ -62,6 +111,8 @@ export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	customBaseUrl: "",
 	maxTokens: 300,
 	openaiCompatBaseUrl: "http://localhost:1234/v1",
+	openaiCompatPreset: "lmstudio",
+	routingModel: "",
 
 	extractPrompt: `Extract metadata from this saved link or post.
 Reply ONLY with valid JSON — no markdown fences, no explanation.
@@ -148,6 +199,39 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 	constructor(app: App, plugin: LinkVaultPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
+	}
+
+	private secretId(): string {
+		return this.plugin.settings.provider === "openai-compatible"
+			? OPENAI_COMPAT_SECRET_ID
+			: SECRET_ID;
+	}
+
+	private renderOpenAICompatRows(containerEl: HTMLElement): void {
+		const { settings } = this.plugin;
+		new Setting(containerEl)
+			.setName("Server preset")
+			.setDesc("Fills the base URL. Model and key stay as they are.")
+			.addDropdown((dropdown) => {
+				for (const [id, { label }] of Object.entries(OPENAI_COMPAT_PRESETS)) {
+					dropdown.addOption(id, label);
+				}
+				dropdown.setValue(settings.openaiCompatPreset).onChange(async (value) => {
+					Object.assign(settings, applyPreset(settings, value as OpenAICompatPreset));
+					await this.plugin.saveSettings();
+					this.display();
+				});
+			});
+
+		new Setting(containerEl)
+			.setName("Base URL")
+			.setDesc("Server address up to and including /v1.")
+			.addText((text) =>
+				text.setValue(settings.openaiCompatBaseUrl).onChange(async (value) => {
+					settings.openaiCompatBaseUrl = value;
+					await this.plugin.saveSettings();
+				})
+			);
 	}
 
 	display(): void {
@@ -251,22 +335,30 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.addOption("anthropic", "Anthropic (Claude)")
 					.addOption("ollama", "Ollama (local)")
 					.addOption("openrouter", "OpenRouter")
+					.addOption("openai-compatible", "OpenAI-compatible (local server)")
 					.setValue(this.plugin.settings.provider)
 					.onChange(async (value) => {
-						this.plugin.settings.provider =
-							value as LLMProviderType;
-						this.plugin.settings.model =
-							DEFAULT_MODELS[value as LLMProviderType];
-						this.plugin.settings.customBaseUrl = "";
+						Object.assign(
+							this.plugin.settings,
+							applyProviderSwitch(
+								this.plugin.settings,
+								value as LLMProviderType
+							)
+						);
 						await this.plugin.saveSettings();
 						this.display();
 					})
 			);
 
+		if (this.plugin.settings.provider === "openai-compatible") {
+			this.renderOpenAICompatRows(containerEl);
+		}
+
 		if (this.plugin.settings.provider !== "ollama") {
-			const keyIsSet = readApiKey(this.app) !== null;
+			const keyId = this.secretId();
+			const keyIsSet = readApiKey(this.app, keyId) !== null;
 			const keySetting = new Setting(containerEl)
-				.setName("API key")
+				.setName(keyId === SECRET_ID ? "API key" : "API key (optional)")
 				.setDesc(
 					keyIsSet
 						? "A key is set. Enter a new value to replace it, or clear it. Stored in Obsidian's secret store, not data.json."
@@ -278,7 +370,7 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 				(value) => {
 					if (value.length === 0) return;
 					try {
-						writeApiKey(this.app, value);
+						writeApiKey(this.app, value, keyId);
 					} catch (err) {
 						new Notice(
 							`LinkVault: could not save key: ${err instanceof Error ? err.message : String(err)}`
@@ -293,7 +385,7 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setTooltip("Clear key")
 					.setDisabled(!keyIsSet)
 					.onClick(() => {
-						clearApiKey(this.app);
+						clearApiKey(this.app, keyId);
 						this.display();
 					})
 			);
@@ -428,7 +520,10 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 			cls: "setting-item-heading",
 		});
 
-		if (this.plugin.settings.provider !== "openrouter") {
+		if (
+			this.plugin.settings.provider !== "openrouter" &&
+			this.plugin.settings.provider !== "openai-compatible"
+		) {
 			new Setting(advancedEl)
 				.setName("Custom base URL")
 				.setDesc(

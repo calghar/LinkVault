@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Added
 
 - Added the `openai-compatible` provider class for any server with `/chat/completions`, using `openaiCompatBaseUrl` and an optional key in the `linkvault-openai-compat-key` secret; the settings tab does not list it yet
+- Added `OpenAI-compatible (local server)` to the Provider dropdown with Server preset (LM Studio, llama.cpp, vLLM, Ollama `/v1`, MLX, custom), Base URL and an optional API key; switching provider now also resets `routingModel` and keeps the OpenAI-compatible URL and preset. New settings `openaiCompatPreset` and `routingModel` default to `lmstudio` and empty
 
 ### Planned
 
