@@ -1,6 +1,10 @@
 import { App, requestUrl, type RequestUrlParam } from "obsidian";
-import { isValidKeepAlive, type LinkVaultSettings } from "./settings";
-import { readApiKey } from "./secrets";
+import {
+	isValidKeepAlive,
+	type LinkVaultSettings,
+	type OpenAICompatPreset,
+} from "./settings";
+import { OPENAI_COMPAT_SECRET_ID, readApiKey } from "./secrets";
 
 export type LLMErrorCode =
 	| "auth_failed"
@@ -131,16 +135,19 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 
 // Resolves the provider API key from the secret store. Distinguishes a missing key
 // ("not configured") from a store that fails to read ("could not read stored key").
-function resolveApiKey(app: App, providerName: string): string {
-	let key: string | null;
+function readSecret(app: App, providerName: string, id?: string): string | null {
 	try {
-		key = readApiKey(app);
+		return readApiKey(app, id);
 	} catch (err) {
 		throw new LLMError(
 			`Could not read stored ${providerName} key: ${err instanceof Error ? err.message : String(err)}`,
 			"secret_unavailable"
 		);
 	}
+}
+
+function resolveApiKey(app: App, providerName: string): string {
+	const key = readSecret(app, providerName);
 	if (key === null) {
 		throw new LLMError(
 			`${providerName} API key is not configured.`,
@@ -150,16 +157,35 @@ function resolveApiKey(app: App, providerName: string): string {
 	return key;
 }
 
+const MS_PER_SECOND = 1000;
+// Longest delay setTimeout takes; a larger one fires at once.
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
+// requestUrl has no timeout, so the request races a timer and keeps running after it loses.
+// Anything but a finite number above 0 adds no timer.
+function withTimeout<T>(request: Promise<T>, seconds: number): Promise<T> {
+	if (!Number.isFinite(seconds) || seconds <= 0) return request;
+	let timer: number | undefined;
+	const expired = new Promise<never>((_, reject) => {
+		timer = activeWindow.setTimeout(
+			() => reject(new LLMError(`No reply within ${seconds} s.`, "network_error", false)),
+			Math.min(seconds * MS_PER_SECOND, MAX_TIMER_MS)
+		);
+	});
+	return Promise.race([request, expired]).finally(() => activeWindow.clearTimeout(timer));
+}
+
 // One request: transport errors and non-200 statuses become LLMError; `pick` extracts the
 // reply text and a non-string result is a format error. Without `pick` it returns "".
 async function send<T = unknown>(
+	timeoutSeconds: number,
 	params: Omit<RequestUrlParam, "throw">,
 	name = "",
 	pick?: (json: T | undefined) => unknown
 ): Promise<string> {
 	let response;
 	try {
-		response = await requestUrl({ ...params, throw: false });
+		response = await withTimeout(requestUrl({ ...params, throw: false }), timeoutSeconds);
 	} catch (err) {
 		throw classifyError(err);
 	}
@@ -197,6 +223,7 @@ class AnthropicProvider implements LLMProvider {
 		const apiKey = resolveApiKey(this.app, "Anthropic");
 		return withRetry(() =>
 			send<{ content?: { text?: string }[] }>(
+				this.settings.requestTimeoutSeconds,
 				{
 					url: `${this.baseUrl}/v1/messages`,
 					method: "POST",
@@ -219,7 +246,7 @@ class AnthropicProvider implements LLMProvider {
 
 	async testConnection(): Promise<boolean> {
 		const apiKey = resolveApiKey(this.app, "Anthropic");
-		await send({
+		await send(this.settings.requestTimeoutSeconds, {
 			url: `${this.baseUrl}/v1/messages`,
 			method: "POST",
 			headers: {
@@ -266,6 +293,7 @@ class OllamaProvider implements LLMProvider {
 	private generate(prompt: string, format?: JsonSchema): Promise<string> {
 		return withRetry(() =>
 			send<{ response?: string }>(
+				this.settings.requestTimeoutSeconds,
 				{
 					url: `${this.host}/api/generate`,
 					method: "POST",
@@ -292,7 +320,10 @@ class OllamaProvider implements LLMProvider {
 	}
 
 	async testConnection(): Promise<boolean> {
-		await send({ url: `${this.host}/api/tags`, method: "GET" });
+		await send(this.settings.requestTimeoutSeconds, {
+			url: `${this.host}/api/tags`,
+			method: "GET",
+		});
 		return true;
 	}
 }
@@ -314,6 +345,7 @@ class OpenRouterProvider implements LLMProvider {
 		const apiKey = resolveApiKey(this.app, "OpenRouter");
 		return withRetry(() =>
 			send<{ choices?: { message?: { content?: string } }[] }>(
+				this.settings.requestTimeoutSeconds,
 				{
 					url: `${this.baseUrl}/chat/completions`,
 					method: "POST",
@@ -337,7 +369,7 @@ class OpenRouterProvider implements LLMProvider {
 
 	async testConnection(): Promise<boolean> {
 		const apiKey = resolveApiKey(this.app, "OpenRouter");
-		await send({
+		await send(this.settings.requestTimeoutSeconds, {
 			url: `${this.baseUrl}/chat/completions`,
 			method: "POST",
 			headers: {
@@ -351,6 +383,142 @@ class OpenRouterProvider implements LLMProvider {
 			}),
 		});
 		return true;
+	}
+}
+
+const STRUCTURED_SCHEMA_NAME = "linkvault_reply";
+// mlx_lm.server documents no response_format field.
+const PRESETS_WITHOUT_STRUCTURED: readonly OpenAICompatPreset[] = ["mlx"];
+
+function presetAllowsStructured(preset: OpenAICompatPreset): boolean {
+	return !PRESETS_WITHOUT_STRUCTURED.includes(preset);
+}
+
+const HTTP_NOT_FOUND = 404;
+const MODELS_LISTED_MAX = 10;
+
+// Any server speaking /chat/completions (LM Studio, llama.cpp, vLLM, Ollama /v1, MLX).
+// The key is optional and has its own secret id.
+export class OpenAICompatibleProvider implements LLMProvider {
+	constructor(
+		private readonly app: App,
+		private readonly settings: LinkVaultSettings
+	) {}
+
+	// Id of the model the last successful Test Connection probed.
+	testedModel: string | null = null;
+
+	private get baseUrl(): string {
+		return this.settings.openaiCompatBaseUrl.replace(/\/+$/, "");
+	}
+
+	private headers(): Record<string, string> {
+		const key = readSecret(this.app, "OpenAI-compatible", OPENAI_COMPAT_SECRET_ID);
+		return {
+			"Content-Type": "application/json",
+			...(key !== null && { Authorization: `Bearer ${key}` }),
+		};
+	}
+
+	private request(
+		prompt: string,
+		maxTokens: number,
+		extra: object = {},
+		model = this.settings.model
+	) {
+		return {
+			url: `${this.baseUrl}/chat/completions`,
+			method: "POST",
+			headers: this.headers(),
+			body: JSON.stringify({
+				...(model !== "" && { model }),
+				max_tokens: maxTokens,
+				...extra,
+				messages: [{ role: "user", content: prompt }],
+			}),
+		};
+	}
+
+	// A schema the server rejects with a 4xx is resent once without it; match steps pass none.
+	async ask(prompt: string, options?: AskOptions): Promise<string> {
+		const format = presetAllowsStructured(this.settings.openaiCompatPreset)
+			? options?.format
+			: undefined;
+		try {
+			return await this.complete(prompt, format);
+		} catch (err) {
+			if (format && isSchemaRejection(err)) return this.complete(prompt);
+			throw err;
+		}
+	}
+
+	private complete(prompt: string, format?: JsonSchema): Promise<string> {
+		const params = this.request(prompt, this.settings.maxTokens, {
+			temperature: 0,
+			...(format && {
+				response_format: {
+					type: "json_schema",
+					json_schema: { name: STRUCTURED_SCHEMA_NAME, schema: format },
+				},
+			}),
+		});
+		return withRetry(() =>
+			send<{ choices?: { message?: { content?: string } }[] }>(
+				this.settings.requestTimeoutSeconds,
+				params,
+				"OpenAI-compatible",
+				(json) => json?.choices?.[0]?.message?.content
+			)
+		);
+	}
+
+	// Checks the model against GET /models, then probes it with one 1-token chat call.
+	async testConnection(): Promise<boolean> {
+		const ids = await this.listModels();
+		const model = ids ? this.pickModel(ids) : this.settings.model;
+		await send(this.settings.requestTimeoutSeconds, this.request("Hi", 1, {}, model));
+		this.testedModel = model;
+		return true;
+	}
+
+	// Null when the server has no /models route (404) or answers without a `data` list.
+	private async listModels(): Promise<string[] | null> {
+		const listed: { ids: string[] | null } = { ids: null };
+		try {
+			await send<{ data?: { id?: unknown }[] }>(
+				this.settings.requestTimeoutSeconds,
+				{ url: `${this.baseUrl}/models`, method: "GET", headers: this.headers() },
+				"OpenAI-compatible",
+				(json) => {
+					const data = json?.data;
+					if (Array.isArray(data)) {
+						listed.ids = data.flatMap((m) => (typeof m.id === "string" ? [m.id] : []));
+					}
+					return "";
+				}
+			);
+		} catch (err) {
+			if (!(err instanceof LLMError && err.status === HTTP_NOT_FOUND)) throw err;
+		}
+		return listed.ids;
+	}
+
+	private pickModel(ids: string[]): string {
+		const { model } = this.settings;
+		const shown = ids.slice(0, MODELS_LISTED_MAX).join(", ") || "none";
+		if (model !== "") {
+			if (ids.includes(model)) return model;
+			throw new LLMError(
+				`Model "${model}" not found on the server. Available: ${shown}.`,
+				"model_not_found"
+			);
+		}
+		const [only] = ids;
+		if (only !== undefined && ids.length === 1) return only;
+		throw new LLMError(
+			`Model is empty and the server lists ${ids.length} models (${shown}). Set a model.`,
+			"model_not_found"
+		);
 	}
 }
 
@@ -470,6 +638,8 @@ export function createProvider(
 			return new OllamaProvider(settings);
 		case "openrouter":
 			return new OpenRouterProvider(app, settings);
+		case "openai-compatible":
+			return new OpenAICompatibleProvider(app, settings);
 		default: {
 			const _exhaustive: never = settings.provider;
 			throw new Error(`Unknown LLM provider: ${String(_exhaustive)}`);

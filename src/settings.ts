@@ -1,14 +1,33 @@
-import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidian";
+import { App, Notice, Platform, PluginSettingTab, Setting, SecretComponent } from "obsidian";
 import type LinkVaultPlugin from "./main";
-import { createProvider, LLMError, ollamaCapabilityHints } from "./llm";
-import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
+import { MOBILE_HOST_HINT, needsMobileHostHint } from "./mobile-hint";
+import { LLMError } from "./llm";
+import { testConnectionLines } from "./routing-model";
+import {
+	readApiKey,
+	writeApiKey,
+	clearApiKey,
+	SECRET_ID,
+	OPENAI_COMPAT_SECRET_ID,
+} from "./secrets";
 import { parseRules } from "./rules";
 import { reviewPathAllowed } from "./review";
 import { validateLinkNotesFolder } from "./link-notes/paths";
 import { SUMMARY_MAX_CHARS } from "./link-notes/summary";
 import { validateRowTemplate } from "./row-template";
 
-export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
+export type LLMProviderType =
+	| "anthropic"
+	| "ollama"
+	| "openrouter"
+	| "openai-compatible";
+export type OpenAICompatPreset =
+	| "lmstudio"
+	| "llamacpp"
+	| "vllm"
+	| "ollama"
+	| "mlx"
+	| "custom";
 export type AfterProcessing = "trash" | "keep";
 export type ModelProfile = "standard" | "small";
 export type LinkNoteTagMode = "off" | "inherit" | "llm";
@@ -30,6 +49,11 @@ export interface LinkVaultSettings {
 	ollamaNumCtx: number;
 	customBaseUrl: string;
 	maxTokens: number;
+	// Seconds before a request fails with network_error; 0 sets no timer.
+	requestTimeoutSeconds: number;
+	openaiCompatBaseUrl: string;
+	openaiCompatPreset: OpenAICompatPreset;
+	routingModel: string;
 
 	// Prompts
 	extractPrompt: string;
@@ -70,7 +94,42 @@ export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
 	anthropic: "claude-haiku-4-5-20251001",
 	ollama: "llama3.2",
 	openrouter: "anthropic/claude-3.5-haiku",
+	"openai-compatible": "",
 };
+
+// A null baseUrl (custom) keeps the stored URL. Ports: each server's own docs.
+export const OPENAI_COMPAT_PRESETS: Record<
+	OpenAICompatPreset,
+	{ label: string; baseUrl: string | null }
+> = {
+	lmstudio: { label: "LM Studio", baseUrl: "http://localhost:1234/v1" },
+	llamacpp: { label: "llama.cpp server", baseUrl: "http://localhost:9931/v1" },
+	vllm: { label: "vLLM", baseUrl: "http://localhost:8000/v1" },
+	ollama: { label: "Ollama (/v1)", baseUrl: "http://localhost:11434/v1" },
+	mlx: { label: "MLX (mlx_lm.server)", baseUrl: "http://localhost:8080/v1" },
+	custom: { label: "Custom", baseUrl: null },
+};
+
+// Model names and the URL override belong to one provider, so a switch clears them.
+export function applyProviderSwitch(
+	settings: LinkVaultSettings,
+	provider: LLMProviderType
+): LinkVaultSettings {
+	const model = DEFAULT_MODELS[provider];
+	return { ...settings, provider, model, customBaseUrl: "", routingModel: "" };
+}
+
+export function applyPreset(
+	settings: LinkVaultSettings,
+	preset: OpenAICompatPreset
+): LinkVaultSettings {
+	const { baseUrl } = OPENAI_COMPAT_PRESETS[preset];
+	return {
+		...settings,
+		openaiCompatPreset: preset,
+		openaiCompatBaseUrl: baseUrl ?? settings.openaiCompatBaseUrl,
+	};
+}
 
 export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	kbFolder: "Knowledge Base",
@@ -86,6 +145,10 @@ export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	ollamaNumCtx: 8192,
 	customBaseUrl: "",
 	maxTokens: 300,
+	requestTimeoutSeconds: 0,
+	openaiCompatBaseUrl: "http://localhost:1234/v1",
+	openaiCompatPreset: "lmstudio",
+	routingModel: "",
 
 	extractPrompt: `Extract metadata from this saved link or post.
 Reply ONLY with valid JSON — no markdown fences, no explanation.
@@ -229,6 +292,39 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
+	private secretId(): string {
+		return this.plugin.settings.provider === "openai-compatible"
+			? OPENAI_COMPAT_SECRET_ID
+			: SECRET_ID;
+	}
+
+	private renderOpenAICompatRows(containerEl: HTMLElement): void {
+		const { settings } = this.plugin;
+		new Setting(containerEl)
+			.setName("Server preset")
+			.setDesc("Fills the base URL. Model and key stay as they are.")
+			.addDropdown((dropdown) => {
+				for (const [id, { label }] of Object.entries(OPENAI_COMPAT_PRESETS)) {
+					dropdown.addOption(id, label);
+				}
+				dropdown.setValue(settings.openaiCompatPreset).onChange(async (value) => {
+					Object.assign(settings, applyPreset(settings, value as OpenAICompatPreset));
+					await this.plugin.saveSettings();
+					this.display();
+				});
+			});
+
+		new Setting(containerEl)
+			.setName("Base URL")
+			.setDesc("Server address up to and including /v1.")
+			.addText((text) =>
+				text.setValue(settings.openaiCompatBaseUrl).onChange(async (value) => {
+					settings.openaiCompatBaseUrl = value;
+					await this.plugin.saveSettings();
+				})
+			);
+	}
+
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
@@ -330,22 +426,34 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.addOption("anthropic", "Anthropic (Claude)")
 					.addOption("ollama", "Ollama (local)")
 					.addOption("openrouter", "OpenRouter")
+					.addOption("openai-compatible", "OpenAI-compatible (local server)")
 					.setValue(this.plugin.settings.provider)
 					.onChange(async (value) => {
-						this.plugin.settings.provider =
-							value as LLMProviderType;
-						this.plugin.settings.model =
-							DEFAULT_MODELS[value as LLMProviderType];
-						this.plugin.settings.customBaseUrl = "";
+						Object.assign(
+							this.plugin.settings,
+							applyProviderSwitch(
+								this.plugin.settings,
+								value as LLMProviderType
+							)
+						);
 						await this.plugin.saveSettings();
 						this.display();
 					})
 			);
 
+		if (needsMobileHostHint(this.plugin.settings, Platform.isMobileApp)) {
+			containerEl.createEl("p", { text: MOBILE_HOST_HINT, cls: "setting-item-description" });
+		}
+
+		if (this.plugin.settings.provider === "openai-compatible") {
+			this.renderOpenAICompatRows(containerEl);
+		}
+
 		if (this.plugin.settings.provider !== "ollama") {
-			const keyIsSet = readApiKey(this.app) !== null;
+			const keyId = this.secretId();
+			const keyIsSet = readApiKey(this.app, keyId) !== null;
 			const keySetting = new Setting(containerEl)
-				.setName("API key")
+				.setName(keyId === SECRET_ID ? "API key" : "API key (optional)")
 				.setDesc(
 					keyIsSet
 						? "A key is set. Enter a new value to replace it, or clear it. Stored in Obsidian's secret store, not data.json."
@@ -357,7 +465,7 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 				(value) => {
 					if (value.length === 0) return;
 					try {
-						writeApiKey(this.app, value);
+						writeApiKey(this.app, value, keyId);
 					} catch (err) {
 						new Notice(
 							`LinkVault: could not save key: ${err instanceof Error ? err.message : String(err)}`
@@ -372,7 +480,7 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setTooltip("Clear key")
 					.setDisabled(!keyIsSet)
 					.onClick(() => {
-						clearApiKey(this.app);
+						clearApiKey(this.app, keyId);
 						this.display();
 					})
 			);
@@ -389,6 +497,19 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.model)
 					.onChange(async (value) => {
 						this.plugin.settings.model = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Routing model")
+			.setDesc("Optional smaller model for choosing the note and section. Empty uses the model above.")
+			.addText((text) =>
+				text
+					.setPlaceholder("Same as model")
+					.setValue(this.plugin.settings.routingModel)
+					.onChange(async (value) => {
+						this.plugin.settings.routingModel = value;
 						await this.plugin.saveSettings();
 					})
 			);
@@ -491,6 +612,24 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
+			.setName("Request timeout (seconds)")
+			.setDesc(
+				"0 waits as long as the server takes. A request that takes longer fails with a network error and is not retried."
+			)
+			.addText((text) =>
+				text
+					.setPlaceholder("0")
+					.setValue(String(this.plugin.settings.requestTimeoutSeconds))
+					.onChange(async (value) => {
+						const num = Number(value);
+						if (value.trim() !== "" && Number.isFinite(num) && num >= 0) {
+							this.plugin.settings.requestTimeoutSeconds = num;
+							await this.plugin.saveSettings();
+						}
+					})
+			);
+
+		new Setting(containerEl)
 			.setName("Test connection")
 			.setDesc("Verify that the LLM provider is reachable.")
 			.addButton((button) =>
@@ -502,22 +641,15 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						button.setDisabled(true);
 						button.setButtonText("Testing...");
 						try {
-							const provider = createProvider(
-								this.app,
-								this.plugin.settings
-							);
-							await provider.testConnection();
-							const { settings } = this.plugin;
-							const hints =
-								settings.provider === "ollama"
-									? await ollamaCapabilityHints(settings)
-									: [];
-							new Notice(["Connection successful", ...hints].join("\n"));
+							const lines = await testConnectionLines(this.app, this.plugin.settings);
+							new Notice(lines.join("\n"));
 						} catch (err) {
 							const msg =
 								err instanceof LLMError
 									? `${err.code}: ${err.message}`
-									: String(err);
+									: err instanceof Error
+										? err.message
+										: String(err);
 							new Notice(`Connection failed: ${msg}`);
 						} finally {
 							button.buttonEl.removeClass("is-loading");
@@ -550,7 +682,10 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 			cls: "setting-item-heading",
 		});
 
-		if (this.plugin.settings.provider !== "openrouter") {
+		if (
+			this.plugin.settings.provider !== "openrouter" &&
+			this.plugin.settings.provider !== "openai-compatible"
+		) {
 			new Setting(advancedEl)
 				.setName("Custom base URL")
 				.setDesc(

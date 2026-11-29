@@ -44,6 +44,9 @@ export function createFakeApp(files: Record<string, string>): FakeApp {
 	const nodes = new Map<string, TFile | TFolder>();
 	const trashed: string[] = [];
 	let active: TFile | null = null;
+	// Logical clock: every create, modify and process gets a new, larger mtime.
+	let clock = 0;
+	const touch = (file: TFile): void => void (file.stat.mtime = ++clock);
 
 	function folderFor(path: string): TFolder | null {
 		const dir = path.split("/").slice(0, -1).join("/");
@@ -59,6 +62,7 @@ export function createFakeApp(files: Record<string, string>): FakeApp {
 
 	function add(path: string, content: string): TFile {
 		const file = new TFile(path);
+		touch(file);
 		file.parent = folderFor(path);
 		file.parent?.children.push(file);
 		nodes.set(path, file);
@@ -105,12 +109,14 @@ export function createFakeApp(files: Record<string, string>): FakeApp {
 			modify: (file: TFile, content: string) => {
 				read(file);
 				text.set(file.path, content);
+				touch(file);
 				return Promise.resolve();
 			},
 			// Sync fn, as in Obsidian; the new text is committed only if fn returns.
 			process: async (file: TFile, fn: (data: string) => string) => {
 				const next = fn(read(file));
 				text.set(file.path, next);
+				touch(file);
 				return next;
 			},
 			getAbstractFileByPath: (path: string) => nodes.get(path) ?? null,

@@ -8,8 +8,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Planned
 
-- **MLX provider** — native Apple Silicon inference, typically faster than the llama.cpp backend for local models.
 - **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.
+
+## [1.6.0] - 2026-11-29
+
+### Added
+
+- Added the `openai-compatible` provider class for any server with `/chat/completions`, using `openaiCompatBaseUrl` and an optional key in the `linkvault-openai-compat-key` secret; the settings tab does not list it yet
+- Added `OpenAI-compatible (local server)` to the Provider dropdown with Server preset (LM Studio, llama.cpp, vLLM, Ollama `/v1`, MLX, custom), Base URL and an optional API key; switching provider now also resets `routingModel` and keeps the OpenAI-compatible URL and preset. New settings `openaiCompatPreset` and `routingModel` default to `lmstudio` and empty
+- Added `response_format` JSON-schema output on `openai-compatible` extract and new note requests when `modelProfile` is `small`; the `mlx` preset never sends it, and a 4xx reply other than 429 is resent once without it
+- Added a `/models` check to **Test connection** for `openai-compatible`: it names a missing model with up to 10 listed ids, accepts an empty model when the server lists exactly one, and falls back to a chat call on a 404
+- Added a **Routing model** setting: when set, the file and section match calls use it and extraction and new note naming keep the main model; **Test connection** tests it and labels its failure
+- Added a mobile hint under **Provider** when the Ollama host or OpenAI-compatible Base URL is `localhost` or `127.0.0.1` on a phone or tablet
+- Added the `requestTimeoutSeconds` setting (`0` by default): a request with no reply in that time fails with `network_error` and is not retried; `0` adds no timer
+
+### Changed
+
+- Changed the plugin description in `manifest.json` to list OpenAI-compatible servers
+
+### Fixed
+
+- Fixed **Undo last filing** leaving the link note it created, which made the same link report as already filed; an unedited link note now moves to trash
 
 ## [1.5.0] - 2026-11-29
 
