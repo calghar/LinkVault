@@ -1,4 +1,4 @@
-import { Plugin } from "obsidian";
+import { Notice, Plugin } from "obsidian";
 import {
 	LinkVaultSettings,
 	DEFAULT_SETTINGS,
@@ -9,6 +9,20 @@ import { rebuildKBIndex } from "./vault";
 import { readApiKey, writeApiKey } from "./secrets";
 import { migratePrompts } from "./prompt-migration";
 
+// Obsidian ignores a command's returned promise, so a rejection would go unhandled.
+function runCommand(fn: () => Promise<void>): () => Promise<void> {
+	return async () => {
+		try {
+			await fn();
+		} catch (err) {
+			console.error("[LinkVault] Command failed:", err);
+			new Notice(
+				`LinkVault: ${err instanceof Error ? err.message : String(err)}`
+			);
+		}
+	};
+}
+
 export default class LinkVaultPlugin extends Plugin {
 	settings: LinkVaultSettings = DEFAULT_SETTINGS;
 
@@ -18,13 +32,13 @@ export default class LinkVaultPlugin extends Plugin {
 		this.addCommand({
 			id: "process-link-to-kb",
 			name: "Process link to KB",
-			callback: () => processLink(this.app, this.settings),
+			callback: runCommand(() => processLink(this.app, this.settings)),
 		});
 
 		this.addCommand({
 			id: "rebuild-kb-index",
 			name: "Rebuild KB index",
-			callback: () => rebuildKBIndex(this.app, this.settings),
+			callback: runCommand(() => rebuildKBIndex(this.app, this.settings)),
 		});
 
 		this.addSettingTab(new LinkVaultSettingTab(this.app, this));

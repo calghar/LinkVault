@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Changed KB rows and the index to be written atomically; edits made during processing are kept
 
+### Fixed
+
+- Fixed unexpected command errors going unreported; they now show a `LinkVault: <message>` notice and are logged
+
 ### Planned
 
 - **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.
