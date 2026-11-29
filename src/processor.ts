@@ -3,6 +3,7 @@ import type { LinkVaultSettings } from "./settings";
 import {
 	configuredContextWindow,
 	createProvider,
+	type AskOptions,
 	type LLMProvider,
 } from "./llm";
 import {
@@ -11,6 +12,7 @@ import {
 	getSections,
 	sanitizePromptText,
 	truncate,
+	truncateAtWord,
 	resolveMatch,
 	insertTableRow,
 	buildNewKBFile,
@@ -21,7 +23,8 @@ import {
 	findDuplicate,
 } from "./vault";
 import { parseMatchReply } from "./match";
-import { effectivePrompt } from "./profile";
+import { effectivePrompt, structuredOptions } from "./profile";
+import { resolveKind } from "./url-kind";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -90,20 +93,33 @@ async function extractMetadata(
 	provider: LLMProvider,
 	settings: LinkVaultSettings,
 	content: string,
-	fallbackTitle: string
+	fallbackTitle: string,
+	url: string
 ): Promise<ExtractedMetadata> {
 	try {
 		const prompt = renderPrompt(effectivePrompt(settings, "extractPrompt"), {
 			content,
 		});
-		const raw = await ask(provider, settings, prompt, "extract");
+		const raw = await ask(
+			provider,
+			settings,
+			prompt,
+			"extract",
+			structuredOptions(settings, "extractPrompt")
+		);
 		log(settings, "Extract raw response:", raw);
 
 		const parsed = extractJSON(raw);
+		// Only `small` cuts on a word; `standard` keeps the 1.2.0 cut so written rows stay identical.
+		const cut = settings.modelProfile === "small" ? truncateAtWord : truncate;
 		return {
-			title: truncate(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
-			keypoints: truncate(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
-			kind: truncate(parsed?.kind ?? "", AXIS_MAX_CHARS),
+			title: cut(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
+			keypoints: cut(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
+			kind: resolveKind(
+				settings.modelProfile,
+				url,
+				truncate(parsed?.kind ?? "", AXIS_MAX_CHARS)
+			),
 			domain: truncate(parsed?.domain ?? "", AXIS_MAX_CHARS),
 		};
 	} catch (err) {
@@ -127,7 +143,8 @@ async function ask(
 	provider: LLMProvider,
 	settings: LinkVaultSettings,
 	prompt: string,
-	label: string
+	label: string,
+	options?: AskOptions
 ): Promise<string> {
 	const contextWindow = configuredContextWindow(settings);
 	const estimate = Math.ceil(prompt.length / CHARS_PER_TOKEN);
@@ -141,7 +158,7 @@ async function ask(
 		);
 	}
 
-	return provider.ask(prompt);
+	return provider.ask(prompt, options);
 }
 
 async function chooseKBFile(
@@ -209,7 +226,13 @@ async function deriveNewNote(
 			content,
 			fileList: existingBasenames.join("\n"),
 		});
-		const raw = await ask(provider, settings, prompt, "new-note");
+		const raw = await ask(
+			provider,
+			settings,
+			prompt,
+			"new-note",
+			structuredOptions(settings, "newNotePrompt")
+		);
 		log(settings, "New note raw response:", raw);
 
 		const parsed = extractJSON(raw);
@@ -377,7 +400,7 @@ export async function processLink(
 	const provider = createProvider(app, settings);
 
 	const metadata = await extractMetadata(
-		provider, settings, truncatedContent, fallbackTitle
+		provider, settings, truncatedContent, fallbackTitle, url
 	);
 	log(settings, "Extracted metadata:", metadata);
 

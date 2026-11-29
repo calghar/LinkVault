@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Added the `modelProfile` setting (`standard` or `small`); `small` sends the small-model prompts for unedited extract and file match prompts
 - Added an Ollama **Keep alive** setting that sets `keep_alive` on requests; empty sends nothing
+- Added word-boundary cuts for the table title and key points while `modelProfile` is `small`; `standard` rows are unchanged
+- Added JSON-schema `format` on Ollama extract and new note requests when `modelProfile` is `small`; a 4xx reply other than 429 is resent once without it
+- Added URL-kind labels for arXiv, GitHub and YouTube while `modelProfile` is `small`
+- Added capability hints to the Ollama **Test connection** notice: model not installed, context window above the model limit, and a small model that suggests the `small` profile; no setting is changed
 
 ### Planned
 
