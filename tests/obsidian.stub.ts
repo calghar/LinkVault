@@ -102,10 +102,10 @@ export class Setting {
 		return this;
 	}
 
-	private add(cb: (component: FakeComponent) => unknown): this {
+	private add = (cb: (component: FakeComponent) => unknown): this => {
 		cb(this.component);
 		return this;
-	}
+	};
 
 	addText = this.add;
 	addTextArea = this.add;

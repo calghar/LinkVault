@@ -27,7 +27,7 @@ const isVisible = (visible: boolean | (() => boolean) | undefined): boolean =>
 function rows(items: SettingDefinitionItem[], onlyVisible: boolean): SettingDefinitionRender[] {
 	return items.flatMap((item) => {
 		if (onlyVisible && !isVisible(item.visible)) return [];
-		if ("type" in item) return rows((item.items ?? []) as SettingDefinitionItem[], onlyVisible);
+		if ("type" in item) return rows(item.items ?? [], onlyVisible);
 		return [item as SettingDefinitionRender];
 	});
 }
