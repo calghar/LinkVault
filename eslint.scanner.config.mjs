@@ -94,6 +94,8 @@ export default defineConfig([
     "**/*.min.js",
     "**/{dist,build,out,release}/**/*.{js,cjs,mjs,jsx}",
     "node_modules",
+    // Untracked, so the scanner never sees it.
+    "tmp",
     "dist",
     "build",
     "pkg",
