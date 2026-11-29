@@ -285,7 +285,7 @@ export function isValidKeepAlive(value: string): boolean {
 export const MIN_NUM_CTX = 1024;
 export const MAX_NUM_CTX = 131072;
 
-// A settings row: `render` fills the row the framework (or the pre-1.13 fallback) hands in.
+// A settings row: `render` fills the row the framework hands in.
 type Row = Omit<SettingDefinitionRender, "render"> & { render: (setting: Setting) => void };
 type Section = { heading: string; collapsed?: boolean; rows: Row[] };
 
@@ -298,8 +298,6 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 	constructor(app: App, plugin: LinkVaultPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
-		// styles.css scopes the tab's rules to this class on both render paths.
-		this.containerEl.addClass("linkvault-settings");
 	}
 
 	private secretId(): string {
@@ -321,13 +319,9 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 		}
 	}
 
-	// 1.13+ rebuilds from getSettingDefinitions(); older Obsidian has no update().
+	// Rebuilds the tab from getSettingDefinitions().
 	private rerender(): void {
-		if (typeof this.update === "function") {
-			this.update();
-		} else {
-			this.display();
-		}
+		this.update();
 	}
 
 	private sections(): Section[] {
@@ -1126,27 +1120,5 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					}
 				: { type: "group", heading, items: rows }
 		);
-	}
-
-	// Pre-1.13 fallback: Obsidian only calls this when getSettingDefinitions() is empty or missing.
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-		for (const { heading, collapsed, rows } of this.sections()) {
-			const visibleRows = rows.filter((row) => isVisible(row.visible));
-			if (collapsed && visibleRows.length === 0) continue;
-			let parent = containerEl;
-			if (collapsed) {
-				parent = containerEl.createEl("details");
-				parent.createEl("summary", { text: heading, cls: "setting-item-heading" });
-			} else {
-				new Setting(containerEl).setName(heading).setHeading();
-			}
-			for (const row of visibleRows) {
-				const setting = new Setting(parent).setName(row.name);
-				if (row.desc) setting.setDesc(row.desc);
-				row.render(setting);
-			}
-		}
 	}
 }

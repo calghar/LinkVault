@@ -97,20 +97,6 @@ describe("row visibility", () => {
 	});
 });
 
-describe("fallback display()", () => {
-	it.each(PROVIDERS)("renders the rows the definitions show for %s", (provider) => {
-		const { tab } = makeTab(provider);
-		tab.display();
-		const rendered = (tab.containerEl as unknown as FakeEl).rows;
-		const names = rendered.filter((s) => !s.heading).map((s) => s.name);
-		expect(names).toEqual(visibleNames(provider));
-		const headings = rendered.filter((s) => s.heading).map((s) => s.name);
-		expect(headings).toEqual(
-			expect.arrayContaining(["Knowledge base", "AI provider", "Capture", "Debug", "Link notes", "Table row"])
-		);
-	});
-});
-
 describe("request timeout row", () => {
 	it("keeps the stored value on negative and non-numeric input and stores a valid number", async () => {
 		const { tab, plugin } = makeTab("anthropic");
@@ -127,21 +113,26 @@ describe("request timeout row", () => {
 });
 
 describe("rerender", () => {
-	it("calls update() when it exists", async () => {
+	const updateCalls = (tab: LinkVaultSettingTab): number =>
+		(tab as unknown as { updateCalls: number }).updateCalls;
+
+	it("calls update() once on a provider change", async () => {
 		const { tab, plugin } = makeTab("anthropic");
-		const update = vi.fn();
-		const display = vi.spyOn(tab, "display");
-		Object.assign(tab, { update });
 		await renderRow(tab, "Provider").component.onChangeHandler("ollama" as never);
 		expect(plugin.settings.provider).toBe("ollama");
-		expect(update).toHaveBeenCalledTimes(1);
-		expect(display).not.toHaveBeenCalled();
+		expect(updateCalls(tab)).toBe(1);
 	});
 
-	it("falls back to display() when update() is missing", async () => {
+	it("calls update() once on a preset change", async () => {
+		const { tab, plugin } = makeTab("openai-compatible");
+		await renderRow(tab, "Server preset").component.onChangeHandler("ollama" as never);
+		expect(plugin.saveSettings).toHaveBeenCalledTimes(1);
+		expect(updateCalls(tab)).toBe(1);
+	});
+
+	it("calls update() once when the key is cleared", () => {
 		const { tab } = makeTab("anthropic");
-		const display = vi.spyOn(tab, "display");
-		await renderRow(tab, "Provider").component.onChangeHandler("ollama" as never);
-		expect(display).toHaveBeenCalledTimes(1);
+		renderRow(tab, "API key").component.onClickHandler();
+		expect(updateCalls(tab)).toBe(1);
 	});
 });

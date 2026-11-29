@@ -4,7 +4,7 @@ An Obsidian plugin that saves web-clipped links into your knowledge base. One co
 
 ![GitHub Release](https://img.shields.io/github/v/release/calghar/LinkVault)
 ![License](https://img.shields.io/github/license/calghar/LinkVault)
-![Obsidian Minimum Version](https://img.shields.io/badge/obsidian-%3E%3D1.11.4-blueviolet)
+![Obsidian Minimum Version](https://img.shields.io/badge/obsidian-%3E%3D1.13.0-blueviolet)
 
 ## Features
 
@@ -43,7 +43,7 @@ Optionally, **Create link notes** also writes one note per link, with properties
 2. Search for **"LinkVault"**
 3. Click **Install**, then **Enable**
 
-Requires Obsidian 1.11.4 or later, which introduced the secret store used for API keys.
+Requires Obsidian 1.13.0 or later, which provides the declarative settings API the settings tab uses.
 
 ### Manual / BRAT
 

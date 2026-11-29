@@ -54,7 +54,7 @@ A **custom base URL** (Advanced) applies to Anthropic and OpenRouter only. Ollam
 
 > **API keys are stored in Obsidian's secret store** (added in Obsidian 1.11.4), not in
 > `data.json` — so they are never written to your vault files or synced with your notes.
-> LinkVault therefore requires **Obsidian 1.11.4 or later**. On first launch after
+> LinkVault requires **Obsidian 1.13.0 or later**. On first launch after
 > upgrading, any key previously saved in `data.json` is migrated into the secret store
 > automatically; if that old key was ever synced in plaintext, rotate it.
 
