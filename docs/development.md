@@ -7,11 +7,25 @@ Setup and project layout are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Command | Does |
 | --- | --- |
 | `npm test` | Runs the Vitest unit tests once. |
-| `npm run lint` | Runs ESLint over `src/` and `tests/`. |
+| `npm run lint` | Runs ESLint over `src/`, `tests/` and `eval/`. |
 | `npm run build` | Type-checks, then writes the production `main.js`. |
+| `npm run eval` | Replays stored model replies through `processLink` and compares outcomes with `eval/baseline.json`. No network. |
 | `npm run dev` | Watch build. |
 
-Run all three of `npm test`, `npm run lint` and `npm run build` before a PR. Each must exit 0.
+Run all three of `npm test`, `npm run lint` and `npm run build` before a PR. Each must exit 0. CI also runs `npm run eval`.
+
+## Eval
+
+`npm run eval` exits 0 only when every non-stale case outcome equals the baseline. A prompt change marks the affected cases stale until they are re-recorded.
+
+Re-record the shipped replies against a local model, then refresh the baseline:
+
+```sh
+npm run eval -- --live --provider ollama --model granite4.1:3b-q4_K_M --record --replies eval/replies/granite4.1-3b
+npm run eval -- --update-baseline
+```
+
+Flags, the live-mode results file, `--runs` and `--compare` are in [eval/README.md](../eval/README.md).
 
 ## Live harness
 
