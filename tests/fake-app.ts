@@ -113,12 +113,14 @@ export function createFakeApp(files: Record<string, string>): FakeApp {
 				return Promise.resolve();
 			},
 			// Sync fn, as in Obsidian; the new text is committed only if fn returns.
-			process: async (file: TFile, fn: (data: string) => string) => {
-				const next = fn(read(file));
-				text.set(file.path, next);
-				touch(file);
-				return next;
-			},
+			process: (file: TFile, fn: (data: string) => string) =>
+				// The executor runs synchronously and turns a throw from fn into a rejection.
+				new Promise<string>((resolve) => {
+					const next = fn(read(file));
+					text.set(file.path, next);
+					touch(file);
+					resolve(next);
+				}),
 			getAbstractFileByPath: (path: string) => nodes.get(path) ?? null,
 			getMarkdownFiles: markdownFiles,
 		},

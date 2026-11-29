@@ -5,6 +5,7 @@ import {
 	LinkVaultSettingTab,
 } from "./settings";
 import { confirmWithModal } from "./confirm-modal";
+import { logError } from "./log";
 import { processInboxNote, processLink } from "./processor";
 import {
 	noticeProgress,
@@ -25,7 +26,7 @@ function runCommand(fn: () => Promise<void>): () => Promise<void> {
 		try {
 			await fn();
 		} catch (err) {
-			console.error("[LinkVault] Command failed:", err);
+			logError("Command failed:", err);
 			new Notice(
 				`LinkVault: ${err instanceof Error ? err.message : String(err)}`
 			);
@@ -72,9 +73,7 @@ export default class LinkVaultPlugin extends Plugin {
 
 		this.addCommand({
 			id: "process-inbox",
-			// "Inbox" is the folder name, a proper noun to the sentence-case rule.
-			// eslint-disable-next-line obsidianmd/ui/sentence-case
-			name: "Process all Inbox notes",
+			name: "Process all inbox notes",
 			callback: runCommand(async () => {
 				await this.recordRun(async (onFiled) => {
 					const summary = await runBatch(this.app, this.settings, {
@@ -146,7 +145,7 @@ export default class LinkVaultPlugin extends Plugin {
 		} catch (err) {
 			// Migration is best-effort: a secret-store failure must never abort onload,
 			// or no commands get registered and the plugin silently does nothing.
-			console.error("[LinkVault] API key migration failed:", err);
+			logError("API key migration failed:", err);
 			return;
 		}
 		delete raw.apiKey;

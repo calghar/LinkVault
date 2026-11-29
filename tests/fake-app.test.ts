@@ -73,6 +73,6 @@ describe("scripted LLM", () => {
 		});
 		await expect(provider.ask("hi")).resolves.toBe("first");
 		expect(llm.requests).toHaveLength(1);
-		expect(JSON.parse(llm.bodies()[0]).prompt).toBe("hi");
+		expect((JSON.parse(llm.bodies()[0]) as { prompt: string }).prompt).toBe("hi");
 	});
 });

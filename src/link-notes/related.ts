@@ -1,5 +1,6 @@
 import type { App } from "obsidian";
 import type { LinkVaultSettings } from "../settings";
+import { logError } from "../log";
 import { writeManagedRegion } from "../vault";
 import { isInsideFolder } from "./paths";
 import { inheritTags } from "./tags";
@@ -62,7 +63,7 @@ export function appendRelated(app: App, settings: LinkVaultSettings, content: st
 		const body = renderRelated(scoreRelated(t, linkNoteCandidates(app, settings)));
 		return writeManagedRegion(content, body, RELATED_BEGIN, RELATED_END).text;
 	} catch (err) {
-		console.error("[LinkVault]", "Related links failed:", err);
+		logError("Related links failed:", err);
 		return content;
 	}
 }

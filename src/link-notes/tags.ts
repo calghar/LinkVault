@@ -1,7 +1,7 @@
 import type { App, CachedMetadata, TFile } from "obsidian";
 import type { LinkNoteTagMode } from "../settings";
+import { logError } from "../log";
 
-const LOG_PREFIX = "[LinkVault]";
 export const MAX_PICKED_TAGS = 3;
 export const PROMPT_VOCABULARY_SIZE = 50;
 
@@ -78,7 +78,7 @@ export async function resolveLinkNoteTags(
 		if (offered.length === 0) return [];
 		return pickTags(await askTags(offered.join(", ")), offered);
 	} catch (err) {
-		console.error(LOG_PREFIX, "Link note tags failed:", err);
+		logError("Link note tags failed:", err);
 		return [];
 	}
 }

@@ -160,7 +160,7 @@ rather than silently dropping one.
 
 ## Processing the whole Inbox
 
-The **Process all Inbox notes** command files every Markdown note under the Inbox folder, one
+The **Process all inbox notes** command files every Markdown note under the Inbox folder, one
 at a time in path order, with no dialogs. Each note goes through the same steps as the
 single-note command, and `afterProcessing` applies only to notes that were filed.
 

@@ -144,7 +144,7 @@ describe("runBatch", () => {
 		const app = inboxVault("a.md", "b.md", "c.md");
 		const deps = fakeDeps([]);
 		let reinvoked: unknown = "unset";
-		const processNote = deps.processNote;
+		const processNote = deps.processNote.bind(deps);
 		deps.processNote = async (file) => {
 			if (deps.calls.length === 0) reinvoked = await runBatch(app, SETTINGS, deps);
 			return processNote(file);

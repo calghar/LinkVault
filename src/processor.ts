@@ -1,5 +1,6 @@
 import { App, TFile, Notice, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
+import { logDebug as log, logError } from "./log";
 import { createRoutingProvider } from "./routing-model";
 import {
 	configuredContextWindow,
@@ -37,7 +38,6 @@ import { findLinkNoteByUrl } from "./link-notes/dedupe";
 import { inboxWhy, parseSummary } from "./link-notes/summary";
 import { activeRowTemplate, renderRow, rowValues } from "./row-template";
 
-const LOG_PREFIX = "[LinkVault]";
 const RULE_SECTION_MISSING = "rule section missing";
 const DONE_NOTICE_MS = 5000;
 const DONE_NOTICE_DEBUG_MS = 10000;
@@ -70,12 +70,6 @@ export function routingSummary(metadata: ExtractedMetadata): string {
 			: metadata.keypoints;
 	// Sanitised here rather than at extraction: this is where model output re-enters a prompt.
 	return sanitizePromptText(composed, ROUTING_SUMMARY_MAX);
-}
-
-function log(settings: LinkVaultSettings, ...args: unknown[]): void {
-	if (settings.debugMode) {
-		console.debug(LOG_PREFIX, ...args);
-	}
 }
 
 export function renderPrompt(
@@ -138,7 +132,7 @@ async function extractMetadata(
 			domain: truncate(parsed?.domain ?? "", AXIS_MAX_CHARS),
 		};
 	} catch (err) {
-		console.error(LOG_PREFIX, "Extract failed:", err);
+		logError("Extract failed:", err);
 		new Notice("LinkVault: extract failed, using fallback title.");
 		return { title: fallbackTitle, keypoints: "", kind: "", domain: "" };
 	}
@@ -159,7 +153,7 @@ async function summarizeLink(
 		log(settings, "Summary raw response:", raw);
 		return parseSummary(extractJSON(raw), keypoints);
 	} catch (err) {
-		console.error(LOG_PREFIX, "Summary failed:", err);
+		logError("Summary failed:", err);
 		return metadata.keypoints;
 	}
 }
@@ -281,7 +275,7 @@ async function deriveNewNote(
 			section: parsed?.section ?? "",
 		};
 	} catch (err) {
-		console.error(LOG_PREFIX, "Naming a new note failed:", err);
+		logError("Naming a new note failed:", err);
 		return null;
 	}
 }
@@ -397,7 +391,7 @@ async function matchSection(
 		const reply = parseMatchReply(raw, sections);
 		if (reply.kind === "match") chosen = resolveMatch(reply.name, sections);
 	} catch (err) {
-		console.error(LOG_PREFIX, "Section match failed:", err);
+		logError("Section match failed:", err);
 	}
 
 	if (chosen) return { section: chosen, fallback: false };
@@ -695,7 +689,7 @@ async function fileInboxNote(
 		try {
 			await rebuildKBIndex(app, settings);
 		} catch (err) {
-			console.error(LOG_PREFIX, "Index refresh failed:", err);
+			logError("Index refresh failed:", err);
 			new Notice("LinkVault: link saved, but index refresh failed.");
 		}
 	}
@@ -723,7 +717,7 @@ async function fileInboxNote(
 			if (created instanceof TFile) record.linkNoteMtime = created.stat.mtime;
 		} catch (err) {
 			linkNoteFailed = true;
-			console.error(LOG_PREFIX, "Link note failed:", err);
+			logError("Link note failed:", err);
 			new Notice(
 				`LinkVault: link saved, but no link note was created — kept ${file.basename} in ${settings.inboxFolder}.`
 			);

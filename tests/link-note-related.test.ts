@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CachedMetadata, TFile } from "obsidian";
+import type { TFile } from "obsidian";
 import { createFakeApp, loadFixtureVault, type FakeApp } from "./fake-app";
 import { scriptLLM } from "./scripted-llm";
 import {
@@ -64,10 +64,10 @@ describe("processLink related links", () => {
 		Object.assign(app.metadataCache, {
 			getFileCache: (f: TFile) => {
 				const cache = original(f);
-				const tags = cache?.frontmatter?.tags as unknown;
-				if (f.path === KB) return { frontmatter: { tags: ["clusters"] } } as unknown as CachedMetadata;
+				const tags: unknown = cache?.frontmatter?.tags;
+				if (f.path === KB) return { frontmatter: { tags: ["clusters"] } };
 				return f.path.startsWith("Links/") && typeof tags === "string"
-					? ({ frontmatter: { ...cache?.frontmatter, tags: JSON.parse(tags) } } as unknown as CachedMetadata)
+					? { frontmatter: { ...cache?.frontmatter, tags: JSON.parse(tags) as unknown } }
 					: cache;
 			},
 		});
