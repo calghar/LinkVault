@@ -1,11 +1,8 @@
-import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidian";
+import { App, Notice, Platform, PluginSettingTab, Setting, SecretComponent } from "obsidian";
 import type LinkVaultPlugin from "./main";
-import {
-	createProvider,
-	LLMError,
-	OpenAICompatibleProvider,
-	ollamaCapabilityHints,
-} from "./llm";
+import { MOBILE_HOST_HINT, needsMobileHostHint } from "./mobile-hint";
+import { LLMError } from "./llm";
+import { testConnectionLines } from "./routing-model";
 import {
 	readApiKey,
 	writeApiKey,
@@ -372,6 +369,10 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					})
 			);
 
+		if (needsMobileHostHint(this.plugin.settings, Platform.isMobileApp)) {
+			containerEl.createEl("p", { text: MOBILE_HOST_HINT, cls: "setting-item-description" });
+		}
+
 		if (this.plugin.settings.provider === "openai-compatible") {
 			this.renderOpenAICompatRows(containerEl);
 		}
@@ -424,6 +425,19 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.model)
 					.onChange(async (value) => {
 						this.plugin.settings.model = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Routing model")
+			.setDesc("Optional smaller model for choosing the note and section. Empty uses the model above.")
+			.addText((text) =>
+				text
+					.setPlaceholder("Same as model")
+					.setValue(this.plugin.settings.routingModel)
+					.onChange(async (value) => {
+						this.plugin.settings.routingModel = value;
 						await this.plugin.saveSettings();
 					})
 			);
@@ -537,26 +551,15 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						button.setDisabled(true);
 						button.setButtonText("Testing...");
 						try {
-							const provider = createProvider(
-								this.app,
-								this.plugin.settings
-							);
-							await provider.testConnection();
-							const { settings } = this.plugin;
-							const hints =
-								settings.provider === "ollama"
-									? await ollamaCapabilityHints(settings)
-									: [];
-							const tested =
-								provider instanceof OpenAICompatibleProvider
-									? [`Model: ${provider.testedModel}`]
-									: [];
-							new Notice(["Connection successful", ...tested, ...hints].join("\n"));
+							const lines = await testConnectionLines(this.app, this.plugin.settings);
+							new Notice(lines.join("\n"));
 						} catch (err) {
 							const msg =
 								err instanceof LLMError
 									? `${err.code}: ${err.message}`
-									: String(err);
+									: err instanceof Error
+										? err.message
+										: String(err);
 							new Notice(`Connection failed: ${msg}`);
 						} finally {
 							button.buttonEl.removeClass("is-loading");
