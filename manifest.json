@@ -1,7 +1,7 @@
 {
 	"id": "linkvault",
 	"name": "LinkVault",
-	"version": "1.6.0",
+	"version": "1.6.1",
 	"minAppVersion": "1.11.4",
 	"description": "Save and categorise links into your knowledge base using AI. Supports Claude, Ollama, OpenRouter, and OpenAI-compatible servers.",
 	"author": "Farooq Shaikh",
