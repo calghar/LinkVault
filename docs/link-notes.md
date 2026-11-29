@@ -17,12 +17,30 @@ and the Inbox note is kept even when **After processing** is "Move to trash".
 | `why` | The Inbox `why` property, verbatim; left out when the Inbox note has none |
 | `kind` | The extracted kind, such as `repo` |
 | `field` | The extracted domain |
-| `tags` | Always `[]` for now |
+| `tags` | `[]` unless **Link note tags** is on, see below |
 | `status` | `unread` |
 | `date_saved` | Local date, `YYYY-MM-DD` |
 | `kb_note` | A quoted wikilink to the KB note, for example `"[[Cloud-Security]]"` |
 
 The body holds the summary and a `[Source](url)` link.
+
+## Tags
+
+**Link note tags** sets the `tags` property. Tags are written to the link note only. A KB note is
+never changed beyond its new row.
+
+| Mode | `tags` |
+| --- | --- |
+| Off (default) | `[]` |
+| Inherit | The tags of the KB note the link was filed in, from its frontmatter and its inline `#tags` |
+| Pick with the model | Up to three tags the model picks from the 50 most used tags in the vault |
+
+Tags are written without `#` and in lower case, and nested tags such as `a/b` are kept. Only tags
+already used by some note in the vault are written, so a pick outside the list is dropped.
+
+The model mode makes one extra model call per link, and only in that mode. It uses the **Tag
+prompt** setting (`{{title}}`, `{{keypoints}}`, `{{tagList}}`). The reply may be a JSON array or a
+comma list. If the call fails or no tag fits, `tags` is `[]` and the link note is still written.
 
 ## File name
 

@@ -18,6 +18,8 @@ export interface LinkNoteFields {
 	why: string;
 	kind: string;
 	field: string;
+	// Already filtered to the vault vocabulary; absent means none.
+	tags?: string[];
 	// Basename of the KB note the row went into.
 	kbNote: string;
 	// Local date, YYYY-MM-DD.
@@ -62,7 +64,7 @@ export function buildLinkNoteContent(f: LinkNoteFields): string {
 		...(f.why.length > 0 ? [`why: ${q(f.why)}`] : []),
 		`kind: ${q(f.kind)}`,
 		`field: ${q(f.field)}`,
-		"tags: []",
+		`tags: ${q(f.tags ?? [])}`,
 		`status: ${STATUS_UNREAD}`,
 		`date_saved: ${f.dateSaved}`,
 		`kb_note: ${q(`[[${f.kbNote}]]`)}`,

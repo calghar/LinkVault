@@ -22,6 +22,7 @@ import {
 } from "./vault";
 import { parseMatchReply } from "./match";
 import { createLinkNote } from "./link-notes/note";
+import { resolveLinkNoteTags } from "./link-notes/tags";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -475,6 +476,11 @@ export async function processLink(
 				why: typeof fm?.why === "string" ? fm.why : "",
 				kind: metadata.kind,
 				field: metadata.domain,
+				tags: await resolveLinkNoteTags(app, settings.linkNoteTags, targetFile, (tagList) =>
+					ask(provider, settings, renderPrompt(settings.tagPrompt, {
+						title: metadata.title, keypoints: metadata.keypoints, tagList,
+					}), "tag")
+				),
 				kbNote: targetFileName,
 			});
 		} catch (err) {

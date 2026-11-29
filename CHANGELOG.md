@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added link notes: with `createLinkNotes` on, each filed link also gets a note in the link notes folder with `url`, `title`, `summary`, `why`, `kind`, `field`, `tags`, `status`, `date_saved` and `kb_note` properties, written after the row. A failure keeps the row and the Inbox note. See `docs/link-notes.md`
 - Added `LinkVault.base` in the link notes folder: a Bases file with the views "All links", "Unread over 7 days" and "By KB note". It is created once, never overwritten, and created again after a delete
 - Added the commands "Open random unread link" (`open-random-unread-link`) and "Mark link as read" (`mark-link-read`) for link notes
+- Added the `linkNoteTags` setting (`off` by default). `inherit` writes the KB note's tags, limited to tags already used in the vault, to the link note's `tags` property
+- Added the `llm` link note tag mode and the `tagPrompt` setting: one extra model call picks up to three tags from the 50 most used vault tags; picks outside the list are dropped
 
 ### Planned
 
