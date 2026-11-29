@@ -8,8 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- Added the `modelProfile` setting (`standard` or `small`); `small` sends the small-model prompts for unedited extract and file match prompts
+- Added an Ollama **Keep alive** setting that sets `keep_alive` on requests; empty sends nothing
+- Added word-boundary cuts for the table title and key points while `modelProfile` is `small`; `standard` rows are unchanged
+- Added JSON-schema `format` on Ollama extract and new note requests when `modelProfile` is `small`; a 4xx reply other than 429 is resent once without it
+- Added capability hints to the Ollama **Test connection** notice: model not installed, context window above the model limit, and a small model that suggests the `small` profile; no setting is changed
 - Added the `openai-compatible` provider class for any server with `/chat/completions`, using `openaiCompatBaseUrl` and an optional key in the `linkvault-openai-compat-key` secret; the settings tab does not list it yet
 - Added `OpenAI-compatible (local server)` to the Provider dropdown with Server preset (LM Studio, llama.cpp, vLLM, Ollama `/v1`, MLX, custom), Base URL and an optional API key; switching provider now also resets `routingModel` and keeps the OpenAI-compatible URL and preset. New settings `openaiCompatPreset` and `routingModel` default to `lmstudio` and empty
+- Added `response_format` JSON-schema output on `openai-compatible` extract and new note requests when `modelProfile` is `small`; the `mlx` preset never sends it, and a 4xx reply other than 429 is resent once without it
+- Added a `/models` check to **Test connection** for `openai-compatible`: it names a missing model with up to 10 listed ids, accepts an empty model when the server lists exactly one, and falls back to a chat call on a 404
 
 ### Planned
 
