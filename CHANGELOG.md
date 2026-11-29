@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - **Use clipper properties** setting (off by default): a Web Clipper `description` of 20+ characters is filed as the key points with no extract call; otherwise `site`, `author`, `published`, `description`, `tags` and `highlights` lead the content sent to the AI
 - **Detect bad pages** setting (off by default): a clip under 25 words, or under 150 words with a block-page phrase such as `just a moment`, is left in the Inbox with no AI call and the reason `empty page` or `blocked page: <phrase>` in the notice
+- Added the **Process all Inbox notes** command (`process-inbox`), which files every Inbox note in path order, stops when run again or after three errors in a row, and lists the notes it left
+- Added the **Undo last filing** command (`undo-last-filing`), which reverts the latest single or batch run newest first and reports rows you edited
 
 ### Internal
 
@@ -20,7 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.
 - **MLX provider** — native Apple Silicon inference, typically faster than the llama.cpp backend for local models.
-- **Growth** — mobile support (flip `isDesktopOnly`), batch-process the whole Inbox, and a `normalizePath()` pass for clean re-submission.
+- **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.
 
 ## [1.2.1] - 2026-11-29
 

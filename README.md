@@ -12,6 +12,8 @@ An Obsidian plugin that saves web-clipped links into your knowledge base. One co
 - Never files a link into a note the model didn't actually choose
 - Creates a new note, named after the subject area, when nothing existing fits — matching the structure of your hand-written notes
 - Skips links already filed anywhere in your KB, and tells you which note holds them
+- Files the whole Inbox in one run with the **Process all Inbox notes** command, showing progress and listing every note it left behind
+- Undoes the last filing, or the last batch run, with the **Undo last filing** command, without touching anything you edited since
 - Maintains an auto-generated index of your KB files and sections, never touching your curated notes
 - All prompts are customisable via template variables
 - Retries transient errors (rate limits, 5xx) with exponential backoff
