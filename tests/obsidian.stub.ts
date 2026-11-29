@@ -51,6 +51,7 @@ export class App {
 
 // Empty: settings.ts imports them but only the never-run display() uses them.
 export class Setting {}
+export class Modal {}
 export class SecretComponent {}
 
 export interface StubCommand {

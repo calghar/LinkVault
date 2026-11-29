@@ -4,6 +4,7 @@ import {
 	DEFAULT_SETTINGS,
 	LinkVaultSettingTab,
 } from "./settings";
+import { confirmWithModal } from "./confirm-modal";
 import { processInboxNote, processLink } from "./processor";
 import {
 	noticeProgress,
@@ -56,7 +57,7 @@ export default class LinkVaultPlugin extends Plugin {
 			callback: runCommand(async () => {
 				if (refuseDuringBatch()) return;
 				await this.recordRun((onFiled) =>
-					processLink(this.app, this.settings, onFiled)
+					processLink(this.app, this.settings, onFiled, confirmWithModal(this.app))
 				);
 			}),
 		});

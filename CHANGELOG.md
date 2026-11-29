@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - **Routing rules** setting (empty by default): `pattern -> Note` or `pattern -> Note > Section` lines send matching links to that note with no file-match or new-note call; bad lines are listed by number in the settings tab
 
+- **Confirm before filing** setting (`Off` by default): `New notes` asks before a new note is created, and `All` also lets you change the section, title and key points before anything is written; cancel leaves the note in the Inbox, and a batch defers such notes as `needs confirmation`
+
 ### Internal
 
 - Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices
@@ -22,7 +24,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Planned
 
-- **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.
 - **MLX provider** — native Apple Silicon inference, typically faster than the llama.cpp backend for local models.
 - **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.
 

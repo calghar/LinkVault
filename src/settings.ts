@@ -39,6 +39,7 @@ export interface LinkVaultSettings {
 	useClipperProperties: boolean;
 	detectBadPages: boolean;
 	routingRules: string;
+	confirmFiling: "off" | "new-notes" | "all";
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -138,6 +139,7 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 	useClipperProperties: false,
 	detectBadPages: false,
 	routingRules: "",
+	confirmFiling: "off",
 };
 
 const ROUTING_RULES_DESC =
@@ -603,6 +605,23 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl)
+			.setName("Confirm before filing")
+			.setDesc(
+				"New notes asks before a new note is created. All also lets you change the section, title and key points before anything is written. A batch never asks and leaves such notes in the inbox."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("off", "Off")
+					.addOption("new-notes", "New notes")
+					.addOption("all", "All")
+					.setValue(this.plugin.settings.confirmFiling)
+					.onChange(async (value) => {
+						this.plugin.settings.confirmFiling = value as LinkVaultSettings["confirmFiling"];
+						await this.plugin.saveSettings();
+					})
+			);
 
 		new Setting(containerEl).setName("Debug").setHeading();
 
