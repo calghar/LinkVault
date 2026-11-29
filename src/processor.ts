@@ -22,6 +22,8 @@ import {
 } from "./vault";
 import { parseMatchReply } from "./match";
 import { createLinkNote } from "./link-notes/note";
+import { findLinkNoteByUrl } from "./link-notes/dedupe";
+import { inboxWhy, parseSummary } from "./link-notes/summary";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -108,6 +110,26 @@ async function extractMetadata(
 		console.error(LOG_PREFIX, "Extract failed:", err);
 		new Notice("LinkVault: extract failed, using fallback title.");
 		return { title: fallbackTitle, keypoints: "", kind: "", domain: "" };
+	}
+}
+
+// One extra call, only for link notes; any failure leaves the row's key points as the summary.
+async function summarizeLink(
+	provider: LLMProvider,
+	settings: LinkVaultSettings,
+	metadata: ExtractedMetadata,
+	content: string,
+	why: string
+): Promise<string> {
+	try {
+		const { title, keypoints } = metadata;
+		const prompt = renderPrompt(settings.linkNoteSummaryPrompt, { title, keypoints, content, why });
+		const raw = await ask(provider, settings, prompt, "summary");
+		log(settings, "Summary raw response:", raw);
+		return parseSummary(extractJSON(raw), keypoints);
+	} catch (err) {
+		console.error(LOG_PREFIX, "Summary failed:", err);
+		return metadata.keypoints;
 	}
 }
 
@@ -400,10 +422,12 @@ export async function processLink(
 	// Before anything is created or written: a URL already in the KB needs no target at all,
 	// and checking here means a duplicate never leaves an empty new note behind.
 	if (url.length > 0) {
-		const duplicate = await findDuplicate(app, settings, url);
-		if (duplicate) {
+		const filedIn =
+			findLinkNoteByUrl(app, settings, url) ??
+			(await findDuplicate(app, settings, url))?.basename;
+		if (filedIn) {
 			new Notice(
-				`LinkVault: already filed in ${duplicate.basename} — nothing written.`
+				`LinkVault: already filed in ${filedIn} — nothing written.`
 			);
 			return;
 		}
@@ -467,12 +491,13 @@ export async function processLink(
 	// Written last and best-effort: the row stays, and a failure keeps the Inbox note.
 	let linkNoteFailed = false;
 	if (settings.createLinkNotes) {
+		const why = inboxWhy(fm);
 		try {
 			await createLinkNote(app, settings, {
 				url,
 				title: metadata.title,
-				summary: metadata.keypoints,
-				why: typeof fm?.why === "string" ? fm.why : "",
+				summary: await summarizeLink(provider, settings, metadata, truncatedContent, why),
+				why,
 				kind: metadata.kind,
 				field: metadata.domain,
 				kbNote: targetFileName,

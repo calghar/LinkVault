@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Added the `createLinkNotes` toggle (off) and `linkNotesFolder` (`Links`) settings. The folder must lie outside the KB and inbox folders, and its files are excluded from routing and duplicate scans while link notes are on
 - Added link notes: with `createLinkNotes` on, each filed link also gets a note in the link notes folder with `url`, `title`, `summary`, `why`, `kind`, `field`, `tags`, `status`, `date_saved` and `kb_note` properties, written after the row. A failure keeps the row and the Inbox note. See `docs/link-notes.md`
+- Added a duplicate check by link note `url` while `createLinkNotes` is on; the notice names the note's `kb_note` and nothing is written
+- Added a link note `summary` from one extra model call, capped at 500 characters, with the new `linkNoteSummaryPrompt` setting; blank or missing Inbox `why` is left out, and a failed call falls back to the key points
 
 ### Planned
 

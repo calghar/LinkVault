@@ -77,6 +77,7 @@ All prompts are customisable with template variables:
 | File match prompt | `{{title}}`, `{{keypoints}}`, `{{fileList}}` |
 | Section match prompt | `{{title}}`, `{{keypoints}}`, `{{sectionList}}`, `{{targetFile}}` |
 | New note prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{fileList}}` |
+| Link note summary prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{why}}` — must return `{"summary": "..."}`; used only while **Create link notes** is on (see [Link notes](link-notes.md)) |
 
 An unrecognised `{{variable}}` is left in the prompt verbatim rather than replaced with
 nothing, so a typo is visible in the raw request under **Debug mode**.

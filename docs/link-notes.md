@@ -13,8 +13,8 @@ and the Inbox note is kept even when **After processing** is "Move to trash".
 | --- | --- |
 | `url` | The Inbox `url` |
 | `title` | The extracted title |
-| `summary` | The extracted key points |
-| `why` | The Inbox `why` property, verbatim; left out when the Inbox note has none |
+| `summary` | Model text of at most 500 characters from one extra call per link; the row's key points if that call fails or returns no usable JSON |
+| `why` | The Inbox `why` property, verbatim; left out when the Inbox note has none or it is blank |
 | `kind` | The extracted kind, such as `repo` |
 | `field` | The extracted domain |
 | `tags` | Always `[]` for now |
@@ -23,6 +23,9 @@ and the Inbox note is kept even when **After processing** is "Move to trash".
 | `kb_note` | A quoted wikilink to the KB note, for example `"[[Cloud-Security]]"` |
 
 The body holds the summary and a `[Source](url)` link.
+
+The summary comes from the **Link note summary prompt** (see [Configuration](configuration.md)). With
+**Create link notes** off, LinkVault makes no extra call.
 
 ## File name
 
@@ -39,3 +42,10 @@ breaks a rule, no link note is made and you get a notice.
 
 While link notes are on, files inside the folder are left out of note matching and the duplicate
 scan, so link notes never count as KB notes.
+
+## Duplicates
+
+While link notes are on, a link note in the folder whose `url` matches the incoming URL (same
+normalisation as the table scan) reports a duplicate naming its `kb_note`, and nothing is written.
+With no match, the table scan runs as before. If you delete a link note, the scan still finds the
+row. Notes outside the folder, and notes with no text `url`, are ignored.
