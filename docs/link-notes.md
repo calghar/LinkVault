@@ -39,3 +39,23 @@ breaks a rule, no link note is made and you get a notice.
 
 While link notes are on, files inside the folder are left out of note matching and the duplicate
 scan, so link notes never count as KB notes.
+
+## Base file
+
+The first link note also creates `<folder>/LinkVault.base`, an Obsidian Bases file with three table
+views: "All links", "Unread over 7 days" (`status` is `unread` and `date_saved` is older than 7
+days) and "By KB note". Bases needs Obsidian 1.9 or later with the Bases core plugin on.
+
+LinkVault never writes to an existing `LinkVault.base`, so your edits are safe. If you delete the
+file, the next link note creates it again. A failure to create it never fails the link note.
+
+## Reading status
+
+Two commands work on link notes, meaning markdown files inside the link notes folder:
+
+- **Open random unread link** opens one link note with `status: unread`, chosen at random. With none
+  left it shows a notice and opens nothing.
+- **Mark link as read** sets `status` to `read` on the active link note and changes no other
+  property. On any other file it shows a notice and writes nothing.
+
+Both work while **Create link notes** is off. A link note moved outside the folder is ignored.

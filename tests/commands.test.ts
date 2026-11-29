@@ -107,6 +107,8 @@ describe("commands", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
 			{ id: "process-link-to-kb", name: "Process link to KB" },
 			{ id: "rebuild-kb-index", name: "Rebuild KB index" },
+			{ id: "open-random-unread-link", name: "Open random unread link" },
+			{ id: "mark-link-read", name: "Mark link as read" },
 		]);
 	});
 });

@@ -1,12 +1,13 @@
 import { App, TFolder, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "../settings";
 import { escapeMarkdownUrl } from "../vault";
+import { ensureLinksBase } from "./base";
 import { validateLinkNotesFolder } from "./paths";
+import { STATUS_UNREAD } from "./status";
 
 const TITLE_MAX_CHARS = 60;
 const MAX_SUFFIX = 99;
 const FALLBACK_TITLE = "link";
-const STATUS_UNREAD = "unread";
 const FORBIDDEN_CHARS = /[\\/:*?"<>|#^[\]]/g;
 
 export interface LinkNoteFields {
@@ -99,5 +100,6 @@ export async function createLinkNote(
 	if (path === null) throw new Error(`no free link note name after ${MAX_SUFFIX} tries`);
 
 	await app.vault.create(path, buildLinkNoteContent({ ...fields, dateSaved }));
+	await ensureLinksBase(app, folder);
 	return path;
 }
