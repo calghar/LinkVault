@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Added the `modelProfile` setting (`standard` or `small`); `small` sends the small-model prompts for unedited extract and file match prompts
 - Added an Ollama **Keep alive** setting that sets `keep_alive` on requests; empty sends nothing
+- Added word-boundary cuts for the table title and key points while `modelProfile` is `small`; `standard` rows are unchanged
 
 ### Planned
 

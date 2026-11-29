@@ -11,6 +11,7 @@ import {
 	getSections,
 	sanitizePromptText,
 	truncate,
+	truncateAtWord,
 	resolveMatch,
 	insertTableRow,
 	buildNewKBFile,
@@ -100,9 +101,11 @@ async function extractMetadata(
 		log(settings, "Extract raw response:", raw);
 
 		const parsed = extractJSON(raw);
+		// Only `small` cuts on a word; `standard` keeps the 1.2.0 cut so written rows stay identical.
+		const cut = settings.modelProfile === "small" ? truncateAtWord : truncate;
 		return {
-			title: truncate(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
-			keypoints: truncate(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
+			title: cut(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
+			keypoints: cut(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
 			kind: truncate(parsed?.kind ?? "", AXIS_MAX_CHARS),
 			domain: truncate(parsed?.domain ?? "", AXIS_MAX_CHARS),
 		};

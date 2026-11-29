@@ -116,6 +116,9 @@ while the stored prompt still equals the shipped default. An edited prompt is se
 both profiles. Switching profile never rewrites a stored prompt, and a missing or unrecognised
 value behaves as `standard`.
 
+`small` also cuts an over-long table title or key points at the last space inside the limit and
+adds `...`. `standard` keeps the original cut.
+
 ### Debug
 
 **Debug mode** logs every prompt and raw model reply to the developer console
