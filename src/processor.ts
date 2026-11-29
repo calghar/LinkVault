@@ -60,7 +60,7 @@ function log(settings: LinkVaultSettings, ...args: unknown[]): void {
 	}
 }
 
-function renderPrompt(
+export function renderPrompt(
 	template: string,
 	vars: Record<string, string>
 ): string {
@@ -69,7 +69,7 @@ function renderPrompt(
 	);
 }
 
-function extractJSON(raw: string): Record<string, string> | null {
+export function extractJSON(raw: string): Record<string, string> | null {
 	const match = /\{[\s\S]*?\}/.exec(raw);
 	if (!match) return null;
 	try {
@@ -226,7 +226,7 @@ async function deriveNewNote(
 }
 
 // extractJSON flattens every value to a string, so a tags array arrives as "a,b,c".
-function parseTags(value: string | undefined): string[] {
+export function parseTags(value: string | undefined): string[] {
 	if (!value) return [];
 	return value
 		.split(",")
