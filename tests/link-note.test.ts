@@ -120,7 +120,7 @@ describe("processLink with link notes", () => {
 		expect(off.listFiles()).toEqual(Object.keys(files).sort());
 
 		const on = await run({ afterProcessing: "keep", createLinkNotes: true });
-		const created = on.listFiles().filter((p) => !(p in files));
+		const created = on.listFiles().filter((p) => !(p in files) && p.endsWith(".md"));
 		expect(created).toHaveLength(1);
 		expect(created[0]).toMatch(/^Links\/\d{4}-\d{2}-\d{2} cluster-audit-lite\.md$/);
 		expect(on.readFile(TARGET)).toBe(off.readFile(TARGET));

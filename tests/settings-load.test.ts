@@ -97,6 +97,8 @@ describe("migrateApiKey", () => {
 		expect(stub.commands.map((c) => c.id)).toEqual([
 			"process-link-to-kb",
 			"rebuild-kb-index",
+			"open-random-unread-link",
+			"mark-link-read",
 		]);
 	});
 
