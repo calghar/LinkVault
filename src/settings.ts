@@ -46,6 +46,7 @@ export interface LinkVaultSettings {
 	routingRules: string;
 	confirmFiling: "off" | "new-notes" | "all";
 	reviewNotePath: string;
+	detectUrlKinds: boolean;
 	// Ollama keep-alive: "" leaves the field out of the request.
 	ollamaKeepAlive: string;
 }
@@ -149,6 +150,7 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 	routingRules: "",
 	confirmFiling: "off",
 	reviewNotePath: "",
+	detectUrlKinds: false,
 	modelProfile: "standard",
 	ollamaKeepAlive: "",
 };
@@ -648,6 +650,20 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.detectBadPages)
 					.onChange(async (value) => {
 						this.plugin.settings.detectBadPages = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Detect URL kinds")
+			.setDesc(
+				"Label YouTube, arXiv, GitHub and .pdf links as video, paper, repo and pdf, whatever the model replied."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.detectUrlKinds)
+					.onChange(async (value) => {
+						this.plugin.settings.detectUrlKinds = value;
 						await this.plugin.saveSettings();
 					})
 			);
