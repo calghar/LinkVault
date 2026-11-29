@@ -460,11 +460,13 @@ export function buildIndexBody(entries: IndexEntry[]): string {
 // ok=false signals malformed markers (only one present, or end before begin) — caller must not write.
 export function writeManagedRegion(
 	existing: string,
-	body: string
+	body: string,
+	beginMarker = INDEX_BEGIN,
+	endMarker = INDEX_END
 ): { text: string; ok: boolean } {
-	const region = `${INDEX_BEGIN}\n${body}\n${INDEX_END}`;
-	const begin = existing.indexOf(INDEX_BEGIN);
-	const end = existing.indexOf(INDEX_END);
+	const region = `${beginMarker}\n${body}\n${endMarker}`;
+	const begin = existing.indexOf(beginMarker);
+	const end = existing.indexOf(endMarker);
 
 	if (begin === -1 && end === -1) {
 		const sep =
@@ -474,7 +476,7 @@ export function writeManagedRegion(
 	if (begin === -1 || end === -1 || end < begin) {
 		return { text: existing, ok: false };
 	}
-	const endClose = end + INDEX_END.length;
+	const endClose = end + endMarker.length;
 	return {
 		text: existing.slice(0, begin) + region + existing.slice(endClose),
 		ok: true,

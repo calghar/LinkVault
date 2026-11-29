@@ -99,6 +99,7 @@ describe("migrateApiKey", () => {
 			"rebuild-kb-index",
 			"open-random-unread-link",
 			"mark-link-read",
+			"build-link-digest",
 		]);
 	});
 

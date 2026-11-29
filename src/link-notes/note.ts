@@ -3,6 +3,7 @@ import type { LinkVaultSettings } from "../settings";
 import { escapeMarkdownUrl } from "../vault";
 import { ensureLinksBase } from "./base";
 import { validateLinkNotesFolder } from "./paths";
+import { appendRelated } from "./related";
 import { STATUS_UNREAD } from "./status";
 
 const TITLE_MAX_CHARS = 60;
@@ -101,7 +102,13 @@ export async function createLinkNote(
 	const path = freeLinkNotePath(folder, linkNoteFileName(dateSaved, fields.title), existing);
 	if (path === null) throw new Error(`no free link note name after ${MAX_SUFFIX} tries`);
 
-	await app.vault.create(path, buildLinkNoteContent({ ...fields, dateSaved }));
+	const content = buildLinkNoteContent({ ...fields, dateSaved });
+	await app.vault.create(
+		path,
+		settings.relatedLinks
+			? appendRelated(app, settings, content, { tags: fields.tags ?? [], kbNote: fields.kbNote })
+			: content
+	);
 	await ensureLinksBase(app, folder);
 	return path;
 }
