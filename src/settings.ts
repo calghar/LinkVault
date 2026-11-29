@@ -4,10 +4,14 @@ import { createProvider, LLMError, ollamaCapabilityHints } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 import { parseRules } from "./rules";
 import { reviewPathAllowed } from "./review";
+import { validateLinkNotesFolder } from "./link-notes/paths";
+import { SUMMARY_MAX_CHARS } from "./link-notes/summary";
+import { validateRowTemplate } from "./row-template";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
 export type ModelProfile = "standard" | "small";
+export type LinkNoteTagMode = "off" | "inherit" | "llm";
 
 export interface LinkVaultSettings {
 	// Knowledge Base
@@ -49,6 +53,17 @@ export interface LinkVaultSettings {
 	detectUrlKinds: boolean;
 	// Ollama keep-alive: "" leaves the field out of the request.
 	ollamaKeepAlive: string;
+
+	// Link notes
+	createLinkNotes: boolean;
+	linkNotesFolder: string;
+	linkNoteTags: LinkNoteTagMode;
+	tagPrompt: string;
+	linkNoteSummaryPrompt: string;
+
+	// Table row; empty means the built-in row.
+	rowTemplate: string;
+	relatedLinks: boolean;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -153,6 +168,33 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 	detectUrlKinds: false,
 	modelProfile: "standard",
 	ollamaKeepAlive: "",
+
+	createLinkNotes: false,
+	linkNotesFolder: "Links",
+	linkNoteTags: "off",
+	tagPrompt: `Pick tags for this saved link from the list of existing tags. Use only tags from the list. Pick at most three, or none if no tag fits.
+
+Title: {{title}}
+Key points: {{keypoints}}
+
+Existing tags: {{tagList}}
+
+Reply ONLY with a JSON array of tags, for example ["tag-one","tag-two"]. Reply [] if none fit.`,
+	linkNoteSummaryPrompt: `You are writing the summary for a saved link's note.
+
+Link title: {{title}}
+Key points: {{keypoints}}
+Page content:
+{{content}}
+
+Write one or two plain sentences, at most ${SUMMARY_MAX_CHARS} characters: what the link is about, then one
+concrete detail from the page. Do not repeat the title. Do not guess why the reader saved it.
+
+Reply ONLY with valid JSON — no markdown fences, no explanation:
+{"summary": "..."}`,
+
+	rowTemplate: "",
+	relatedLinks: false,
 };
 
 const ROUTING_RULES_DESC =
@@ -732,6 +774,126 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.debugMode)
 					.onChange(async (value) => {
 						this.plugin.settings.debugMode = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl).setName("Link notes").setHeading();
+
+		new Setting(containerEl)
+			.setName("Create link notes")
+			.setDesc(
+				"Write one note per filed link, with properties, into the link notes folder."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.createLinkNotes)
+					.onChange(async (value) => {
+						this.plugin.settings.createLinkNotes = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		const folderDesc = "Folder for link notes. Must be outside the KB and inbox folders.";
+		const folderSetting = new Setting(containerEl)
+			.setName("Link notes folder")
+			.setDesc(folderDesc)
+			.addText((text) =>
+				text
+					.setPlaceholder(DEFAULT_SETTINGS.linkNotesFolder)
+					.setValue(this.plugin.settings.linkNotesFolder)
+					.onChange(async (value) => {
+						const error = validateLinkNotesFolder({
+							...this.plugin.settings,
+							linkNotesFolder: value,
+						});
+						folderSetting.setDesc(error ?? folderDesc);
+						if (error) return;
+						this.plugin.settings.linkNotesFolder = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Link note tags")
+			.setDesc(
+				"Off writes no tags. Inherit copies the tags of the KB note the link was filed in. LLM asks the model to pick up to three. Only tags already used in the vault are written."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("off", "Off")
+					.addOption("inherit", "Inherit from KB note")
+					.addOption("llm", "Pick with the model")
+					.setValue(this.plugin.settings.linkNoteTags)
+					.onChange(async (value) => {
+						this.plugin.settings.linkNoteTags = value as LinkNoteTagMode;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Tag prompt")
+			.setDesc(
+				"Prompt for the model tag mode. Must return a JSON array of tags. Variables: {{title}}, {{keypoints}}, {{tagList}}"
+			)
+			.addTextArea((text) => {
+				text.inputEl.rows = 8;
+				text.inputEl.cols = 50;
+				text.inputEl.addClass("linkvault-prompt");
+				text.setPlaceholder(DEFAULT_SETTINGS.tagPrompt)
+					.setValue(this.plugin.settings.tagPrompt)
+					.onChange(async (value) => {
+						this.plugin.settings.tagPrompt = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("Link note summary prompt")
+			.setDesc(
+				"Prompt for the link note summary; one extra call per link while link notes are on. Must return JSON with summary. Variables: {{title}}, {{keypoints}}, {{content}}, {{why}}"
+			)
+			.addTextArea((text) => {
+				text.inputEl.rows = 8;
+				text.inputEl.cols = 50;
+				text.inputEl.addClass("linkvault-prompt");
+				text.setPlaceholder(DEFAULT_SETTINGS.linkNoteSummaryPrompt)
+					.setValue(this.plugin.settings.linkNoteSummaryPrompt)
+					.onChange(async (value) => {
+						this.plugin.settings.linkNoteSummaryPrompt = value;
+						await this.plugin.saveSettings();
+					});
+			});
+		new Setting(containerEl).setName("Table row").setHeading();
+
+		const rowDesc =
+			"Row written into the KB table; empty keeps | title | [Link](url) | keypoints |. Must keep ({{url}}) and the header's cell count. Variables: {{title}}, {{url}}, {{keypoints}}, {{date}}, {{kind}}, {{field}}, {{tags}}, {{note}}";
+		const rowSetting = new Setting(containerEl)
+			.setName("Row template")
+			.setDesc(rowDesc)
+			.addTextArea((text) =>
+				text
+					.setPlaceholder("| {{title}} | [Link]({{url}}) | {{keypoints}} |")
+					.setValue(this.plugin.settings.rowTemplate)
+					.onChange(async (value) => {
+						const error = validateRowTemplate(value, this.plugin.settings.headerMarker);
+						rowSetting.setDesc(error ?? rowDesc);
+						if (error) return;
+						this.plugin.settings.rowTemplate = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Related links")
+			.setDesc(
+				"List up to five link notes that share a tag or KB note in each new link note."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.relatedLinks)
+					.onChange(async (value) => {
+						this.plugin.settings.relatedLinks = value;
 						await this.plugin.saveSettings();
 					})
 			);

@@ -16,6 +16,8 @@ import { undoRun, type FilingRecord } from "./undo";
 import { rebuildKBIndex } from "./vault";
 import { readApiKey, writeApiKey } from "./secrets";
 import { migratePrompts } from "./prompt-migration";
+import { markActiveRead, openRandomUnread } from "./link-notes/status";
+import { buildLinkDigest } from "./link-notes/digest";
 
 // Obsidian ignores a command's returned promise, so a rejection would go unhandled.
 function runCommand(fn: () => Promise<void>): () => Promise<void> {
@@ -93,6 +95,24 @@ export default class LinkVaultPlugin extends Plugin {
 				await undoRun(this.app, this.settings, this.lastRun);
 				this.lastRun = [];
 			}),
+		});
+
+		this.addCommand({
+			id: "open-random-unread-link",
+			name: "Open random unread link",
+			callback: runCommand(() => openRandomUnread(this.app, this.settings)),
+		});
+
+		this.addCommand({
+			id: "mark-link-read",
+			name: "Mark link as read",
+			callback: runCommand(() => markActiveRead(this.app, this.settings)),
+		});
+
+		this.addCommand({
+			id: "build-link-digest",
+			name: "Build link digest",
+			callback: runCommand(() => buildLinkDigest(this.app, this.settings)),
 		});
 
 		this.addSettingTab(new LinkVaultSettingTab(this.app, this));

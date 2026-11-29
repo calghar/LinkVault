@@ -18,7 +18,6 @@ import {
 	buildNewKBFile,
 	type NewNoteContext,
 	trashFile,
-	formatTableRow,
 	rebuildKBIndex,
 	validateNewName,
 	findDuplicate,
@@ -31,6 +30,11 @@ import { confirmMode, decideFiling, type Confirmer } from "./confirm-modal";
 import { REASON_BARE_NAME, REASON_SECTION_FALLBACK, recordReview, reviewSource } from "./review";
 import { effectivePrompt, structuredOptions } from "./profile";
 import { resolveKind } from "./url-kind";
+import { createLinkNote } from "./link-notes/note";
+import { resolveLinkNoteTags } from "./link-notes/tags";
+import { findLinkNoteByUrl } from "./link-notes/dedupe";
+import { inboxWhy, parseSummary } from "./link-notes/summary";
+import { activeRowTemplate, renderRow, rowValues } from "./row-template";
 
 const LOG_PREFIX = "[LinkVault]";
 const RULE_SECTION_MISSING = "rule section missing";
@@ -136,6 +140,26 @@ async function extractMetadata(
 		console.error(LOG_PREFIX, "Extract failed:", err);
 		new Notice("LinkVault: extract failed, using fallback title.");
 		return { title: fallbackTitle, keypoints: "", kind: "", domain: "" };
+	}
+}
+
+// One extra call, only for link notes; any failure leaves the row's key points as the summary.
+async function summarizeLink(
+	provider: LLMProvider,
+	settings: LinkVaultSettings,
+	metadata: ExtractedMetadata,
+	content: string,
+	why: string
+): Promise<string> {
+	try {
+		const { title, keypoints } = metadata;
+		const prompt = renderPrompt(settings.linkNoteSummaryPrompt, { title, keypoints, content, why });
+		const raw = await ask(provider, settings, prompt, "summary");
+		log(settings, "Summary raw response:", raw);
+		return parseSummary(extractJSON(raw), keypoints);
+	} catch (err) {
+		console.error(LOG_PREFIX, "Summary failed:", err);
+		return metadata.keypoints;
 	}
 }
 
@@ -545,8 +569,10 @@ async function fileInboxNote(
 	// Before anything is created or written: a URL already in the KB needs no target at all,
 	// and checking here means a duplicate never leaves an empty new note behind.
 	if (url.length > 0) {
-		const duplicate = await findDuplicate(app, settings, url);
-		if (duplicate) return { kind: "duplicate", existing: duplicate.basename };
+		const filedIn =
+			findLinkNoteByUrl(app, settings, url) ??
+			(await findDuplicate(app, settings, url))?.basename;
+		if (filedIn) return { kind: "duplicate", existing: filedIn };
 	}
 
 	let candidate: TFile | null = null;
@@ -636,7 +662,15 @@ async function fileInboxNote(
 
 	const title = edits ? truncate(edits.title, CELL_TITLE_MAX) : metadata.title;
 	const keypoints = edits ? truncate(edits.keypoints, CELL_KEYPOINTS_MAX) : metadata.keypoints;
-	const newRow = formatTableRow(title, url, keypoints);
+	const newRow = renderRow(
+		activeRowTemplate(settings),
+		rowValues(
+			app,
+			settings,
+			{ title, url, keypoints, kind: metadata.kind, field: metadata.domain },
+			targetFile
+		)
+	);
 	// Computed from the text current at write time, so edits made during the LLM calls survive.
 	const contentAfter = await app.vault.process(targetFile, (data) =>
 		insertTableRow(data, sectionName, newRow, settings.headerMarker)
@@ -662,7 +696,35 @@ async function fileInboxNote(
 		}
 	}
 
-	if (settings.afterProcessing === "trash") {
+	// Written last and best-effort: the row stays, and a failure keeps the Inbox note.
+	let linkNoteFailed = false;
+	if (settings.createLinkNotes) {
+		const why = inboxWhy(fm);
+		try {
+			await createLinkNote(app, settings, {
+				url,
+				title: metadata.title,
+				summary: await summarizeLink(provider, settings, metadata, truncatedContent, why),
+				why,
+				kind: metadata.kind,
+				field: metadata.domain,
+				tags: await resolveLinkNoteTags(app, settings.linkNoteTags, targetFile, (tagList) =>
+					ask(provider, settings, renderPrompt(settings.tagPrompt, {
+						title: metadata.title, keypoints: metadata.keypoints, tagList,
+					}), "tag")
+				),
+				kbNote: targetFileName,
+			});
+		} catch (err) {
+			linkNoteFailed = true;
+			console.error(LOG_PREFIX, "Link note failed:", err);
+			new Notice(
+				`LinkVault: link saved, but no link note was created — kept ${file.basename} in ${settings.inboxFolder}.`
+			);
+		}
+	}
+
+	if (settings.afterProcessing === "trash" && !linkNoteFailed) {
 		await trashFile(app, file);
 	}
 

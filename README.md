@@ -32,6 +32,9 @@ If no existing note covers the link, LinkVault creates one named after the subje
 rather than filing it somewhere approximate. See [Routing](docs/routing.md) for what it does
 and doesn't guess at.
 
+Optionally, **Create link notes** also writes one note per link, with properties such as `url`,
+`summary`, `status` and `kb_note`, into a separate folder. See [Link notes](docs/link-notes.md).
+
 ## Installation
 
 ### From community plugins (recommended)
