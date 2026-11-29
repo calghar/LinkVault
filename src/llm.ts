@@ -1,5 +1,5 @@
 import { App, requestUrl, type RequestUrlParam } from "obsidian";
-import type { LinkVaultSettings } from "./settings";
+import { isValidKeepAlive, type LinkVaultSettings } from "./settings";
 import { readApiKey } from "./secrets";
 
 export type LLMErrorCode =
@@ -219,6 +219,14 @@ class OllamaProvider implements LLMProvider {
 		return this.settings.ollamaHost.replace(/\/+$/, "");
 	}
 
+	// Empty or invalid sends nothing. A bare integer goes as a number: Ollama reads that as seconds.
+	private get keepAlive(): { keep_alive?: string | number } {
+		const value = this.settings.ollamaKeepAlive;
+		if (!isValidKeepAlive(value)) return {};
+		const seconds = Number(value);
+		return { keep_alive: Number.isInteger(seconds) ? seconds : value };
+	}
+
 	async ask(prompt: string): Promise<string> {
 		return withRetry(() =>
 			send<{ response?: string }>(
@@ -237,6 +245,7 @@ class OllamaProvider implements LLMProvider {
 							num_ctx: this.settings.ollamaNumCtx,
 							num_predict: this.settings.maxTokens,
 						},
+						...this.keepAlive,
 					}),
 				},
 				"Ollama",

@@ -58,6 +58,7 @@ marker will no longer be matched into.
 | Model | Model name | `claude-haiku-4-5-20251001` |
 | Ollama host | Ollama instance URL (Ollama only) | `http://localhost:11434` |
 | Context window | Tokens of context sent to Ollama, 1024–131072 (Ollama only) | `8192` |
+| Keep alive | How long Ollama keeps the model loaded: `10m`, `1h`, `300` (seconds) or `-1` (forever). Empty sends nothing (Ollama only) | — |
 | Custom base URL | Override the default API endpoint | — |
 | Max tokens | Max tokens for LLM responses | `300` |
 
@@ -66,6 +67,9 @@ tokens** as `num_predict`. Left to Ollama's own defaults these are wrong for rou
 sampling temperature is tuned for open-ended generation, and the server's context window is 4096
 regardless of the model's real one — large enough to silently truncate the candidate list for a KB
 of any size. Raise the context window if LinkVault warns that the match prompt exceeds it.
+
+**Keep alive** is sent as `keep_alive` only when set. A value that is not an integer or an integer
+followed by `s`, `m` or `h` is ignored, and the field returns to the stored value.
 
 ### Prompts (advanced)
 
