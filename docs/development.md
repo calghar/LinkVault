@@ -7,9 +7,10 @@ Setup and project layout are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Command | Does |
 | --- | --- |
 | `npm test` | Runs the Vitest unit tests once. |
-| `npm run lint` | Runs ESLint over `src/`, `tests/` and `eval/`. |
+| `npm run lint` | Runs ESLint over `src/`, `tests/` and `scripts/eval/`, then the community-scanner-equivalent config (`eslint.scanner.config.mjs`, `npm run lint:scanner`) with no warnings allowed. |
+| `npm run lint:fix` | Same two runs with `--fix`. Suggestion-only findings stay manual. |
 | `npm run build` | Type-checks, then writes the production `main.js`. |
-| `npm run eval` | Replays stored model replies through `processLink` and compares outcomes with `eval/baseline.json`. No network. |
+| `npm run eval` | Replays stored model replies through `processLink` and compares outcomes with `scripts/eval/baseline.json`. No network. |
 | `npm run dev` | Watch build. |
 
 Run all three of `npm test`, `npm run lint` and `npm run build` before a PR. Each must exit 0. CI also runs `npm run eval`.
@@ -21,11 +22,11 @@ Run all three of `npm test`, `npm run lint` and `npm run build` before a PR. Eac
 Re-record the shipped replies against a local model, then refresh the baseline:
 
 ```sh
-npm run eval -- --live --provider ollama --model granite4.1:3b-q4_K_M --record --replies eval/replies/granite4.1-3b
+npm run eval -- --live --provider ollama --model granite4.1:3b-q4_K_M --record --replies scripts/eval/replies/granite4.1-3b
 npm run eval -- --update-baseline
 ```
 
-Flags, the live-mode results file, `--runs` and `--compare` are in [eval/README.md](../eval/README.md).
+Flags, the live-mode results file, `--runs` and `--compare` are in [scripts/eval/README.md](../scripts/eval/README.md).
 
 ## Live harness
 

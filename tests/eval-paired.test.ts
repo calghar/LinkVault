@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { score, signTestP } from "../eval/metrics";
-import { armRow, compareArms, type RunRecord } from "../eval/paired";
+import { score, signTestP } from "../scripts/eval/metrics";
+import { armRow, compareArms, type RunRecord } from "../scripts/eval/paired";
 
 const run = (statuses: Record<string, "correct" | "misrouted" | "declined">, expected = "N"): RunRecord => ({
 	summary: {

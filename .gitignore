@@ -3,8 +3,8 @@ main.js
 src/**/*.js
 
 # Eval output
-eval/.out/
-eval/results/
+scripts/eval/.out/
+scripts/eval/results/
 
 # Dependencies
 node_modules/

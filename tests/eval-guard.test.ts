@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candidateToVerify, guardedReply, isYes, linkOf, verifyPrompt } from "../eval/guard";
+import { candidateToVerify, guardedReply, isYes, linkOf, verifyPrompt } from "../scripts/eval/guard";
 
 const NAMES = ["AI-Security", "MCP-Security"];
 

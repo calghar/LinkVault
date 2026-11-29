@@ -1,11 +1,7 @@
 import js from "@eslint/js";
+import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 import obsidianmd from "eslint-plugin-obsidianmd";
-
-const typeChecked = (files) =>
-	tseslint.configs.recommendedTypeChecked.map((config) => ({ ...config, files }));
-
-const parserOptions = { projectService: true, tsconfigRootDir: import.meta.dirname };
 
 const typedRules = {
 	"@typescript-eslint/no-unsafe-argument": "error",
@@ -20,18 +16,24 @@ const typedRules = {
 // Tests and eval keep the core rule: their disables name it for type-position parameters.
 const coreUnusedVars = { "no-unused-vars": "error", "@typescript-eslint/no-unused-vars": "off" };
 
-export default [
-	{
-		ignores: ["node_modules/**", "main.js", "esbuild.config.mjs", "eval/.out/**"],
-	},
+export default defineConfig([
+	globalIgnores(["node_modules", "main.js", "esbuild.config.mjs", "scripts/eval/.out"]),
 	{ linterOptions: { reportUnusedDisableDirectives: "error" } },
-	...typeChecked(["src/**/*.ts", "tests/**/*.ts", "eval/**/*.ts"]),
+	{
+		languageOptions: {
+			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+		},
+	},
+	// The plugin's recommended config applies to plugin source only; tests and eval tooling are not Obsidian code.
+	{ files: ["src/**/*.ts"], extends: [obsidianmd.configs.recommended] },
+	{
+		files: ["tests/**/*.ts", "scripts/eval/**/*.ts"],
+		extends: [tseslint.configs.recommendedTypeChecked],
+		rules: { ...js.configs.recommended.rules, ...typedRules, ...coreUnusedVars },
+	},
 	{
 		files: ["src/**/*.ts"],
-		plugins: { obsidianmd },
-		languageOptions: { parser: tseslint.parser, parserOptions },
 		rules: {
-			...obsidianmd.configs.recommended,
 			...typedRules,
 			"no-console": "error",
 			"obsidianmd/ui/sentence-case": [
@@ -50,17 +52,9 @@ export default [
 		rules: { "no-console": ["error", { allow: ["error", "debug"] }] },
 	},
 	{
-		files: ["tests/**/*.ts"],
-		languageOptions: { parser: tseslint.parser, parserOptions },
-		rules: { ...js.configs.recommended.rules, ...typedRules, ...coreUnusedVars },
-	},
-	{
-		files: ["eval/**/*.ts"],
+		files: ["scripts/eval/**/*.ts"],
 		languageOptions: {
-			parser: tseslint.parser,
-			parserOptions,
 			globals: { console: "readonly", process: "readonly", fetch: "readonly", global: "writable" },
 		},
-		rules: { ...js.configs.recommended.rules, ...typedRules, ...coreUnusedVars },
 	},
-];
+]);

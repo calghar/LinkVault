@@ -1,4 +1,4 @@
-import { parseMatchReply } from "../src/match";
+import { parseMatchReply } from "../../src/match";
 
 // none = accept replies as shipped; unconfirmed = verify bare names and NEW naming a note; every = also MATCH.
 export const GUARD_ARMS = ["none", "unconfirmed", "every"] as const;

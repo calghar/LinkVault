@@ -64,7 +64,7 @@ docs/               # User documentation linked from README.md
 - All HTTP calls must use `requestUrl` from the `obsidian` module (never `fetch` or `axios`)
 - Keep functions small and focused
 - Use descriptive variable names
-- CI and the pre-commit hook run the same `npm run lint`
+- CI and the pre-commit hook run the same `npm run lint`; `npm run lint:fix` applies the auto-fixable findings, review the diff before committing
 
 ## Making Changes
 

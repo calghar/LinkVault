@@ -10,7 +10,7 @@ import {
 	summarize,
 	type CaseResult,
 	type EvalCase,
-} from "../eval/metrics";
+} from "../scripts/eval/metrics";
 import { DEFAULT_SETTINGS } from "../src/settings";
 
 const ROUTABLE: EvalCase = {

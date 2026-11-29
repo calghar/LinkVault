@@ -6,9 +6,11 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"lint": "eslint src/ tests/ eval/",
+		"lint": "eslint --max-warnings 0 src/ tests/ scripts/eval/ && npm run lint:scanner",
+		"lint:scanner": "eslint -c eslint.scanner.config.mjs --max-warnings 0 .",
+		"lint:fix": "eslint --fix --max-warnings 0 src/ tests/ scripts/eval/ && eslint -c eslint.scanner.config.mjs --max-warnings 0 --fix .",
 		"test": "vitest run",
-		"eval": "node eval/build.mjs",
+		"eval": "node scripts/eval/build.mjs",
 		"hooks:install": "sh scripts/install-hooks.sh"
 	},
 	"keywords": [],
@@ -21,7 +23,7 @@
 		"@typescript-eslint/parser": "^8.57.1",
 		"esbuild": "^0.28.1",
 		"eslint": "^9.39.4",
-		"eslint-plugin-obsidianmd": "^0.1.9",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"obsidian": "latest",
 		"tslib": "2.4.0",
 		"typescript": "~5.4.0",

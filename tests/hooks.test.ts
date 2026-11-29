@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { accessSync, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { accessSync, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -51,5 +51,11 @@ describe("pre-commit.sh", () => {
 
 		expect(result.status).toBe(0);
 		expect(result.stdout).not.toContain("npm run lint");
+	});
+
+	it("names lint:fix in its failure message and package.json defines that script", () => {
+		expect(readFileSync(join("scripts", "pre-commit.sh"), "utf8")).toContain("npm run lint:fix");
+		const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+		expect(pkg.scripts["lint:fix"]).toContain("--fix");
 	});
 });

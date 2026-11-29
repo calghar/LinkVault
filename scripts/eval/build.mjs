@@ -3,11 +3,11 @@ import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const outfile = `${root}eval/.out/run.mjs`;
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const outfile = `${root}scripts/eval/.out/run.mjs`;
 
 await build({
-	entryPoints: [`${root}eval/run.ts`],
+	entryPoints: [`${root}scripts/eval/run.ts`],
 	outfile,
 	bundle: true,
 	platform: "node",

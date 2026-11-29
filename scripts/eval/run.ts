@@ -3,13 +3,13 @@ import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout } from "node:timers";
 import { parseArgs } from "node:util";
-import { createFakeApp, loadFixtureVault, type FakeApp } from "../tests/fake-app";
-import { resetNotices, setRequestUrl, type RequestOptions, type RequestResponse } from "../tests/obsidian.stub";
-import { scriptLLM } from "../tests/scripted-llm";
-import { processLink } from "../src/processor";
-import { writeApiKey } from "../src/secrets";
-import { DEFAULT_SETTINGS, type LinkVaultSettings } from "../src/settings";
-import { describeCandidate } from "../src/vault";
+import { createFakeApp, loadFixtureVault, type FakeApp } from "../../tests/fake-app";
+import { resetNotices, setRequestUrl, type RequestOptions, type RequestResponse } from "../../tests/obsidian.stub";
+import { scriptLLM } from "../../tests/scripted-llm";
+import { processLink } from "../../src/processor";
+import { writeApiKey } from "../../src/secrets";
+import { DEFAULT_SETTINGS, type LinkVaultSettings } from "../../src/settings";
+import { describeCandidate } from "../../src/vault";
 import {
 	candidateToVerify,
 	GUARD_ARMS,
@@ -39,11 +39,11 @@ import {
 const { values: flags, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
-		kb: { type: "string", default: "eval/kb" },
-		cases: { type: "string", default: "eval/cases.jsonl" },
+		kb: { type: "string", default: "scripts/eval/kb" },
+		cases: { type: "string", default: "scripts/eval/cases.jsonl" },
 		model: { type: "string" },
 		replies: { type: "string" },
-		baseline: { type: "string", default: "eval/baseline.json" },
+		baseline: { type: "string", default: "scripts/eval/baseline.json" },
 		"update-baseline": { type: "boolean", default: false },
 		live: { type: "boolean", default: false },
 		provider: { type: "string" },
@@ -62,7 +62,7 @@ const KEY_ENV: Record<string, string> = {
 	openrouter: "OPENROUTER_API_KEY",
 };
 const model = flags.model ?? "granite4.1-3b";
-const repliesDir = flags.replies ?? `eval/replies/${model.replace(/[:/]/g, "-")}`;
+const repliesDir = flags.replies ?? `scripts/eval/replies/${model.replace(/[:/]/g, "-")}`;
 const KB_DIR = DEFAULT_SETTINGS.kbFolder;
 const settings: LinkVaultSettings = {
 	...DEFAULT_SETTINGS,
@@ -336,7 +336,7 @@ async function main(): Promise<number> {
 			}
 			console.log(`replies recorded: ${repliesDir}`);
 		}
-		const file = flags.out ?? `eval/results/${model.replace(/[:/]/g, "-")}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+		const file = flags.out ?? `scripts/eval/results/${model.replace(/[:/]/g, "-")}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
 		mkdirSync(dirname(file), { recursive: true });
 		const byCase = Object.fromEntries(
 			results.map((r) => [

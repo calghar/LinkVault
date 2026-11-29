@@ -157,9 +157,9 @@ export function showSummary(app: App, summary: BatchSummary): void {
 		return;
 	}
 	const message = createFragment((root) => {
-		root.createEl("div", { text: summaryHeadline(summary) });
+		root.createDiv({ text: summaryHeadline(summary) });
 		for (const { path, reason } of summary.left) {
-			const line = root.createEl("div");
+			const line = root.createDiv();
 			const link = line.createEl("a", { text: path });
 			link.addEventListener("click", () => void app.workspace.openLinkText(path, ""));
 			line.append(` — ${reason}`);

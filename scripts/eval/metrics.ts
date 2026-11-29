@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { extractJSON } from "../src/processor";
-import { DEFAULT_SETTINGS } from "../src/settings";
+import { extractJSON } from "../../src/processor";
+import { DEFAULT_SETTINGS } from "../../src/settings";
 
 export interface EvalCase {
 	id: string;
