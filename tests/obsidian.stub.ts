@@ -19,6 +19,7 @@ export class TFile {
 	basename: string;
 	extension: string;
 	parent: TFolder | null = null;
+	stat = { ctime: 0, mtime: 0, size: 0 };
 
 	constructor(public path = "") {
 		this.name = path.split("/").pop() ?? "";

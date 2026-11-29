@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import type { TFile } from "obsidian";
 import { createFakeApp, loadFixtureVault, type FakeApp } from "./fake-app";
 import { noticeLog, resetNotices } from "./obsidian.stub";
 import { scriptLLM } from "./scripted-llm";
@@ -10,6 +11,7 @@ import {
 } from "../src/link-notes/note";
 import { processLink } from "../src/processor";
 import { DEFAULT_SETTINGS, type LinkVaultSettings } from "../src/settings";
+import type { FilingRecord } from "../src/undo";
 
 const DATE = "2026-11-29";
 const FIELDS: LinkNoteFields = {
@@ -104,12 +106,18 @@ describe("processLink with link notes", () => {
 		[INBOX]: FIXTURES[INBOX].replace("tags: [clippings]", 'tags: [clippings]\nwhy: "compare with kubescape"'),
 	};
 
-	async function run(overrides: Partial<LinkVaultSettings>, createFolder?: () => Promise<void>) {
+	async function run(
+		overrides: Partial<LinkVaultSettings>,
+		createFolder?: () => Promise<void>,
+		records: FilingRecord[] = []
+	) {
 		const app: FakeApp = createFakeApp(files);
 		Object.assign(app.vault, { createFolder: createFolder ?? (() => Promise.resolve()) });
 		app.setActive(INBOX);
 		scriptLLM(REPLIES);
-		await processLink(app, { ...DEFAULT_SETTINGS, provider: "ollama", ...overrides });
+		await processLink(app, { ...DEFAULT_SETTINGS, provider: "ollama", ...overrides }, (r) =>
+			void records.push(r)
+		);
 		return app;
 	}
 
@@ -157,5 +165,31 @@ describe("processLink with link notes", () => {
 		const app = await run({ afterProcessing: "trash", createLinkNotes: true, linkNotesFolder: "Inbox/Links" });
 		expect(app.trashed).toEqual([]);
 		expect(app.listFiles()).toEqual(Object.keys(files).sort());
+	});
+
+	it("record carries the link note path and mtime when it was created", async () => {
+		const records: FilingRecord[] = [];
+		const app = await run({ afterProcessing: "trash", createLinkNotes: true }, undefined, records);
+
+		const created = app.listFiles().filter((p) => !(p in files) && p.endsWith(".md"));
+		const note = app.vault.getAbstractFileByPath(created[0]) as TFile;
+		expect(records).toHaveLength(1);
+		expect(records[0]).toMatchObject({ linkNotePath: created[0], linkNoteMtime: note.stat.mtime, inboxTrashed: true });
+		expect(typeof records[0].linkNoteMtime).toBe("number");
+	});
+
+	it("record marks the inbox note kept when the link note failed", async () => {
+		const records: FilingRecord[] = [];
+		const app = await run(
+			{ afterProcessing: "trash", createLinkNotes: true },
+			() => Promise.reject(new Error("disk full")),
+			records
+		);
+
+		expect(app.trashed).toEqual([]);
+		expect(records).toHaveLength(1);
+		expect(records[0].inboxTrashed).toBe(false);
+		expect(records[0].linkNotePath).toBeUndefined();
+		expect(records[0].linkNoteMtime).toBeUndefined();
 	});
 });

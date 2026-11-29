@@ -88,6 +88,9 @@ normalisation as the table scan) reports a duplicate naming its `kb_note`, and n
 With no match, the table scan runs as before. If you delete a link note, the scan still finds the
 row. Notes outside the folder, and notes with no text `url`, are ignored.
 
+**Undo last filing** moves the link note the run created to the trash when it is unedited, so the
+same link can be filed again; an edited link note is kept and the notice lists it.
+
 ## Related links
 
 With **Related links** on (off by default), a new link note ends with a region between

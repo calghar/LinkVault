@@ -677,15 +677,17 @@ async function fileInboxNote(
 	const contentAfter = await app.vault.process(targetFile, (data) =>
 		insertTableRow(data, sectionName, newRow, settings.headerMarker)
 	);
-	onFiled?.({
+	// Reported now so undo works if a later step throws; the link note fields and inboxTrashed are filled in below.
+	const record: FilingRecord = {
 		targetPath: targetFile.path,
 		section: sectionName,
 		row: newRow,
 		createdNote: createdNew,
 		contentAfter: createdNew ? contentAfter : undefined,
 		inboxPath: file.path,
-		inboxTrashed: settings.afterProcessing === "trash",
-	});
+		inboxTrashed: false,
+	};
+	onFiled?.(record);
 
 	// A new KB file changed the index's file set — refresh it. Best-effort: the row is
 	// already saved, so a refresh failure is reported but never reverses the insert.
@@ -703,7 +705,7 @@ async function fileInboxNote(
 	if (settings.createLinkNotes) {
 		const why = inboxWhy(fm);
 		try {
-			await createLinkNote(app, settings, {
+			record.linkNotePath = await createLinkNote(app, settings, {
 				url,
 				title: metadata.title,
 				summary: await summarizeLink(provider, settings, metadata, truncatedContent, why),
@@ -717,6 +719,8 @@ async function fileInboxNote(
 				),
 				kbNote: targetFileName,
 			});
+			const created = app.vault.getAbstractFileByPath(record.linkNotePath);
+			if (created instanceof TFile) record.linkNoteMtime = created.stat.mtime;
 		} catch (err) {
 			linkNoteFailed = true;
 			console.error(LOG_PREFIX, "Link note failed:", err);
@@ -728,6 +732,7 @@ async function fileInboxNote(
 
 	if (settings.afterProcessing === "trash" && !linkNoteFailed) {
 		await trashFile(app, file);
+		record.inboxTrashed = true;
 	}
 
 	return {

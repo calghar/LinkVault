@@ -4,11 +4,15 @@ import { createFakeApp, loadFixtureVault } from "./fake-app";
 // By path: the real `obsidian` types have no Notice log.
 import { noticeLog, resetNotices } from "./obsidian.stub";
 import { scriptLLM } from "./scripted-llm";
+import { findLinkNoteByUrl } from "../src/link-notes/dedupe";
 import { processInboxNote } from "../src/processor";
-import { DEFAULT_SETTINGS } from "../src/settings";
-import { planUndo, removeRow, undoRun, type FilingRecord } from "../src/undo";
+import { DEFAULT_SETTINGS, type LinkVaultSettings } from "../src/settings";
+import { planUndo, removeRow, undoRun, undoSummary, type FilingRecord, type UndoReport } from "../src/undo";
+import { findDuplicate } from "../src/vault";
 
 const SETTINGS = { ...DEFAULT_SETTINGS, provider: "ollama" as const };
+const WITH_LINK_NOTES: LinkVaultSettings = { ...SETTINGS, createLinkNotes: true };
+const GITHUB_URL = "https://github.com/example-org/cluster-audit-lite";
 const FIXTURES = loadFixtureVault();
 const ARXIV = "Inbox/01-arxiv-paper.md";
 const GITHUB = "Inbox/02-github-repo.md";
@@ -47,10 +51,15 @@ const BLOG_REPLIES = [
 type App = ReturnType<typeof createFakeApp>;
 
 // Files `path` through the real core and returns the records it reported.
-async function file(app: App, path: string, replies: string[]): Promise<FilingRecord[]> {
+async function file(
+	app: App,
+	path: string,
+	replies: string[],
+	settings: LinkVaultSettings = SETTINGS
+): Promise<FilingRecord[]> {
 	const records: FilingRecord[] = [];
 	scriptLLM(replies);
-	await processInboxNote(app, SETTINGS, app.vault.getAbstractFileByPath(path) as TFile, (r) =>
+	await processInboxNote(app, settings, app.vault.getAbstractFileByPath(path) as TFile, (r) =>
 		void records.push(r)
 	);
 	return records;
@@ -151,6 +160,89 @@ describe("undoRun", () => {
 		expect(noticeLog).toEqual(["LinkVault: nothing to undo."]);
 		expect(app.listFiles()).toEqual(Object.keys(FIXTURES).sort());
 		expect(app.trashed).toEqual([]);
+	});
+});
+
+describe("undoRun with link notes", () => {
+	const linkNotes = (app: App) => app.listFiles().filter((p) => p.startsWith("Links/") && p.endsWith(".md"));
+
+	it("undo trashes an unedited link note", async () => {
+		const app = createFakeApp(FIXTURES);
+		const records = await file(app, GITHUB, GITHUB_REPLIES, WITH_LINK_NOTES);
+		const [path] = linkNotes(app);
+		expect(records[0]).toMatchObject({ linkNotePath: path, inboxTrashed: true });
+		expect(findLinkNoteByUrl(app, WITH_LINK_NOTES, GITHUB_URL)).not.toBeNull();
+
+		const report = await undoRun(app, WITH_LINK_NOTES, records);
+
+		expect(report).toMatchObject({ linkNotesTrashed: 1, notesTrashed: 1, untouched: [] });
+		expect(app.trashed).toEqual([GITHUB, path, CREATED]);
+		expect(linkNotes(app)).toEqual([]);
+		expect(noticeLog.at(-1)).toContain("Link notes moved to trash: 1.");
+		// The same URL no longer reads as already filed, by link note or by KB row.
+		expect(findLinkNoteByUrl(app, WITH_LINK_NOTES, GITHUB_URL)).toBeNull();
+		expect(await findDuplicate(app, WITH_LINK_NOTES, GITHUB_URL)).toBeNull();
+	});
+
+	it("undo keeps an edited link note and reports it", async () => {
+		const app = createFakeApp(FIXTURES);
+		const records = await file(app, GITHUB, GITHUB_REPLIES, WITH_LINK_NOTES);
+		const [path] = linkNotes(app);
+		await edit(app, path, (t) => t.replace("status: unread", "status: read"));
+
+		const report = await undoRun(app, WITH_LINK_NOTES, records);
+
+		expect(report).toMatchObject({ linkNotesTrashed: 0, notesTrashed: 1 });
+		expect(report?.untouched).toEqual([{ path, reason: "link note was edited" }]);
+		expect(linkNotes(app)).toEqual([path]);
+		expect(noticeLog.at(-1)).toContain(`Left unchanged: ${path} (link note was edited).`);
+		expect(noticeLog.at(-1)).not.toContain("Link notes moved to trash");
+	});
+
+	it("undo reports a link note that is already gone", async () => {
+		const app = createFakeApp(FIXTURES);
+		const records = await file(app, GITHUB, GITHUB_REPLIES, WITH_LINK_NOTES);
+		const [path] = linkNotes(app);
+		await app.fileManager.trashFile(app.vault.getAbstractFileByPath(path) as TFile);
+
+		const report = await undoRun(app, WITH_LINK_NOTES, records);
+
+		expect(report?.untouched).toEqual([{ path, reason: "link note no longer exists" }]);
+	});
+
+	it("batch undo trashes every link note it created", async () => {
+		const app = createFakeApp(FIXTURES);
+		const records = [
+			...(await file(app, GITHUB, GITHUB_REPLIES, WITH_LINK_NOTES)),
+			...(await file(app, BLOG, BLOG_REPLIES, WITH_LINK_NOTES)),
+		];
+		const paths = records.map((r) => r.linkNotePath);
+		expect(paths.every((p) => typeof p === "string")).toBe(true);
+		expect(new Set(paths).size).toBe(2);
+
+		const report = await undoRun(app, WITH_LINK_NOTES, records);
+
+		expect(report).toMatchObject({ linkNotesTrashed: 2, rowsRemoved: 1, notesTrashed: 1, untouched: [] });
+		expect(app.trashed.filter((p) => p.startsWith("Links/"))).toEqual([...paths].reverse());
+		expect(linkNotes(app)).toEqual([]);
+	});
+
+	it("undo summary is unchanged when no link note was created", async () => {
+		const app = createFakeApp(FIXTURES);
+		const records = await file(app, GITHUB, GITHUB_REPLIES);
+		expect(records[0].linkNotePath).toBeUndefined();
+
+		const report = await undoRun(app, SETTINGS, records);
+
+		expect(report?.linkNotesTrashed).toBe(0);
+		expect(noticeLog.at(-1)).toBe(
+			"LinkVault: undone — 0 rows removed, 1 new notes moved to trash. Inbox notes the run trashed, not restored: 1."
+		);
+		const base: UndoReport = { rowsRemoved: 0, notesTrashed: 0, untouched: [], inboxTrashed: 0, linkNotesTrashed: 0 };
+		expect(undoSummary(base)).toBe("LinkVault: undone — 0 rows removed, 0 new notes moved to trash.");
+		expect(undoSummary({ ...base, linkNotesTrashed: 3 })).toBe(
+			"LinkVault: undone — 0 rows removed, 0 new notes moved to trash. Link notes moved to trash: 3."
+		);
 	});
 });
 
