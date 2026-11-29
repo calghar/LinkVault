@@ -21,6 +21,7 @@ import {
 	findDuplicate,
 } from "./vault";
 import { parseMatchReply } from "./match";
+import { detectBadPage, usableClipperSummary, withClipperBlock } from "./capture";
 
 const LOG_PREFIX = "[LinkVault]";
 const DONE_NOTICE_MS = 5000;
@@ -371,7 +372,8 @@ export type Outcome =
 	| { kind: "duplicate"; existing: string }
 	| { kind: "left-unnamed"; title: string }
 	| { kind: "no-kb-files" }
-	| { kind: "match-error"; message: string };
+	| { kind: "match-error"; message: string }
+	| { kind: "left"; reason: string };
 
 // Maps an outcome to the notice processLink has always shown for it.
 function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
@@ -400,6 +402,11 @@ function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
 		case "match-error":
 			new Notice(`LinkVault: ${outcome.message}`);
 			return;
+		case "left":
+			new Notice(
+				`LinkVault: left in ${settings.inboxFolder} — ${outcome.reason}.`
+			);
+			return;
 	}
 }
 
@@ -413,17 +420,32 @@ export async function processInboxNote(
 	const cache = app.metadataCache.getFileCache(file);
 	const fm = cache?.frontmatter;
 
+	// Before any provider or LLM call: a wall page or an empty clip gets no model time.
+	if (settings.detectBadPages === true) {
+		const reason = detectBadPage(noteContent);
+		if (reason) return { kind: "left", reason };
+	}
+
 	const url: string = typeof fm?.url === "string" ? fm.url : "";
 	const fallbackTitle: string = typeof fm?.title === "string" ? fm.title : file.basename;
-	const truncatedContent = noteContent.slice(0, settings.contentTruncateChars);
+	const useClipper = settings.useClipperProperties === true;
+	const truncatedContent = useClipper
+		? withClipperBlock(fm, noteContent, settings.contentTruncateChars)
+		: noteContent.slice(0, settings.contentTruncateChars);
 
 	log(settings, "Processing file:", file.path);
 
 	const provider = createProvider(app, settings);
 
-	const metadata = await extractMetadata(
-		provider, settings, truncatedContent, fallbackTitle
-	);
+	const clipped = useClipper ? usableClipperSummary(fm) : null;
+	const metadata: ExtractedMetadata = clipped
+		? {
+				title: truncate(clipped.title, CELL_TITLE_MAX),
+				keypoints: truncate(clipped.description, CELL_KEYPOINTS_MAX),
+				kind: "",
+				domain: "",
+			}
+		: await extractMetadata(provider, settings, truncatedContent, fallbackTitle);
 	log(settings, "Extracted metadata:", metadata);
 
 	const kbFiles = getKBFiles(app, settings);
