@@ -26,6 +26,7 @@ import { detectBadPage, usableClipperSummary, withClipperBlock } from "./capture
 import type { FilingRecord } from "./undo";
 import { matchRule, parseRules, type RoutingRule } from "./rules";
 import { confirmMode, decideFiling, type Confirmer } from "./confirm-modal";
+import { REASON_BARE_NAME, REASON_SECTION_FALLBACK, recordReview, reviewSource } from "./review";
 
 const LOG_PREFIX = "[LinkVault]";
 const RULE_SECTION_MISSING = "rule section missing";
@@ -122,7 +123,7 @@ async function extractMetadata(
 // naming a new one are kept separate from acting on either, so the duplicate check can run in
 // between — nothing is created until the link is known to be new.
 type FileChoice =
-	| { kind: "existing"; targetFile: TFile }
+	| { kind: "existing"; targetFile: TFile; bare: boolean }
 	| { kind: "create"; proposedName: string | null }
 	| { kind: "unnamed" };
 
@@ -178,7 +179,7 @@ async function chooseKBFile(
 
 	if (reply.kind === "match") {
 		const found = kbFiles.find((f) => f.basename === reply.name);
-		if (found) return { kind: "existing", targetFile: found };
+		if (found) return { kind: "existing", targetFile: found, bare: reply.bare };
 	}
 
 	// "No existing file fits" is the reason to create one, not a reason to stop. A name the
@@ -316,10 +317,10 @@ async function matchSection(
 	metadata: ExtractedMetadata,
 	targetFileName: string,
 	targetContent: string
-): Promise<string> {
+): Promise<{ section: string; fallback: boolean }> {
 	const sections = getSections(targetContent);
 
-	if (sections.length === 0) return "Overview";
+	if (sections.length === 0) return { section: "Overview", fallback: false };
 
 	// A one-section note is a silent catch-all: every link routed to it lands here whether or not
 	// it fits. Logged rather than noticed — the signal that matters is the file choice.
@@ -328,7 +329,7 @@ async function matchSection(
 			settings,
 			`Only one section in ${targetFileName} — filed under "${sections[0]}" without asking.`
 		);
-		return sections[0];
+		return { section: sections[0], fallback: false };
 	}
 
 	let chosen: string | null = null;
@@ -347,12 +348,12 @@ async function matchSection(
 		console.error(LOG_PREFIX, "Section match failed:", err);
 	}
 
-	if (chosen) return chosen;
+	if (chosen) return { section: chosen, fallback: false };
 
 	new Notice(
 		`LinkVault: no clear section in ${targetFileName} — filed under "${sections[0]}".`
 	);
-	return sections[0];
+	return { section: sections[0], fallback: true };
 }
 
 export async function processLink(
@@ -441,6 +442,23 @@ export async function processInboxNote(
 	onFiled?: (record: FilingRecord) => void,
 	confirm?: Confirmer
 ): Promise<Outcome> {
+	// Read before filing: the note may be trashed by then.
+	const source = reviewSource(app, file);
+	const flags: string[] = [];
+	const outcome = await fileInboxNote(app, settings, file, flags, onFiled, confirm);
+	await recordReview(app, settings, outcome, source, flags);
+	return outcome;
+}
+
+// `review` collects the reasons a filed link needs a second look.
+async function fileInboxNote(
+	app: App,
+	settings: LinkVaultSettings,
+	file: TFile,
+	review: string[],
+	onFiled?: (record: FilingRecord) => void,
+	confirm?: Confirmer
+): Promise<Outcome> {
 	const noteContent = await app.vault.cachedRead(file);
 	const cache = app.metadataCache.getFileCache(file);
 	const fm = cache?.frontmatter;
@@ -486,7 +504,7 @@ export async function processInboxNote(
 	let choice: FileChoice;
 	try {
 		choice = ruleFile
-			? { kind: "existing", targetFile: ruleFile }
+			? { kind: "existing", targetFile: ruleFile, bare: false }
 			: await chooseKBFile(app, provider, settings, metadata, kbFiles);
 	} catch (err) {
 		return {
@@ -529,9 +547,11 @@ export async function processInboxNote(
 	// A rule's section when it exists in the note, else the model's pick within the content.
 	const proposeSection = async (name: string, content: string) => {
 		const ruleSection = rule?.section ? resolveMatch(rule.section, getSections(content)) : null;
+		const matched = ruleSection
+			? { section: ruleSection, fallback: false }
+			: await matchSection(provider, settings, metadata, name, content);
 		return {
-			section:
-				ruleSection ?? (await matchSection(provider, settings, metadata, name, content)),
+			...matched,
 			reviewReason: rule?.section && !ruleSection ? RULE_SECTION_MISSING : undefined,
 		};
 	};
@@ -577,10 +597,13 @@ export async function processInboxNote(
 	log(settings, "Target KB note:", targetFileName, { createdNew });
 
 	const edits = decision.edits;
-	const { section: sectionName, reviewReason } = edits
-		? { section: edits.section, reviewReason: undefined }
+	const { section: sectionName, reviewReason, fallback } = edits
+		? { section: edits.section, reviewReason: undefined, fallback: false }
 		: await proposeSection(targetFileName, await app.vault.cachedRead(targetFile));
 	log(settings, "Matched section:", sectionName, reviewReason ?? "");
+	if (choice.kind === "existing" && choice.bare && !decision.file) review.push(REASON_BARE_NAME);
+	if (reviewReason) review.push(reviewReason);
+	if (fallback) review.push(REASON_SECTION_FALLBACK);
 
 	const title = edits ? truncate(edits.title, CELL_TITLE_MAX) : metadata.title;
 	const keypoints = edits ? truncate(edits.keypoints, CELL_KEYPOINTS_MAX) : metadata.keypoints;

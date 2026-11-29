@@ -8,6 +8,7 @@ describe("parseMatchReply", () => {
 		expect(parseMatchReply("MATCH: ai-security", KB)).toEqual({
 			kind: "match",
 			name: "AI-Security",
+			bare: false,
 		});
 	});
 
@@ -32,7 +33,13 @@ describe("parseMatchReply", () => {
 		expect(parseMatchReply("Personal-Finance", KB)).toEqual({
 			kind: "match",
 			name: "Personal-Finance",
+			bare: true,
 		});
+	});
+
+	it("bare-name-flagged", () => {
+		expect(parseMatchReply("personal-finance", KB)).toMatchObject({ kind: "match", bare: true });
+		expect(parseMatchReply("MATCH: Personal-Finance", KB)).toMatchObject({ kind: "match", bare: false });
 	});
 
 	// The misrouting bug: a reply that merely mentions a note used to file the link there.
@@ -48,7 +55,7 @@ describe("parseMatchReply", () => {
 	it("reads only the first line, ignoring any commentary after it", () => {
 		expect(
 			parseMatchReply("MATCH: AI-Security\nBecause it covers prompt injection.", KB)
-		).toEqual({ kind: "match", name: "AI-Security" });
+		).toEqual({ kind: "match", name: "AI-Security", bare: false });
 	});
 
 	it.each(["NONE", "none", "  none  ", "", "   "])(
