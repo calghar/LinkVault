@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Changed
+
+- Changed KB rows and the index to be written atomically; edits made during processing are kept
+
 ### Planned
 
 - **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.
@@ -17,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added a CI workflow running lint, tests and build, and extended `npm run lint` to cover `tests/`
 - Added `newNotePrompt` to the prompt migration, with an empty superseded list
 - Documented the live test harness in `docs/development.md` and `scripts/live/README.md`
+- Refactored provider HTTP handling in `src/llm.ts` to share one request helper, with unchanged requests
 
 ## [1.2.0] - 2026-08-08
 

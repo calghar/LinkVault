@@ -447,10 +447,10 @@ export async function processLink(
 	log(settings, "Matched section:", sectionName);
 
 	const newRow = formatTableRow(metadata.title, url, metadata.keypoints);
-	const updatedContent = insertTableRow(
-		targetContent, sectionName, newRow, settings.headerMarker
+	// Computed from the text current at write time, so edits made during the LLM calls survive.
+	await app.vault.process(targetFile, (data) =>
+		insertTableRow(data, sectionName, newRow, settings.headerMarker)
 	);
-	await app.vault.modify(targetFile, updatedContent);
 
 	// A new KB file changed the index's file set — refresh it. Best-effort: the row is
 	// already saved, so a refresh failure is reported but never reverses the insert.
