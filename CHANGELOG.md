@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added JSON-schema `format` on Ollama extract and new note requests when `modelProfile` is `small`; a 4xx reply other than 429 is resent once without it
 - Added capability hints to the Ollama **Test connection** notice: model not installed, context window above the model limit, and a small model that suggests the `small` profile; no setting is changed
 - Added the `openai-compatible` provider class for any server with `/chat/completions`, using `openaiCompatBaseUrl` and an optional key in the `linkvault-openai-compat-key` secret; the settings tab does not list it yet
+- Added `response_format` JSON-schema output on `openai-compatible` extract and new note requests when `modelProfile` is `small`; the `mlx` preset never sends it, and a 4xx reply other than 429 is resent once without it
+- Added a `/models` check to **Test connection** for `openai-compatible`: it names a missing model with up to 10 listed ids, accepts an empty model when the server lists exactly one, and falls back to a chat call on a 404
 
 ### Planned
 

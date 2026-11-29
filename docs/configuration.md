@@ -122,11 +122,14 @@ adds `...`. `standard` keeps the original cut.
 With `small` and Ollama, the extract and new note requests also carry a JSON schema in the
 `format` field, so the reply always parses. A server that answers the schema with a 4xx status
 (other than 429) is asked again once without it. File match and section match requests never
-carry a schema, and `standard` request bodies are unchanged.
+carry a schema, and `standard` request bodies are unchanged. With the `openai-compatible` provider
+the same requests carry it as `response_format` (`json_schema`), except for the `mlx` preset.
 
 **Test connection** with Ollama also checks the model and adds a hint to the notice when the model
 is not installed, when **Context window** is above the model's own limit, or when the model has
 8 billion parameters or fewer while the profile is `standard`. The click never changes a setting.
+
+**Test connection** with `openai-compatible` reads `GET <base>/models`. It fails naming a model that is not listed (with up to 10 listed ids), and with an empty model it succeeds only when the server lists exactly one model, which it names. A server without `/models` (404) gets a 1-token chat call instead.
 
 ### Debug
 

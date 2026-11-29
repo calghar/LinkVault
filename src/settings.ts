@@ -1,6 +1,11 @@
 import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidian";
 import type LinkVaultPlugin from "./main";
-import { createProvider, LLMError, ollamaCapabilityHints } from "./llm";
+import {
+	createProvider,
+	LLMError,
+	OpenAICompatibleProvider,
+	ollamaCapabilityHints,
+} from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 
 export type LLMProviderType =
@@ -8,6 +13,13 @@ export type LLMProviderType =
 	| "ollama"
 	| "openrouter"
 	| "openai-compatible";
+export type OpenAICompatPreset =
+	| "lmstudio"
+	| "llamacpp"
+	| "vllm"
+	| "ollama"
+	| "mlx"
+	| "custom";
 export type AfterProcessing = "trash" | "keep";
 export type ModelProfile = "standard" | "small";
 
@@ -29,6 +41,7 @@ export interface LinkVaultSettings {
 	customBaseUrl: string;
 	maxTokens: number;
 	openaiCompatBaseUrl: string;
+	openaiCompatPreset: OpenAICompatPreset;
 
 	// Prompts
 	extractPrompt: string;
@@ -69,6 +82,7 @@ export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	customBaseUrl: "",
 	maxTokens: 300,
 	openaiCompatBaseUrl: "http://localhost:1234/v1",
+	openaiCompatPreset: "lmstudio",
 
 	extractPrompt: `Extract metadata from this saved link or post.
 Reply ONLY with valid JSON — no markdown fences, no explanation.
@@ -450,7 +464,11 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 								settings.provider === "ollama"
 									? await ollamaCapabilityHints(settings)
 									: [];
-							new Notice(["Connection successful", ...hints].join("\n"));
+							const tested =
+								provider instanceof OpenAICompatibleProvider
+									? [`Model: ${provider.testedModel}`]
+									: [];
+							new Notice(["Connection successful", ...tested, ...hints].join("\n"));
 						} catch (err) {
 							const msg =
 								err instanceof LLMError

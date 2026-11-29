@@ -141,6 +141,7 @@ describe("OpenAI-compatible wire format", () => {
 
 		expect(await provider.testConnection()).toBe(true);
 		expect(wire.calls).toStrictEqual([
+			{ url: `${BASE}/models`, method: "GET", headers: JSON_HEADER, throw: false },
 			call(
 				JSON_HEADER,
 				'{"model":"test-model","max_tokens":1,"messages":[{"role":"user","content":"Hi"}]}'
