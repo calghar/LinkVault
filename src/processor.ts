@@ -127,7 +127,8 @@ async function extractMetadata(
 			kind: resolveKind(
 				settings.modelProfile,
 				url,
-				truncate(parsed?.kind ?? "", AXIS_MAX_CHARS)
+				truncate(parsed?.kind ?? "", AXIS_MAX_CHARS),
+				settings.detectUrlKinds === true
 			),
 			domain: truncate(parsed?.domain ?? "", AXIS_MAX_CHARS),
 		};

@@ -82,6 +82,12 @@ are organised, rather than a fixed "Overview". The backlink points at your confi
 note, and the table header is your configured header marker, so a customised marker still
 produces a valid table.
 
+### URL kinds
+
+The file-match step sees each link's `kind` (for example `paper`). With **Detect URL kinds** on, or
+the `small` profile, a YouTube, arXiv, GitHub or `.pdf` URL sets that kind to `video`, `paper`,
+`repo` or `pdf` instead of the model's. See [Configuration](configuration.md#capture).
+
 ## Routing rules
 
 The **Routing rules** setting (Capture) sends links from chosen sites to a note you name, with no

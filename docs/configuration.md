@@ -134,6 +134,7 @@ is not installed, when **Context window** is above the model's own limit, or whe
 | --- | --- | --- |
 | Use clipper properties | Use Web Clipper properties in place of the extract call when possible | off |
 | Detect bad pages | Leave empty clips and block or error pages in the Inbox without calling the model | off |
+| Detect URL kinds | Label YouTube, arXiv, GitHub and `.pdf` links by URL, whatever the model replied | off |
 | Routing rules | One rule per line, `pattern -> Note` or `pattern -> Note > Section`; matching links skip the file-match call. See [Routing](routing.md#routing-rules) | empty |
 | Review note | Path of a note that lists bare-name matches, section fallbacks and links left in the Inbox; a path inside the KB or Inbox folder is refused. See [Routing](routing.md#review-note) | empty |
 
@@ -155,6 +156,12 @@ With **Detect bad pages** on, a note is left in the Inbox, with no model call an
 
 A page of 150 words or more is never rejected. Short real pages can match, so the setting is off
 by default.
+
+With **Detect URL kinds** on, the link's `kind` comes from its URL when a rule matches, and the
+model's `kind` is kept otherwise: `youtube.com/watch` and `youtu.be/<id>` are `video`,
+`arxiv.org/abs` and `arxiv.org/pdf` are `paper`, `github.com/<owner>/<repo>` is `repo`, and any
+other path ending in `.pdf` is `pdf`. The `small` profile applies the same rules whatever this
+setting says, including `pdf`.
 
 ### Debug
 
