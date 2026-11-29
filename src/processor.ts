@@ -1,5 +1,6 @@
 import { App, TFile, Notice, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
+import { createRoutingProvider } from "./routing-model";
 import {
 	configuredContextWindow,
 	createProvider,
@@ -530,6 +531,7 @@ async function fileInboxNote(
 	log(settings, "Processing file:", file.path);
 
 	const provider = createProvider(app, settings);
+	const routingProvider = createRoutingProvider(app, settings, provider);
 
 	const clipped = useClipper ? usableClipperSummary(fm) : null;
 	const metadata: ExtractedMetadata = clipped
@@ -558,7 +560,7 @@ async function fileInboxNote(
 	try {
 		choice = ruleFile
 			? { kind: "existing", targetFile: ruleFile, bare: false }
-			: await chooseKBFile(app, provider, settings, metadata, kbFiles);
+			: await chooseKBFile(app, routingProvider, settings, metadata, kbFiles);
 	} catch (err) {
 		return {
 			kind: "match-error",
@@ -604,7 +606,7 @@ async function fileInboxNote(
 		const ruleSection = rule?.section ? resolveMatch(rule.section, getSections(content)) : null;
 		const matched = ruleSection
 			? { section: ruleSection, fallback: false }
-			: await matchSection(provider, settings, metadata, name, content);
+			: await matchSection(routingProvider, settings, metadata, name, content);
 		return {
 			...matched,
 			reviewReason: rule?.section && !ruleSection ? RULE_SECTION_MISSING : undefined,

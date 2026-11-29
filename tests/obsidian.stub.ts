@@ -54,6 +54,9 @@ export class Setting {}
 export class Modal {}
 export class SecretComponent {}
 
+// Desktop by default; a test sets isMobileApp to simulate the mobile app.
+export const Platform = { isMobileApp: false };
+
 export interface StubCommand {
 	id: string;
 	name: string;

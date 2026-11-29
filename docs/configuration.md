@@ -24,7 +24,33 @@ than base ones — a model that ignores the contract is read as declining every 
 2. Get an API key from [openrouter.ai](https://openrouter.ai/)
 3. Set **Model** to any available model (e.g. `anthropic/claude-3.5-haiku`)
 
-All providers support a **custom base URL** for proxies or self-hosted endpoints.
+### OpenAI-compatible (LM Studio, llama.cpp, vLLM, MLX, Ollama `/v1`)
+
+For any local or LAN server that serves `POST /chat/completions`.
+
+1. Set **Provider** to `OpenAI-compatible (local server)`
+2. Pick a **Server preset**. It fills **Base URL** only. **Model** and the key stay as they are.
+3. Set **Model** to the name the server reports. Leave it empty to omit `model` from requests.
+4. Set **API key (optional)** only if the server needs one. It is stored under its own secret id, never sent from the Anthropic or OpenRouter key.
+
+| Preset | Base URL | Start the server |
+| --- | --- | --- |
+| LM Studio (default) | `http://localhost:1234/v1` | Start the local server in LM Studio |
+| llama.cpp server | `http://localhost:9931/v1` | `llama-server -m model.gguf` (default port 9931) |
+| vLLM | `http://localhost:8000/v1` | `vllm serve <model>` |
+| Ollama (`/v1`) | `http://localhost:11434/v1` | `ollama serve` |
+| MLX | `http://localhost:8080/v1` | `mlx_lm.server --model <model>` |
+| Custom | unchanged | Type your own **Base URL** |
+
+MLX serves on port 8080 and documents no structured-output (`response_format`) support.
+Switching **Provider** keeps the preset and base URL, and resets **Model** and **Custom base URL**.
+
+On a phone or tablet, `localhost` and `127.0.0.1` are the device itself. With either as the
+Ollama host or OpenAI-compatible Base URL, the settings tab shows a hint to use the LAN address of
+the computer that runs the server.
+
+A **custom base URL** (Advanced) applies to Anthropic and OpenRouter only. Ollama uses
+**Ollama host**. OpenAI-compatible uses **Base URL**.
 
 > **API keys are stored in Obsidian's secret store** (added in Obsidian 1.11.4), not in
 > `data.json` — so they are never written to your vault files or synced with your notes.
@@ -53,9 +79,12 @@ marker will no longer be matched into.
 
 | Setting | Description | Default |
 | --- | --- | --- |
-| Provider | `anthropic`, `ollama`, or `openrouter` | `anthropic` |
-| API key | Provider API key (not needed for Ollama) | — |
+| Provider | `anthropic`, `ollama`, `openrouter`, or `openai-compatible` | `anthropic` |
+| API key | Provider API key (not needed for Ollama; optional for OpenAI-compatible) | — |
+| Server preset | OpenAI-compatible only: fills Base URL | `lmstudio` |
+| Base URL | OpenAI-compatible only: server address including `/v1` | `http://localhost:1234/v1` |
 | Model | Model name | `claude-haiku-4-5-20251001` |
+| Routing model | Optional smaller model used only to choose the note and section. Empty uses **Model**. Reset on provider switch. **Test connection** checks it too | — |
 | Ollama host | Ollama instance URL (Ollama only) | `http://localhost:11434` |
 | Context window | Tokens of context sent to Ollama, 1024–131072 (Ollama only) | `8192` |
 | Keep alive | How long Ollama keeps the model loaded: `10m`, `1h`, `300` (seconds) or `-1` (forever). Empty sends nothing (Ollama only) | — |
@@ -126,11 +155,14 @@ adds `...`. `standard` keeps the original cut.
 With `small` and Ollama, the extract and new note requests also carry a JSON schema in the
 `format` field, so the reply always parses. A server that answers the schema with a 4xx status
 (other than 429) is asked again once without it. File match and section match requests never
-carry a schema, and `standard` request bodies are unchanged.
+carry a schema, and `standard` request bodies are unchanged. With the `openai-compatible` provider
+the same requests carry it as `response_format` (`json_schema`), except for the `mlx` preset.
 
 **Test connection** with Ollama also checks the model and adds a hint to the notice when the model
 is not installed, when **Context window** is above the model's own limit, or when the model has
 8 billion parameters or fewer while the profile is `standard`. The click never changes a setting.
+
+**Test connection** with `openai-compatible` reads `GET <base>/models`. It fails naming a model that is not listed (with up to 10 listed ids), and with an empty model it succeeds only when the server lists exactly one model, which it names. A server without `/models` (404) gets a 1-token chat call instead.
 
 ### Capture
 

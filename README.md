@@ -8,7 +8,7 @@ An Obsidian plugin that saves web-clipped links into your knowledge base. One co
 
 ## Features
 
-- Supports Anthropic (Claude), Ollama (local/free), and OpenRouter
+- Supports Anthropic (Claude), Ollama (local/free), OpenRouter, and any OpenAI-compatible server (LM Studio, llama.cpp, vLLM, MLX)
 - A **Small local model** profile for models of 1B to 8B parameters: structured output on Ollama, word-boundary cuts and URL-based kinds. See [Configuration](docs/configuration.md#model-profile)
 - Never files a link into a note the model didn't actually choose
 - Creates a new note, named after the subject area, when nothing existing fits — matching the structure of your hand-written notes
@@ -67,7 +67,7 @@ Copy `main.js`, `manifest.json`, and `styles.css` into your vault at `.obsidian/
 1. Open **Settings → LinkVault**
 2. Set your **KB folder** (where your knowledge base notes live)
 3. Set your **Inbox folder** (where clipped notes land)
-4. Choose a **provider** and enter your API key (not needed for Ollama)
+4. Choose a **provider** and enter your API key (not needed for Ollama, optional for OpenAI-compatible servers)
 5. Click **Test connection** to verify
 6. Open a note in your Inbox and run **"LinkVault: Process link to KB"** from the command palette (Ctrl/Cmd+P)
 
