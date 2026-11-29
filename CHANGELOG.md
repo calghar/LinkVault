@@ -12,6 +12,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **MLX provider** — native Apple Silicon inference, typically faster than the llama.cpp backend for local models.
 - **Growth** — mobile support (flip `isDesktopOnly`), batch-process the whole Inbox, and a `normalizePath()` pass for clean re-submission.
 
+## [1.2.1] - 2026-11-29
+
+### Changed
+
+- Changed KB rows and the index to be written atomically; edits made during processing are kept
+
+### Fixed
+
+- Fixed unexpected command errors going unreported; they now show a `LinkVault: <message>` notice and are logged
+
+### Internal
+
+- Added a CI workflow running lint, tests and build, and extended `npm run lint` to cover `tests/`
+- Added `newNotePrompt` to the prompt migration, with an empty superseded list
+- Documented the live test harness in `docs/development.md` and `scripts/live/README.md`
+- Refactored provider HTTP handling in `src/llm.ts` to share one request helper, with unchanged requests
+- Added an offline eval replay runner (`npm run eval`) that files cases from stored model replies and compares outcomes with a baseline
+- Added 19 synthetic eval cases, an 11-note synthetic KB, stored Granite replies, a baseline and an `Eval replay` CI step
+- Added eval live mode (`--live`, `--runs`, `--record`, `--compare`) that sends the cases through the plugin's providers and reports p50 and p95 latency
+- Documented `npm run eval` and how to re-record its replies in `docs/development.md`
+
 ## [1.2.0] - 2026-08-08
 
 ### Changed

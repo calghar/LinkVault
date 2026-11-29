@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "3e27f810b32907ddbde63be114d84f978c16315bfdf1310a5e72e759abf922a7",
+			"reply": "{\n  \"title\": \"Hydration and Starter Ratios for an Open Crumb\",\n  \"keypoints\": \"Explains how dough hydration, starter percentage, and fermentation time affect sourdough loaf crumb, comparing 70% vs 80% hydration with 10% vs 20% starter.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"sourdough\"\n}"
+		},
+		{
+			"hash": "4610f0742c322f4ea36e3f9e1af58d97e357ebec4e22b1b086b106602dc3fc17",
+			"reply": "NEW: sourdough-hydration"
+		},
+		{
+			"hash": "c25b27d28215ea08071e7ee81edc4ac1497337f31f97d3cdcb8dc90c89a7e5cc",
+			"reply": "{\"name\": \"Baking-Techniques\", \"tags\": [\"sourdough\", \"bread-making\", \"fermentation\"], \"description\": \"This note collects links on sourdough baking techniques, including hydration, starter ratios, and fermentation impacts on crumb structure.\", \"section\": \"Sourdough Basics\"}"
+		}
+	]
+}

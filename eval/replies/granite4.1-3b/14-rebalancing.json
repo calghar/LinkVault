@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "33b544c31de595150f632694e88bcd8a7fdbd726a5a25a9baa2cbebd1d38f910",
+			"reply": "{\n  \"title\": \"Rebalancing a Three-Fund Index Portfolio\",\n  \"keypoints\": \"Explains when to rebalance a global equity, bond, and small-cap fund portfolio using calendar and threshold rules, and discusses tax costs of selling in taxable accounts.\",\n  \"kind\": \"report\",\n  \"domain\": \"finance\"\n}"
+		},
+		{
+			"hash": "b872a212e137b416f8d5b16b586ef7a2afbfc0742b6a8216ec6c8eef3f34a70d",
+			"reply": "MATCH: Index-Funds"
+		},
+		{
+			"hash": "fc75ce0355461694d55883d81c77f6310eb50ae127a2191be5192650c7964135",
+			"reply": "MATCH: Portfolio Construction"
+		}
+	]
+}

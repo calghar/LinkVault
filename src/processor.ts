@@ -60,7 +60,7 @@ function log(settings: LinkVaultSettings, ...args: unknown[]): void {
 	}
 }
 
-function renderPrompt(
+export function renderPrompt(
 	template: string,
 	vars: Record<string, string>
 ): string {
@@ -69,7 +69,7 @@ function renderPrompt(
 	);
 }
 
-function extractJSON(raw: string): Record<string, string> | null {
+export function extractJSON(raw: string): Record<string, string> | null {
 	const match = /\{[\s\S]*?\}/.exec(raw);
 	if (!match) return null;
 	try {
@@ -226,7 +226,7 @@ async function deriveNewNote(
 }
 
 // extractJSON flattens every value to a string, so a tags array arrives as "a,b,c".
-function parseTags(value: string | undefined): string[] {
+export function parseTags(value: string | undefined): string[] {
 	if (!value) return [];
 	return value
 		.split(",")
@@ -447,10 +447,10 @@ export async function processLink(
 	log(settings, "Matched section:", sectionName);
 
 	const newRow = formatTableRow(metadata.title, url, metadata.keypoints);
-	const updatedContent = insertTableRow(
-		targetContent, sectionName, newRow, settings.headerMarker
+	// Computed from the text current at write time, so edits made during the LLM calls survive.
+	await app.vault.process(targetFile, (data) =>
+		insertTableRow(data, sectionName, newRow, settings.headerMarker)
 	);
-	await app.vault.modify(targetFile, updatedContent);
 
 	// A new KB file changed the index's file set — refresh it. Best-effort: the row is
 	// already saved, so a refresh failure is reported but never reverses the insert.

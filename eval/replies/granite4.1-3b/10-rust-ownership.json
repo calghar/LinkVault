@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "ed330140db9a5fe2e0e5110248d5e8da938ee6e94a3c2e3d79ba39a0d5183b4f",
+			"reply": "{\n  \"title\": \"Ownership and Borrowing in Rust, Explained with Diagrams\",\n  \"keypoints\": \"Explains moves, borrows, lifetimes with diagrams showing why borrow checker rejects mutable references, differences between clone and move, and how lifetime annotations tie returned references to inputs.\",\n  \"kind\": \"paper\",\n  \"domain\": \"programming language\"\n}"
+		},
+		{
+			"hash": "4660d1e7df4f7753c269606e4dac6e1f4ddbdeb85a81a2d97bcc871dd60c7776",
+			"reply": "NEW: Rust-Ownership-Borrowing"
+		},
+		{
+			"hash": "4457309e5ba4053a13c018a2dd73442f394d64bc64f02b8661f55665285eca6a",
+			"reply": "{\"name\": \"Programming Languages\", \"tags\": [\"Rust\", \"Programming\", \"Software Development\"], \"description\": \"This note collects links related to ownership and borrowing concepts in the Rust programming language, including diagrams and explanations of move semantics, borrow checker, and lifetimes.\", \"section\": \"Understanding Rust's Ownership and Borrowing System\"}"
+		}
+	]
+}

@@ -2,6 +2,10 @@
 main.js
 src/**/*.js
 
+# Eval output
+eval/.out/
+eval/results/
+
 # Dependencies
 node_modules/
 

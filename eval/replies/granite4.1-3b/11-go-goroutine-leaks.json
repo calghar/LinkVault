@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "ade4fc805d5c140292f5eda7c6796e736512dd596f620609b5da5937b86b56d3",
+			"reply": "{\n  \"title\": \"Finding Goroutine Leaks with pprof\",\n  \"keypoints\": \"Captures goroutine profile with pprof, identifies stack groups, and fixes leaks using context cancellation and buffered channels.\",\n  \"kind\": \"tool\",\n  \"domain\": \"dev\"\n}"
+		},
+		{
+			"hash": "07deaac3aee450ba350bd3bd8014ed683f0108904dbe59531f04af842c3f2d51",
+			"reply": "MATCH: Go-Programming"
+		},
+		{
+			"hash": "bfdfc96868cad6ce4c6bb26e9b09a2b23f26812a5e25201cc2bc4bdac8e638c4",
+			"reply": "Concurrency & Profiling"
+		}
+	]
+}

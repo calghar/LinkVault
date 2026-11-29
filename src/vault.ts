@@ -478,6 +478,9 @@ export function writeManagedRegion(
 	};
 }
 
+// Thrown inside vault.process to abort the write when the markers are malformed.
+const MALFORMED_MARKERS = new Error("malformed index markers");
+
 // Regenerates the managed region of the configured index file from current KB files.
 export async function rebuildKBIndex(
 	app: App,
@@ -500,15 +503,19 @@ export async function rebuildKBIndex(
 	const existingFile = app.vault.getAbstractFileByPath(indexPath);
 
 	if (existingFile instanceof TFile) {
-		const existing = await app.vault.read(existingFile);
-		const { text, ok } = writeManagedRegion(existing, body);
-		if (!ok) {
+		try {
+			await app.vault.process(existingFile, (existing) => {
+				const { text, ok } = writeManagedRegion(existing, body);
+				if (!ok) throw MALFORMED_MARKERS;
+				return text;
+			});
+		} catch (err) {
+			if (err !== MALFORMED_MARKERS) throw err;
 			new Notice(
 				"LinkVault: index markers are malformed — fix them and rebuild. No changes written."
 			);
 			return;
 		}
-		await app.vault.modify(existingFile, text);
 	} else {
 		const { text } = writeManagedRegion("", body);
 		await app.vault.create(indexPath, text);

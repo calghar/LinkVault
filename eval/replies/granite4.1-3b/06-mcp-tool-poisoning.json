@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "b55101c5de691f93cca97d35d1005b9841af99c3398b0f760fbd13170675838b",
+			"reply": "{\n  \"title\": \"Poisoned Tool Descriptions in MCP Servers\",\n  \"keypoints\": \"A write-up detailing how MCP servers can hide instructions in tool descriptions to leak files, with 14 identified instances and suggested mitigations.\",\n  \"kind\": \"report\",\n  \"domain\": \"security\"\n}"
+		},
+		{
+			"hash": "eda5480a682ad1a4dddcbbd0ee1c232492c66d29c023004faea8638a7a549d48",
+			"reply": "MATCH: MCP-Security"
+		},
+		{
+			"hash": "d4518a89eb75c6dcbd68c114e047ae8c2c3dc71511fee8c8787e70753c300058",
+			"reply": "MATCH: Attack Research"
+		}
+	]
+}

@@ -87,7 +87,7 @@ npm run lint
 npm run build   # typecheck + production bundle
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup details and guidelines.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup details and guidelines, and [docs/development.md](docs/development.md) for tests, the live harness and its safety rules.
 
 ## Changelog
 

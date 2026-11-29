@@ -18,6 +18,11 @@
 If neither LinkVault command appears in the command palette, the plugin failed to load.
 Open the developer console (Ctrl/Cmd+Shift+I) and look for `[LinkVault]` errors.
 
+## An unexpected error
+
+If a command hits an error the plugin did not expect, it shows a `LinkVault: <message>` notice.
+The error is also logged to the developer console (Ctrl/Cmd+Shift+I).
+
 ## Links keep landing in the wrong note
 
 Enable **Debug mode** and check the raw file-match reply. A model that will not follow the

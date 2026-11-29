@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "b765c875aff959d0c6b02c45817dce3941638d276ac4f7dd1898632a98fc36c9",
+			"reply": "{\n  \"title\": \"A Jailbreak Benchmark for Chat Assistants\",\n  \"keypoints\": \"Releases 900 jailbreak prompts across six categories and evaluates twelve chat models on refusal rates, with role-play prompts showing highest success.\",\n  \"kind\": \"report\",\n  \"domain\": \"AI\"\n}"
+		},
+		{
+			"hash": "3e201d0b596bdee5ce907e042aff67ec5e03983d198d1cc328c77e2518d88d10",
+			"reply": "MATCH: AI-Security"
+		},
+		{
+			"hash": "b0aa9f19c6c57e8bdc42230f11d8ee646b1c9078e5e3fac32e535cbda74115a6",
+			"reply": "MATCH: Prompt Injection & Adversarial Attacks"
+		}
+	]
+}

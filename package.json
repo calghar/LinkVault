@@ -1,13 +1,14 @@
 {
 	"name": "linkvault",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"description": "Save and categorise links into your knowledge base using AI",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"lint": "eslint src/",
-		"test": "vitest run"
+		"lint": "eslint src/ tests/ eval/",
+		"test": "vitest run",
+		"eval": "node eval/build.mjs"
 	},
 	"keywords": [],
 	"author": "",
