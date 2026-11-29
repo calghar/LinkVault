@@ -1,5 +1,6 @@
 import { App, TFile, Notice, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
+import { createRoutingProvider } from "./routing-model";
 import {
 	configuredContextWindow,
 	createProvider,
@@ -392,6 +393,7 @@ export async function processLink(
 	log(settings, "Processing file:", file.path);
 
 	const provider = createProvider(app, settings);
+	const routingProvider = createRoutingProvider(app, settings, provider);
 
 	const metadata = await extractMetadata(
 		provider, settings, truncatedContent, fallbackTitle
@@ -408,7 +410,7 @@ export async function processLink(
 
 	let choice: FileChoice;
 	try {
-		choice = await chooseKBFile(app, provider, settings, metadata, kbFiles);
+		choice = await chooseKBFile(app, routingProvider, settings, metadata, kbFiles);
 	} catch (err) {
 		new Notice(
 			`LinkVault: ${err instanceof Error ? err.message : String(err)}`
@@ -462,7 +464,7 @@ export async function processLink(
 
 	const targetContent = await app.vault.cachedRead(targetFile);
 	const sectionName = await matchSection(
-		provider, settings, metadata, targetFileName, targetContent
+		routingProvider, settings, metadata, targetFileName, targetContent
 	);
 	log(settings, "Matched section:", sectionName);
 

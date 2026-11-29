@@ -45,6 +45,10 @@ For any local or LAN server that serves `POST /chat/completions`.
 MLX serves on port 8080 and documents no structured-output (`response_format`) support.
 Switching **Provider** keeps the preset and base URL, and resets **Model** and **Custom base URL**.
 
+On a phone or tablet, `localhost` and `127.0.0.1` are the device itself. With either as the
+Ollama host or OpenAI-compatible Base URL, the settings tab shows a hint to use the LAN address of
+the computer that runs the server.
+
 A **custom base URL** (Advanced) applies to Anthropic and OpenRouter only. Ollama uses
 **Ollama host**. OpenAI-compatible uses **Base URL**.
 
@@ -80,6 +84,7 @@ marker will no longer be matched into.
 | Server preset | OpenAI-compatible only: fills Base URL | `lmstudio` |
 | Base URL | OpenAI-compatible only: server address including `/v1` | `http://localhost:1234/v1` |
 | Model | Model name | `claude-haiku-4-5-20251001` |
+| Routing model | Optional smaller model used only to choose the note and section. Empty uses **Model**. Reset on provider switch. **Test connection** checks it too | — |
 | Ollama host | Ollama instance URL (Ollama only) | `http://localhost:11434` |
 | Context window | Tokens of context sent to Ollama, 1024–131072 (Ollama only) | `8192` |
 | Keep alive | How long Ollama keeps the model loaded: `10m`, `1h`, `300` (seconds) or `-1` (forever). Empty sends nothing (Ollama only) | — |
