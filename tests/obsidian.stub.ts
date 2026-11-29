@@ -50,10 +50,88 @@ export class App {
 	};
 }
 
-// Empty: settings.ts imports them but only the never-run display() uses them.
-export class Setting {}
+// Records what the settings tab renders into `rows`, shared by every child element; no DOM.
+/* eslint-disable no-unused-vars -- parameter properties and handler types below */
+export class FakeEl {
+	constructor(public rows: Setting[] = []) {}
+	addClass(): void {}
+	addEventListener(): void {}
+	empty(): void {
+		this.rows.length = 0;
+	}
+	createEl(): FakeEl {
+		return new FakeEl(this.rows);
+	}
+}
+
+// Stands in for every component a row adds; keeps the last `onChange` handler for a test to call.
+export class FakeComponent {
+	onChangeHandler: (value: never) => unknown = () => undefined;
+	inputEl = new FakeEl();
+	buttonEl = new FakeEl();
+	setPlaceholder = (): this => this;
+	setValue = (): this => this;
+	addOption = (): this => this;
+	setIcon = (): this => this;
+	setTooltip = (): this => this;
+	setDisabled = (): this => this;
+	setButtonText = (): this => this;
+	setCta = (): this => this;
+	onClick = (): this => this;
+	onChange = (handler: (value: never) => unknown): this => {
+		this.onChangeHandler = handler;
+		return this;
+	};
+}
+
+export class Setting {
+	name = "";
+	desc: unknown = "";
+	heading = false;
+	controlEl = new FakeEl();
+	component = new FakeComponent();
+
+	constructor(containerEl: FakeEl) {
+		containerEl.rows.push(this);
+	}
+
+	setName(name: string): this {
+		this.name = name;
+		return this;
+	}
+
+	setDesc(desc: unknown): this {
+		this.desc = desc;
+		return this;
+	}
+
+	setHeading(): this {
+		this.heading = true;
+		return this;
+	}
+
+	private add(cb: (component: FakeComponent) => unknown): this {
+		cb(this.component);
+		return this;
+	}
+
+	addText = this.add;
+	addTextArea = this.add;
+	addDropdown = this.add;
+	addToggle = this.add;
+	addButton = this.add;
+	addExtraButton = this.add;
+}
+
+/* eslint-enable no-unused-vars */
+
 export class Modal {}
-export class SecretComponent {}
+
+export class SecretComponent {
+	onChange(): this {
+		return this;
+	}
+}
 
 // Desktop by default; a test sets isMobileApp to simulate the mobile app.
 export const Platform = { isMobileApp: false };
@@ -90,8 +168,10 @@ export class Plugin {
 	}
 }
 
-// Never instantiated by a test — it exists so settings.ts can be imported for its defaults.
+// Has no `update()`, like Obsidian before 1.13; a test assigns one to simulate 1.13.
 export class PluginSettingTab {
+	containerEl = new FakeEl();
+
 	constructor(
 		// eslint-disable-next-line no-unused-vars -- parameter property
 		public app: App,

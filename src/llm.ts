@@ -127,7 +127,7 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 			const delay =
 				BASE_DELAY * Math.pow(2, attempt) +
 				Math.random() * 500;
-			await new Promise((r) => activeWindow.setTimeout(r, delay));
+			await new Promise((r) => window.setTimeout(r, delay));
 		}
 	}
 	throw lastError ?? new LLMError("Unknown error after retries", "server_error");
@@ -167,12 +167,12 @@ function withTimeout<T>(request: Promise<T>, seconds: number): Promise<T> {
 	if (!Number.isFinite(seconds) || seconds <= 0) return request;
 	let timer: number | undefined;
 	const expired = new Promise<never>((_, reject) => {
-		timer = activeWindow.setTimeout(
+		timer = window.setTimeout(
 			() => reject(new LLMError(`No reply within ${seconds} s.`, "network_error", false)),
 			Math.min(seconds * MS_PER_SECOND, MAX_TIMER_MS)
 		);
 	});
-	return Promise.race([request, expired]).finally(() => activeWindow.clearTimeout(timer));
+	return Promise.race([request, expired]).finally(() => window.clearTimeout(timer));
 }
 
 // One request: transport errors and non-200 statuses become LLMError; `pick` extracts the

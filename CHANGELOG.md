@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed settings missing from Obsidian's settings search on 1.13 and later: the settings tab now provides `getSettingDefinitions()` and keeps `display()` only for older versions
+- Fixed retry and request-timeout timers using `activeWindow.setTimeout`: they now use `window.setTimeout` and `window.clearTimeout`
+
 ### Planned
 
 - **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.

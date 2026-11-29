@@ -24,11 +24,11 @@ setupWire();
 
 const timers = { set: [] as number[], cleared: 0 };
 
-// The shared helper's activeWindow has no clearTimeout, which the timeout path calls.
-function stubActiveWindow(): void {
+// The shared helper's window has no clearTimeout, which the timeout path calls.
+function stubWindow(): void {
 	timers.set = [];
 	timers.cleared = 0;
-	vi.stubGlobal("activeWindow", {
+	vi.stubGlobal("window", {
 		setTimeout: (fn: () => void, ms: number) => {
 			timers.set.push(ms);
 			return globalThis.setTimeout(fn, ms);
@@ -61,7 +61,7 @@ afterEach(() => {
 
 describe("request timeout", () => {
 	it("timeout rejects with network_error and is not retried", async () => {
-		stubActiveWindow();
+		stubWindow();
 		hang();
 		const provider = providerFor({
 			provider: "ollama",
@@ -77,7 +77,7 @@ describe("request timeout", () => {
 	});
 
 	it("clears the timer when the request settles in time", async () => {
-		stubActiveWindow();
+		stubWindow();
 		replyWith({ status: 200, json: { response: "ok" } });
 
 		await providerFor({
@@ -90,7 +90,7 @@ describe("request timeout", () => {
 	});
 
 	it("zero timeout sets no timer", async () => {
-		stubActiveWindow();
+		stubWindow();
 		replyWith({ status: 200, json: { response: "ok" } });
 
 		await providerFor({ provider: "ollama", requestTimeoutSeconds: 0 }).ask(PROMPT);
@@ -100,7 +100,7 @@ describe("request timeout", () => {
 	});
 
 	it("invalid timeout values are ignored", async () => {
-		stubActiveWindow();
+		stubWindow();
 		replyWith({ status: 200, json: { response: "ok" } });
 		const invalid = [-1, Number.NaN, Number.POSITIVE_INFINITY, "5", undefined];
 
@@ -116,7 +116,7 @@ describe("request timeout", () => {
 	});
 
 	it("fractions are allowed", async () => {
-		stubActiveWindow();
+		stubWindow();
 		hang();
 		const provider = providerFor({ provider: "ollama", requestTimeoutSeconds: 0.5 });
 
@@ -133,7 +133,7 @@ describe("request timeout", () => {
 			{ provider: "openai-compatible" },
 		];
 		for (const overrides of providers) {
-			stubActiveWindow();
+			stubWindow();
 			hang();
 			wire.calls = [];
 			const provider: LLMProvider = providerFor({

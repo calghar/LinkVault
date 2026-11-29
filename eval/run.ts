@@ -269,7 +269,7 @@ async function main(): Promise<number> {
 			console.error(problem);
 			return 2;
 		}
-		Object.assign(globalThis, { activeWindow: { setTimeout } });
+		Object.assign(globalThis, { window: { setTimeout } });
 		setRequestUrl(liveRequest);
 	}
 	const apiKey = flags.live ? process.env[KEY_ENV[flags.provider ?? ""] ?? ""] : undefined;

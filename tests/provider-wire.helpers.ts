@@ -61,11 +61,11 @@ export async function rejection(start: () => Promise<unknown>): Promise<LLMError
 	return err as LLMError;
 }
 
-// Call once at the top of a test file: fake timers, activeWindow, requestUrl capture.
+// Call once at the top of a test file: fake timers, window, requestUrl capture.
 export function setupWire(): void {
 	beforeEach(() => {
 		vi.useFakeTimers();
-		vi.stubGlobal("activeWindow", {
+		vi.stubGlobal("window", {
 			setTimeout: (fn: () => void, ms: number) =>
 				globalThis.setTimeout(fn, ms),
 		});
