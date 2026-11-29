@@ -183,6 +183,9 @@ is gone after a restart and after one undo.
   under. A row you edited is left in place and listed in the result notice.
 - A note the run created is moved to the trash when it still holds exactly what the run left,
   and the index is rebuilt. A created note you edited stays; only the row is removed.
+- With **Create link notes** on, the link note the run created is also moved to the trash when
+  its modification time is unchanged since creation. An edited link note stays, and the notice
+  lists it under the left-unchanged notes.
 - Inbox notes trashed by `afterProcessing` are not restored. The notice gives their number;
   they are in Obsidian's trash.
 - With nothing recorded, or after the run was undone, the notice says `nothing to undo`.

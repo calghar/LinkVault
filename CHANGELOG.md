@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added the `rowTemplate` setting (empty) to shape the KB table row with `{{title}}`, `{{url}}`, `{{keypoints}}`, `{{date}}`, `{{kind}}`, `{{field}}`, `{{tags}}` and `{{note}}`. Empty keeps the 1.2.x row
 - Added the `relatedLinks` setting (off by default): a new link note gets a marked region listing up to five other link notes that share a tag or its `kb_note`. Only link notes are written
 - Added the command "Build link digest" (`build-link-digest`): writes the link notes saved in the last 7 days, grouped by `kb_note`, into `LinkVault Digest.md` between markers; text outside the markers is kept and malformed markers write nothing
+- Fixed **Undo last filing** leaving the link note it created, which made the same link report as already filed; an unedited link note now moves to trash
 
 - Added the `openai-compatible` provider class for any server with `/chat/completions`, using `openaiCompatBaseUrl` and an optional key in the `linkvault-openai-compat-key` secret; the settings tab does not list it yet
 - Added `OpenAI-compatible (local server)` to the Provider dropdown with Server preset (LM Studio, llama.cpp, vLLM, Ollama `/v1`, MLX, custom), Base URL and an optional API key; switching provider now also resets `routingModel` and keeps the OpenAI-compatible URL and preset. New settings `openaiCompatPreset` and `routingModel` default to `lmstudio` and empty

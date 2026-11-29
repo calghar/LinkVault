@@ -13,6 +13,8 @@ export interface FilingRecord {
 	contentAfter?: string;
 	inboxPath: string;
 	inboxTrashed: boolean;
+	linkNotePath?: string;
+	linkNoteMtime?: number;
 }
 
 export type UndoAction =
@@ -25,6 +27,7 @@ export interface UndoReport {
 	notesTrashed: number;
 	untouched: { path: string; reason: string }[];
 	inboxTrashed: number;
+	linkNotesTrashed: number;
 }
 
 // Removes one line identical to `row` inside `section`; null when there is none.
@@ -60,7 +63,24 @@ export function undoSummary(report: UndoReport): string {
 	if (report.inboxTrashed > 0) {
 		parts.push(`Inbox notes the run trashed, not restored: ${report.inboxTrashed}.`);
 	}
+	if (report.linkNotesTrashed > 0) {
+		parts.push(`Link notes moved to trash: ${report.linkNotesTrashed}.`);
+	}
 	return parts.join(" ");
+}
+
+// Trashes the run's link note only while its mtime still matches creation.
+async function undoLinkNote(app: App, record: FilingRecord, report: UndoReport): Promise<void> {
+	if (record.linkNotePath === undefined) return;
+	const note = app.vault.getAbstractFileByPath(record.linkNotePath);
+	if (!(note instanceof TFile)) {
+		report.untouched.push({ path: record.linkNotePath, reason: "link note no longer exists" });
+	} else if (note.stat.mtime === record.linkNoteMtime) {
+		await trashFile(app, note);
+		report.linkNotesTrashed++;
+	} else {
+		report.untouched.push({ path: record.linkNotePath, reason: "link note was edited" });
+	}
 }
 
 // Reverts `records` newest first. Only exact, unedited traces are removed.
@@ -78,8 +98,10 @@ export async function undoRun(
 		notesTrashed: 0,
 		untouched: [],
 		inboxTrashed: records.filter((r) => r.inboxTrashed).length,
+		linkNotesTrashed: 0,
 	};
 	for (const record of [...records].reverse()) {
+		await undoLinkNote(app, record, report);
 		const file = app.vault.getAbstractFileByPath(record.targetPath);
 		if (!(file instanceof TFile)) {
 			report.untouched.push({ path: record.targetPath, reason: "note no longer exists" });
