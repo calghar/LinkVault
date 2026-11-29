@@ -111,12 +111,11 @@ default, LinkVault treats it as yours and never replaces it.
 | --- | --- | --- |
 | Model profile | `standard` or `small` (local models of 1B to 8B parameters) | `standard` |
 
-`small` sends the shipped small-model prompt for the extract and file match steps, but only
-while the stored prompt still equals the shipped default. An edited prompt is sent as written in
-both profiles. Switching profile never rewrites a stored prompt, and a missing or unrecognised
-value behaves as `standard`.
+`small` turns on the options below. It sends the same prompts as `standard`: prompt variants
+for small models did not route more accurately in testing, so none are shipped. Switching profile
+never rewrites a stored prompt, and a missing or unrecognised value behaves as `standard`.
 
-`small` also cuts an over-long table title or key points at the last space inside the limit and
+`small` cuts an over-long table title or key points at the last space inside the limit and
 adds `...`. `standard` keeps the original cut.
 
 With `small` and Ollama, the extract and new note requests also carry a JSON schema in the

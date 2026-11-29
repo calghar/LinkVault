@@ -7,7 +7,7 @@ export type PromptKey =
 	| "sectionMatchPrompt"
 	| "newNotePrompt";
 
-// Code constants, never stored. P1-01 placeholders equal the standard defaults until P1-02 and P1-08.
+// Code constants, never stored. They equal the standard defaults: no small-model prompt beat them in EX-1 to EX-3.
 export const SMALL_PROMPTS: Partial<Record<PromptKey, string>> = {
 	extractPrompt: DEFAULT_SETTINGS.extractPrompt,
 	fileMatchPrompt: DEFAULT_SETTINGS.fileMatchPrompt,

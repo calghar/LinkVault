@@ -9,6 +9,7 @@ An Obsidian plugin that saves web-clipped links into your knowledge base. One co
 ## Features
 
 - Supports Anthropic (Claude), Ollama (local/free), and OpenRouter
+- A **Small local model** profile for models of 1B to 8B parameters: structured output on Ollama, word-boundary cuts and URL-based kinds. See [Configuration](docs/configuration.md#model-profile)
 - Never files a link into a note the model didn't actually choose
 - Creates a new note, named after the subject area, when nothing existing fits — matching the structure of your hand-written notes
 - Skips links already filed anywhere in your KB, and tells you which note holds them

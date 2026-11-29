@@ -461,7 +461,7 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName("Model profile")
 			.setDesc(
-				"The small profile suits local models with 1 to 8 billion parameters. It swaps in prompts tuned for them, but only for prompts you have not edited."
+				"The small profile suits local models with 1 to 8 billion parameters. It adds structured output on Ollama, word-boundary cuts and URL-based kinds. Prompts stay the same."
 			)
 			.addDropdown((dropdown) =>
 				dropdown
