@@ -4,7 +4,14 @@ import {
 	DEFAULT_SETTINGS,
 	LinkVaultSettingTab,
 } from "./settings";
-import { processLink } from "./processor";
+import { processInboxNote, processLink } from "./processor";
+import {
+	noticeProgress,
+	refuseDuringBatch,
+	runBatch,
+	showSummary,
+} from "./batch";
+import { undoRun, type FilingRecord } from "./undo";
 import { rebuildKBIndex } from "./vault";
 import { readApiKey, writeApiKey } from "./secrets";
 import { migratePrompts } from "./prompt-migration";
@@ -25,6 +32,20 @@ function runCommand(fn: () => Promise<void>): () => Promise<void> {
 
 export default class LinkVaultPlugin extends Plugin {
 	settings: LinkVaultSettings = DEFAULT_SETTINGS;
+	// Filings of the latest run since load; memory only, so settings stay untouched.
+	lastRun: FilingRecord[] = [];
+
+	// Keeps the filings of a run that filed something, even one that failed part-way.
+	private async recordRun(
+		run: (onFiled: (record: FilingRecord) => void) => Promise<void>
+	): Promise<void> {
+		const records: FilingRecord[] = [];
+		try {
+			await run((record) => void records.push(record));
+		} finally {
+			if (records.length > 0) this.lastRun = records;
+		}
+	}
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -32,13 +53,45 @@ export default class LinkVaultPlugin extends Plugin {
 		this.addCommand({
 			id: "process-link-to-kb",
 			name: "Process link to KB",
-			callback: runCommand(() => processLink(this.app, this.settings)),
+			callback: runCommand(async () => {
+				if (refuseDuringBatch()) return;
+				await this.recordRun((onFiled) =>
+					processLink(this.app, this.settings, onFiled)
+				);
+			}),
 		});
 
 		this.addCommand({
 			id: "rebuild-kb-index",
 			name: "Rebuild KB index",
 			callback: runCommand(() => rebuildKBIndex(this.app, this.settings)),
+		});
+
+		this.addCommand({
+			id: "process-inbox",
+			// "Inbox" is the folder name, a proper noun to the sentence-case rule.
+			// eslint-disable-next-line obsidianmd/ui/sentence-case
+			name: "Process all Inbox notes",
+			callback: runCommand(async () => {
+				await this.recordRun(async (onFiled) => {
+					const summary = await runBatch(this.app, this.settings, {
+						processNote: (file) =>
+							processInboxNote(this.app, this.settings, file, onFiled),
+						progress: noticeProgress(),
+					});
+					if (summary) showSummary(this.app, summary);
+					else new Notice("LinkVault: stopping after the current note.");
+				});
+			}),
+		});
+
+		this.addCommand({
+			id: "undo-last-filing",
+			name: "Undo last filing",
+			callback: runCommand(async () => {
+				await undoRun(this.app, this.settings, this.lastRun);
+				this.lastRun = [];
+			}),
 		});
 
 		this.addSettingTab(new LinkVaultSettingTab(this.app, this));

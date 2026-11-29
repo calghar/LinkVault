@@ -21,6 +21,7 @@ import {
 	findDuplicate,
 } from "./vault";
 import { parseMatchReply } from "./match";
+import type { FilingRecord } from "./undo";
 
 const LOG_PREFIX = "[LinkVault]";
 const DONE_NOTICE_MS = 5000;
@@ -347,7 +348,8 @@ async function matchSection(
 
 export async function processLink(
 	app: App,
-	settings: LinkVaultSettings
+	settings: LinkVaultSettings,
+	onFiled?: (record: FilingRecord) => void
 ): Promise<void> {
 	const file = app.workspace.getActiveFile();
 	if (!file) {
@@ -363,7 +365,7 @@ export async function processLink(
 		return;
 	}
 
-	reportOutcome(settings, await processInboxNote(app, settings, file));
+	reportOutcome(settings, await processInboxNote(app, settings, file, onFiled));
 }
 
 export type Outcome =
@@ -407,7 +409,8 @@ function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
 export async function processInboxNote(
 	app: App,
 	settings: LinkVaultSettings,
-	file: TFile
+	file: TFile,
+	onFiled?: (record: FilingRecord) => void
 ): Promise<Outcome> {
 	const noteContent = await app.vault.cachedRead(file);
 	const cache = app.metadataCache.getFileCache(file);
@@ -481,9 +484,18 @@ export async function processInboxNote(
 
 	const newRow = formatTableRow(metadata.title, url, metadata.keypoints);
 	// Computed from the text current at write time, so edits made during the LLM calls survive.
-	await app.vault.process(targetFile, (data) =>
+	const contentAfter = await app.vault.process(targetFile, (data) =>
 		insertTableRow(data, sectionName, newRow, settings.headerMarker)
 	);
+	onFiled?.({
+		targetPath: targetFile.path,
+		section: sectionName,
+		row: newRow,
+		createdNote: createdNew,
+		contentAfter: createdNew ? contentAfter : undefined,
+		inboxPath: file.path,
+		inboxTrashed: settings.afterProcessing === "trash",
+	});
 
 	// A new KB file changed the index's file set — refresh it. Best-effort: the row is
 	// already saved, so a refresh failure is reported but never reverses the insert.

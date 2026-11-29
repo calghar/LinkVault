@@ -92,6 +92,35 @@ Comparison ignores scheme case, host case, and a trailing slash. Links differing
 case, query string, or fragment are treated as distinct, which errs toward filing a new link
 rather than silently dropping one.
 
+## Processing the whole Inbox
+
+The **Process all Inbox notes** command files every Markdown note under the Inbox folder, one
+at a time in path order, with no dialogs. Each note goes through the same steps as the
+single-note command, and `afterProcessing` applies only to notes that were filed.
+
+- A progress notice shows `LinkVault: n/N`.
+- A note that needs confirmation stays in Inbox with the reason `needs confirmation`; file it
+  with the single-note command.
+- Running the command again during a run stops it after the current note.
+- Three notes in a row that fail with an error stop the run and report the last error.
+- **Process link to KB** refuses with a notice while a run is active.
+- At the end a notice lists the filed, duplicate and left-in-Inbox counts, and each note left
+  in Inbox with its reason and a link that opens it.
+
+## Undoing a filing
+
+The **Undo last filing** command reverts every link filed by the latest run since the plugin
+loaded (a single-note run or a batch), newest first. The record is kept in memory only, so it
+is gone after a restart and after one undo.
+
+- A row is removed only when a line identical to it is still in the section it was filed
+  under. A row you edited is left in place and listed in the result notice.
+- A note the run created is moved to the trash when it still holds exactly what the run left,
+  and the index is rebuilt. A created note you edited stays; only the row is removed.
+- Inbox notes trashed by `afterProcessing` are not restored. The notice gives their number;
+  they are in Obsidian's trash.
+- With nothing recorded, or after the run was undone, the notice says `nothing to undo`.
+
 ## Prompt updates
 
 If you never edited the prompts, they update automatically when the plugin updates — a
