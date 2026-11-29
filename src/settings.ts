@@ -1,6 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidian";
 import type LinkVaultPlugin from "./main";
-import { createProvider, LLMError } from "./llm";
+import { createProvider, LLMError, ollamaCapabilityHints } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
@@ -438,7 +438,12 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 								this.plugin.settings
 							);
 							await provider.testConnection();
-							new Notice("Connection successful");
+							const { settings } = this.plugin;
+							const hints =
+								settings.provider === "ollama"
+									? await ollamaCapabilityHints(settings)
+									: [];
+							new Notice(["Connection successful", ...hints].join("\n"));
 						} catch (err) {
 							const msg =
 								err instanceof LLMError
