@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Added the `createLinkNotes` toggle (off) and `linkNotesFolder` (`Links`) settings. The folder must lie outside the KB and inbox folders, and its files are excluded from routing and duplicate scans while link notes are on
 - Added link notes: with `createLinkNotes` on, each filed link also gets a note in the link notes folder with `url`, `title`, `summary`, `why`, `kind`, `field`, `tags`, `status`, `date_saved` and `kb_note` properties, written after the row. A failure keeps the row and the Inbox note. See `docs/link-notes.md`
+- Added the `rowTemplate` setting (empty) to shape the KB table row with `{{title}}`, `{{url}}`, `{{keypoints}}`, `{{date}}`, `{{kind}}`, `{{field}}`, `{{tags}}` and `{{note}}`. Empty keeps the 1.2.x row
 
 ### Planned
 

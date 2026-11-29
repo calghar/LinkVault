@@ -74,7 +74,7 @@ export function buildLinkNoteContent(f: LinkNoteFields): string {
 	].join("\n");
 }
 
-function localDate(now: Date): string {
+export function localDate(now: Date): string {
 	const pad = (n: number) => String(n).padStart(2, "0");
 	return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
