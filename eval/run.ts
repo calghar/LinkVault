@@ -96,7 +96,7 @@ interface WireJson {
 async function timedFetch(options: RequestOptions, call: Call): Promise<RequestResponse> {
 	const start = performance.now();
 	try {
-		const res = await globalThis.fetch(options.url, {
+		const res = await fetch(options.url, {
 			method: options.method,
 			headers: options.headers,
 			body: options.body,
@@ -269,7 +269,7 @@ async function main(): Promise<number> {
 			console.error(problem);
 			return 2;
 		}
-		Object.assign(globalThis, { window: { setTimeout } });
+		Object.assign(global, { window: { setTimeout } });
 		setRequestUrl(liveRequest);
 	}
 	const apiKey = flags.live ? process.env[KEY_ENV[flags.provider ?? ""] ?? ""] : undefined;

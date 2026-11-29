@@ -58,7 +58,9 @@ afterEach(() => {
 describe("command error handling", () => {
 	it("rejecting callback shows LinkVault Notice", async () => {
 		impl.processLink = () => Promise.reject(new Error("boom"));
-		impl.rebuildKBIndex = () => Promise.reject("plain string");
+		// Typed as Error so the rejection passes the lint rule; at runtime it is a string.
+		const nonError = "plain string" as unknown as Error;
+		impl.rebuildKBIndex = () => Promise.reject(nonError);
 		const commands = await registeredCommands();
 
 		await command(commands, "process-link-to-kb")();
@@ -107,7 +109,7 @@ describe("commands", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
 			{ id: "process-link-to-kb", name: "Process link to KB" },
 			{ id: "rebuild-kb-index", name: "Rebuild KB index" },
-			{ id: "process-inbox", name: "Process all Inbox notes" },
+			{ id: "process-inbox", name: "Process all inbox notes" },
 			{ id: "undo-last-filing", name: "Undo last filing" },
 			{ id: "open-random-unread-link", name: "Open random unread link" },
 			{ id: "mark-link-read", name: "Mark link as read" },

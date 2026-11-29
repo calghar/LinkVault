@@ -28,7 +28,7 @@ export function renderRow(template: string, values: RowValues): string {
 	const row = template.trim();
 	if (row === "") return formatTableRow(values.title, values.url, values.keypoints);
 	const cells: Record<string, string> = Object.fromEntries(
-		Object.entries(values).map(([key, value]) => [key, escapeTableCell(value)])
+		(Object.entries(values) as [string, string][]).map(([key, value]) => [key, escapeTableCell(value)])
 	);
 	cells.url = escapeTableCell(escapeMarkdownUrl(values.url));
 	return row.replaceAll(VARIABLE, (match, key: string) =>

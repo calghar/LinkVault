@@ -1,8 +1,8 @@
 import type { App } from "obsidian";
 import { STATUS_UNREAD } from "./status";
+import { logError } from "../log";
 
 export const BASE_FILE_NAME = "LinkVault.base";
-const LOG_PREFIX = "[LinkVault]";
 const UNREAD_AGE = "7d";
 const COLUMNS = ["file.name", "note.kind", "note.status", "note.date_saved", "note.kb_note"];
 
@@ -44,6 +44,6 @@ export async function ensureLinksBase(app: App, folder: string): Promise<void> {
 		if (app.vault.getAbstractFileByPath(path)) return;
 		await app.vault.create(path, buildLinksBase(folder));
 	} catch (err) {
-		console.error(LOG_PREFIX, "Base file failed:", err);
+		logError("Base file failed:", err);
 	}
 }

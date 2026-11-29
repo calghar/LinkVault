@@ -560,7 +560,7 @@ export function parseOllamaModelInfo(show: unknown): OllamaModelInfo {
 			value > 0
 	);
 	const size = /^(\d+(?:\.\d+)?)\s*([bm])$/i.exec(
-		String(payload.details?.parameter_size ?? "").trim()
+		(typeof payload.details?.parameter_size === "string" ? payload.details.parameter_size : "").trim()
 	);
 	const unit = size?.[2]?.toLowerCase() === "m" ? MILLIONS_IN_BILLIONS : 1;
 	return {

@@ -1,6 +1,7 @@
 import { App, Notice, TFile, normalizePath } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
 import type { Outcome } from "./processor";
+import { logError } from "./log";
 
 export const REASON_BARE_NAME = "bare-name match";
 export const REASON_SECTION_FALLBACK = "no clear section";
@@ -127,7 +128,7 @@ export async function recordReview(
 	try {
 		await appendReviewLine(app, path, formatReviewLine(entry));
 	} catch (err) {
-		console.error("[LinkVault] Review note write failed:", err);
+		logError("Review note write failed:", err);
 		new Notice("LinkVault: could not write the review note.");
 	}
 }

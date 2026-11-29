@@ -1,8 +1,7 @@
 import { Notice, TFile, type App } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
 import { rebuildKBIndex, trashFile } from "./vault";
-
-const LOG_PREFIX = "[LinkVault]";
+import { logError } from "./log";
 
 // One filed link. Kept in memory only; `contentAfter` is the new note's text right after filing.
 export interface FilingRecord {
@@ -123,7 +122,7 @@ export async function undoRun(
 		try {
 			await rebuildKBIndex(app, settings);
 		} catch (err) {
-			console.error(LOG_PREFIX, "Index refresh failed:", err);
+			logError("Index refresh failed:", err);
 			new Notice("LinkVault: undone, but index refresh failed.");
 		}
 	}
