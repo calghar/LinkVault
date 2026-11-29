@@ -1,0 +1,20 @@
+{
+	"steps": [
+		{
+			"hash": "fb64c498a66841a22e6ec9aab0813488dbaa70798c52f060b16e0e39aae344b3",
+			"reply": "{\n  \"title\": \"Tuning the Horizontal Pod Autoscaler for Bursty Traffic\",\n  \"keypoints\": \"Adjust HPA settings to reduce latency during traffic bursts while managing cost and scaling on request rate.\",\n  \"kind\": \"tool\",\n  \"domain\": \"ops\"\n}"
+		},
+		{
+			"hash": "b1af84eb4c3e0aa87bf0b67938ddfa7f73796b0cba6448bc1222f73b2252e9e2",
+			"reply": "NEW: Kubernetes-Scaling"
+		},
+		{
+			"hash": "bc8b490dbb0e2e42354466d756dd3c9d852d9c6bfa2611066ded5aad2407c965",
+			"reply": "{\"name\": \"Cloud-Security\", \"tags\": [\"security\", \"scalability\", \"kubernetes\"], \"description\": \"This note collects links related to optimizing cloud-native applications for bursty traffic using Horizontal Pod Autoscaler configurations and custom metrics.\", \"section\": \"Introduction to HPA Tuning for Bursty Traffic\"}"
+		},
+		{
+			"hash": "6e8087b15f522b64d0af9bc8eb0449fa0450a9b42baea62edc19935d71b8c2d6",
+			"reply": "NONE"
+		}
+	]
+}

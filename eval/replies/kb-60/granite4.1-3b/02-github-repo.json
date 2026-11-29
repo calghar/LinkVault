@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "a7d37e26d0b858d887d19ff81cfbeb98b41785728bf7d2d6119f3653cc6995fb",
+			"reply": "{\n  \"title\": \"example-org/cluster-audit-lite\",\n  \"keypoints\": \"Lightweight cluster RBAC and pod-security auditor written in Go.\",\n  \"kind\": \"tool\",\n  \"domain\": \"devops\"\n}"
+		},
+		{
+			"hash": "6bc8bcd7e492f7a1121635bf717520152544d7f96901b521ad5b17a1a0ee0ed4",
+			"reply": "NEW: devops-audit-tool"
+		},
+		{
+			"hash": "9aac122ad113502b81881479a90a171ec2ea0c503639aa0b53e4d8fff9688d2e",
+			"reply": "{\"name\": \"Security Tools\", \"tags\": [\"golang\", \"kubernetes\", \"audit\", \"rbac\", \"pod-security\"], \"description\": \"A collection of security auditing and monitoring tools for Kubernetes clusters and related security best practices.\", \"section\": \"Security Tools Overview\"}"
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "fc910102841d8d83a7cdf2d4bde305d55f82d7144718b285cf319f93d7006e34",
+			"reply": "{\n  \"title\": \"Buying a Used Car Without Getting Burned\",\n  \"keypoints\": \"Buyer's guide with steps to check service history, cold start, tyre wear, rust, and test drive; includes printable checklist of 40 items.\",\n  \"kind\": \"tool\",\n  \"domain\": \"cars\"\n}"
+		},
+		{
+			"hash": "1dc907c6dc13dffb80a72714a5c66f190b928461ac8e0996265709451314f507",
+			"reply": "NEW: Car Buying Tips"
+		},
+		{
+			"hash": "428bbad6207487367aa66e26eb3cdfcf5a7445ce9ad8af21496ac251fcdea30f",
+			"reply": "{\"name\": \"Automotive-Safety\", \"tags\": [\"buying-guide\", \"used-cars\", \"vehicle-inspection\"], \"description\": \"This note collects resources and links related to safely purchasing used cars, including checklists, guides, and tips for inspection and negotiation.\", \"section\": \"Used Car Buying Essentials\"}"
+		}
+	]
+}

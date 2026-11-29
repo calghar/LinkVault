@@ -1,0 +1,20 @@
+{
+	"steps": [
+		{
+			"hash": "9e8ecddc3f8273b25953f3d4347d5c5d778b3894107d668f2ed140c91b9191bc",
+			"reply": "{\"title\": \"Just a moment\", \"keypoints\": \"Page requires JavaScript and cookies to load\", \"kind\": \"page\", \"domain\": \"web\"}"
+		},
+		{
+			"hash": "4600933bfa06ba4df06dfbaa2116ec27bcf5648bdd8c249af53e025aff79c416",
+			"reply": "NONE"
+		},
+		{
+			"hash": "07afd1169fd2941c6181ea4d09fa692675a34ddcfb40be551b90d2f52c66c6fc",
+			"reply": "{\"name\": \"Web-Security\", \"tags\": [\"security\", \"privacy\", \"access-control\"], \"description\": \"This note collects links related to security measures and protections for web applications and resources.\", \"section\": \"Web Security Links\"}"
+		},
+		{
+			"hash": "e871a3600bb6a830a2906b89067ad0730f7df09f7df844a4bf6e1cb1012299af",
+			"reply": "NONE"
+		}
+	]
+}

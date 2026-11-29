@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "3778a268611b737f66bb33a98893b0f6b29396810c106ed44305608408dbfe1a",
+			"reply": "{\n  \"title\": \"Slow Travel Through Medieval Harbour Towns\",\n  \"keypoints\": \"A travel guide to six small harbour towns with medieval centres, including rail travel, accommodation options, and ferry timetable tips.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"travel\"\n}"
+		},
+		{
+			"hash": "459f4508bb85f17efa33eada73ff7103e6f6e777a9314424b59df1252a4a910d",
+			"reply": "NEW: travel-guide"
+		},
+		{
+			"hash": "6c7325bb0f08795e138448c61321f0f0de6f3d3a1e76364161cde87dfed527ee",
+			"reply": "{\"name\": \"Travel-Guides\", \"tags\": [\"travel\", \"guides\", \"historical\"], \"description\": \"A collection of links to travel guides and resources for exploring medieval harbour towns and related destinations.\", \"section\": \"Travel Guide Overview\"}"
+		}
+	]
+}

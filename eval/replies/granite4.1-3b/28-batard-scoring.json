@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "abc4994a51853712f2dd3897d23725449250e3ec9d6fd20c69e3d890f6d78b71",
+			"reply": "{\n  \"title\": \"Scoring and Shaping a Batard\",\n  \"keypoints\": \"Shows how to pre-shape, final shape with tension, and make cuts on a batard loaf, explaining effects of under-proofing and over-proofing with steam.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"baking\"\n}"
+		},
+		{
+			"hash": "2553e7f8b4f249fb201f5cf9647355c040c48819b77c7933f6e09a3c5160e22d",
+			"reply": "NEW: sourdough-baking"
+		},
+		{
+			"hash": "c2a6e813a9c82ad567209ffa7b4ddc2b93d975a4fc281f9b776ede2ae0122c2a",
+			"reply": "{\"name\": \"Baking Techniques\", \"tags\": [\"sourdough\", \"artisan baking\", \"bread shaping\"], \"description\": \"This note collects links on various techniques for shaping and scoring sourdough breads, including batard loaves.\", \"section\": \"Introduction to Sourdough Shaping\"}"
+		}
+	]
+}

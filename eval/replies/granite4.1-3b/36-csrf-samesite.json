@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "f1156055cf111c7eb75e774417e872b3354f3516d05f32e245d75b79657eb264",
+			"reply": "{\n  \"title\": \"Stopping CSRF with SameSite Cookies and Tokens\",\n  \"keypoints\": \"Explains how to use SameSite=Lax cookies and synchroniser token pattern to protect against CSRF attacks, including handling top-level GET navigations and older browsers.\",\n  \"kind\": \"article\",\n  \"domain\": \"web security\"\n}"
+		},
+		{
+			"hash": "43dd9fb44089cb5f163761f96d9fb0c4ef8dd579809e8654f5fe0d36b710682f",
+			"reply": "NEW: web-security-tokens"
+		},
+		{
+			"hash": "b095e33eae3efd20502cacf90aee064b727af3ec3ad19c5a6f54448f5966c17e",
+			"reply": "{\"name\": \"Web Security\", \"tags\": [\"security\", \"csrf\", \"same-site\"], \"description\": \"This note collects links related to preventing cross-site request forgery using SameSite cookies and token patterns.\", \"section\": \"Introduction to CSRF Protection\"}"
+		}
+	]
+}

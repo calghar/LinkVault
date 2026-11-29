@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "913b337a4fa739373f4c1eaf6dfc944f65d51841a978eb27bd4df47c50bdfa48",
+			"reply": "{\n  \"title\": \"Go Workspaces and Module Versioning in Practice\",\n  \"keypoints\": \"Explains how to work on multiple Go modules with go.work, using replace directives, and semantic import versioning for v2 and later, including a release checklist for libraries.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"programming\"\n}"
+		},
+		{
+			"hash": "eb7fd011cdeb3ca46a1a92091597a4deda8cf080aafec7b280fb925ae9668525",
+			"reply": "MATCH: Go-Programming"
+		},
+		{
+			"hash": "800eeeca8935e4ffcb7aed0c69d824d726252764a3ba524a07d6d4659eb7fe0a",
+			"reply": "NONE"
+		}
+	]
+}

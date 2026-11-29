@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "42401ee162a4d3ae7579c53a31eccfec05f4ab7d5b8b038139444c6ebef12992",
+			"reply": "{\n  \"title\": \"Lock Picking Basics for Hobbyists\",\n  \"keypoints\": \"Introduction to lock sport covering pin tumbler locks, starter kit tools, and practice on clear acrylic locks for hobbyists.\",\n  \"kind\": \"book\",\n  \"domain\": \"security\"\n}"
+		},
+		{
+			"hash": "0051dcd57b66f91aa6026b8e28be45d31f087f7e1c68c93e595edfbc9bbac811",
+			"reply": "NONE"
+		},
+		{
+			"hash": "38b907e909dbb42e4a1cee2f52a99b10852d809cb4b0328ce1e542890f6c393f",
+			"reply": "{\"name\": \"Hobbyist Security\", \"tags\": [\"lock-picking\", \"security-hobbies\", \"puzzle-solving\"], \"description\": \"This note collects links related to lock picking as a hobby, including techniques, tools, and resources for enthusiasts.\", \"section\": \"Introduction to Lock Sport\"}"
+		}
+	]
+}

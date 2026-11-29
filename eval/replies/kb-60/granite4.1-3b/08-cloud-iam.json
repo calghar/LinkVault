@@ -1,0 +1,20 @@
+{
+	"steps": [
+		{
+			"hash": "5564704dfffd6bf4b3de9d90624ee9ea2589639faaa01b328494fec43982bf3d",
+			"reply": "{\n  \"title\": \"Least-Privilege IAM Roles on a Public Cloud\",\n  \"keypoints\": \"Replace broad administrator roles with narrow ones using access logs, generate policies from observed calls, review unused permissions after 90 days, and use short-lived credentials for people and workloads.\",\n  \"kind\": \"report\",\n  \"domain\": \"cloud security\"\n}"
+		},
+		{
+			"hash": "d5295613d7d9a80d211d285b5541bd6f1df8cd5a1e50974cf1dd2b9cc9167b8e",
+			"reply": "NEW: cloud-security-iam"
+		},
+		{
+			"hash": "ba0f61fa65a6bb6d8bda91ff0595c50dd30a66d7f228fdef062e013d76ce10c8",
+			"reply": "{\"name\": \"Cloud-Security\", \"tags\": [\"security\", \"iam\", \"access-management\"], \"description\": \"This note collects links related to implementing least-privilege IAM roles and best practices for cloud security access management.\", \"section\": \"Best Practices for Cloud Security\"}"
+		},
+		{
+			"hash": "367f664ef01cb88470d4a1e1ed9af294d9193823593cf50832de91d22248761f",
+			"reply": "MATCH: Cloud IAM"
+		}
+	]
+}

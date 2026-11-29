@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "a8a1cf57a32ab5a3b792546e86c47e4fbf945765eb709b6e06e133e563fb7dc8",
+			"reply": "{\n  \"title\": \"Broken Object-Level Authorisation in REST APIs\",\n  \"keypoints\": \"Explains how changing an ID in a REST API path allows reading or modifying another user's record, demonstrates three exploitation methods, and provides a fix using per-request ownership checks.\",\n  \"kind\": \"article\",\n  \"domain\": \"security\"\n}"
+		},
+		{
+			"hash": "529fbec1df3eefb22e0e87bf1afb61e1dc6f792634f9d427fec654df3e25fc42",
+			"reply": "MATCH: AI-Security"
+		},
+		{
+			"hash": "8f654d612132db643e276233d2f6e629c5979d13e11160a5efea331fe1b722e2",
+			"reply": "NONE"
+		}
+	]
+}

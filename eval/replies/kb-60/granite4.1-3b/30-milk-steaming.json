@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "a5fa9dcb0f4dae8459ba939c6f8d223c1dcb933321509b20cb11fea8a2fbb519",
+			"reply": "{\n  \"title\": \"Steaming Milk for Latte Art\",\n  \"keypoints\": \"Guide for creating microfoam and basic latte art shapes using home machines, with tips for oat and whole milk behavior.\",\n  \"kind\": \"guide\",\n  \"domain\": \"coffee\"\n}"
+		},
+		{
+			"hash": "0cdd043cae032c98a06c8ae6e9f240b4b17d9bdb1a8d28ef701860a3c5ff8a34",
+			"reply": "NEW: home-espresso"
+		},
+		{
+			"hash": "595815f9f6b53dd7d46d4f142289a8dee910b20676ad9f5a7a43eb49e4e832ab",
+			"reply": "{\"name\": \"Food-Beverage\", \"tags\": [\"coffee\", \"latte\", \"milk-steaming\"], \"description\": \"This note collects links related to techniques and tips for steaming milk to create latte art using home brewing equipment.\", \"section\": \"Introduction to Latte Art\"}"
+		}
+	]
+}

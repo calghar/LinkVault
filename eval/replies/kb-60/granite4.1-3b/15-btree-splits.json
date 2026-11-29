@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "cf1accce1613274ada25f82ff879fc413a5c59fa1fa03a91baa4e15394832984",
+			"reply": "{\n  \"title\": \"How B-Trees Split Pages on Insert\",\n  \"keypoints\": \"Explains leaf and internal page splits in a B-tree storage engine, split point choice, promotion of parent key, and why sequential inserts leave pages half full.\",\n  \"kind\": \"paper\",\n  \"domain\": \"database\"\n}"
+		},
+		{
+			"hash": "4f8b4f04103c9f3ed2a5fff752c42e1f644fc92edfe76f491e18fd7acd7e4a61",
+			"reply": "Database-Internals"
+		},
+		{
+			"hash": "6b9f6996e977b49a642996e036d586e2e51acc910145a004f8225598b12b4eb9",
+			"reply": "MATCH: Storage Engines"
+		}
+	]
+}

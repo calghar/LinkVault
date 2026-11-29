@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "88e1608a8ebfc70a4c323838c4ee0e54db38937cd8c3e2438162da6be8a7e7a7",
+			"reply": "{\n  \"title\": \"Seven Days Hut to Hut in the High Alps\",\n  \"keypoints\": \"A seven-day trekking itinerary linking mountain huts at 2000 to 2800 metres, detailing daily distances, ascent, booking info, and packing for cold nights.\",\n  \"kind\": \"report\",\n  \"domain\": \"travel\"\n}"
+		},
+		{
+			"hash": "278744f0e074c3baa94beae929543ceec412f3c49fa463df95fea603854c5c3e",
+			"reply": "NEW: trekking-itinerary"
+		},
+		{
+			"hash": "722e572098133a8a6ec2bd08a9112eec0cfbb946c8026227041b7d5d51ec964d",
+			"reply": "{\"name\": \"Outdoor-Adventure\", \"tags\": [\"hiking\", \"mountain-treks\", \"alps\", \"hut-stays\"], \"description\": \"This note collects links related to hiking itineraries, mountain hut information, and gear recommendations for trekking in the High Alps.\", \"section\": \"Outdoor Adventure Itineraries\"}"
+		}
+	]
+}
