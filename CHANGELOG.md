@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Internal
 
 - Added a CI workflow running lint, tests and build, and extended `npm run lint` to cover `tests/`
+- Added `newNotePrompt` to the prompt migration, with an empty superseded list
+- Documented the live test harness in `docs/development.md` and `scripts/live/README.md`
 
 ## [1.2.0] - 2026-08-08
 
