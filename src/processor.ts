@@ -15,7 +15,6 @@ import {
 	insertTableRow,
 	buildNewKBFile,
 	trashFile,
-	formatTableRow,
 	rebuildKBIndex,
 	validateNewName,
 	findDuplicate,
@@ -25,6 +24,7 @@ import { createLinkNote } from "./link-notes/note";
 import { resolveLinkNoteTags } from "./link-notes/tags";
 import { findLinkNoteByUrl } from "./link-notes/dedupe";
 import { inboxWhy, parseSummary } from "./link-notes/summary";
+import { activeRowTemplate, renderRow, rowValues } from "./row-template";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -472,7 +472,15 @@ export async function processLink(
 	);
 	log(settings, "Matched section:", sectionName);
 
-	const newRow = formatTableRow(metadata.title, url, metadata.keypoints);
+	const newRow = renderRow(
+		activeRowTemplate(settings),
+		rowValues(
+			app,
+			settings,
+			{ title: metadata.title, url, keypoints: metadata.keypoints, kind: metadata.kind, field: metadata.domain },
+			targetFile
+		)
+	);
 	// Computed from the text current at write time, so edits made during the LLM calls survive.
 	await app.vault.process(targetFile, (data) =>
 		insertTableRow(data, sectionName, newRow, settings.headerMarker)

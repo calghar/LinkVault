@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added the `llm` link note tag mode and the `tagPrompt` setting: one extra model call picks up to three tags from the 50 most used vault tags; picks outside the list are dropped
 - Added a duplicate check by link note `url` while `createLinkNotes` is on; the notice names the note's `kb_note` and nothing is written
 - Added a link note `summary` from one extra model call, capped at 500 characters, with the new `linkNoteSummaryPrompt` setting; blank or missing Inbox `why` is left out, and a failed call falls back to the key points
+- Added the `rowTemplate` setting (empty) to shape the KB table row with `{{title}}`, `{{url}}`, `{{keypoints}}`, `{{date}}`, `{{kind}}`, `{{field}}`, `{{tags}}` and `{{note}}`. Empty keeps the 1.2.x row
 
 ### Planned
 

@@ -383,7 +383,7 @@ export async function trashFile(app: App, file: TFile): Promise<void> {
 	await app.fileManager.trashFile(file);
 }
 
-function escapeTableCell(value: string): string {
+export function escapeTableCell(value: string): string {
 	return value.replaceAll("|", String.raw`\|`).replaceAll("\n", " ");
 }
 

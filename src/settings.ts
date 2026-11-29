@@ -4,6 +4,7 @@ import { createProvider, LLMError } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 import { validateLinkNotesFolder } from "./link-notes/paths";
 import { SUMMARY_MAX_CHARS } from "./link-notes/summary";
+import { validateRowTemplate } from "./row-template";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
@@ -43,6 +44,9 @@ export interface LinkVaultSettings {
 	linkNoteTags: LinkNoteTagMode;
 	tagPrompt: string;
 	linkNoteSummaryPrompt: string;
+
+	// Table row; empty means the built-in row.
+	rowTemplate: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -162,6 +166,8 @@ concrete detail from the page. Do not repeat the title. Do not guess why the rea
 
 Reply ONLY with valid JSON — no markdown fences, no explanation:
 {"summary": "..."}`,
+
+	rowTemplate: "",
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -673,5 +679,24 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+		new Setting(containerEl).setName("Table row").setHeading();
+
+		const rowDesc =
+			"Row written into the KB table; empty keeps | title | [Link](url) | keypoints |. Must keep ({{url}}) and the header's cell count. Variables: {{title}}, {{url}}, {{keypoints}}, {{date}}, {{kind}}, {{field}}, {{tags}}, {{note}}";
+		const rowSetting = new Setting(containerEl)
+			.setName("Row template")
+			.setDesc(rowDesc)
+			.addTextArea((text) =>
+				text
+					.setPlaceholder("| {{title}} | [Link]({{url}}) | {{keypoints}} |")
+					.setValue(this.plugin.settings.rowTemplate)
+					.onChange(async (value) => {
+						const error = validateRowTemplate(value, this.plugin.settings.headerMarker);
+						rowSetting.setDesc(error ?? rowDesc);
+						if (error) return;
+						this.plugin.settings.rowTemplate = value;
+						await this.plugin.saveSettings();
+					})
+			);
 	}
 }

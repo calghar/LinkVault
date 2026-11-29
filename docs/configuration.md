@@ -106,6 +106,19 @@ only when the reply names a file *exactly* — see that page for why.
 Editing a prompt opts it out of automatic updates: once its text differs from a shipped
 default, LinkVault treats it as yours and never replaces it.
 
+### Table row
+
+**Row template** (default empty) sets the row written into the KB table. Empty keeps
+`| title | [Link](url) | keypoints |`. Variables: `{{title}}`, `{{url}}`, `{{keypoints}}`,
+`{{date}}` (local `YYYY-MM-DD`), `{{kind}}`, `{{field}}`, `{{tags}}` (inline tags of the target
+note, empty if none), `{{note}}` (wikilink to the link note, empty when link notes are off).
+Values have `|` and newlines escaped. An unrecognised `{{variable}}` stays verbatim.
+
+The settings tab refuses a template that is not one line, does not start and end with `|`, lacks
+`({{url}})`, or has a different cell count from the table header. A stored template that stops
+validating (for example after a header change) is ignored and the built-in row is written.
+Example: `| {{title}} | [Link]({{url}}) | {{keypoints}} ({{date}}) |`.
+
 ### Debug
 
 **Debug mode** logs every prompt and raw model reply to the developer console
