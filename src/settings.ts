@@ -3,7 +3,11 @@ import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 
-export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
+export type LLMProviderType =
+	| "anthropic"
+	| "ollama"
+	| "openrouter"
+	| "openai-compatible";
 export type AfterProcessing = "trash" | "keep";
 
 export interface LinkVaultSettings {
@@ -23,6 +27,7 @@ export interface LinkVaultSettings {
 	ollamaNumCtx: number;
 	customBaseUrl: string;
 	maxTokens: number;
+	openaiCompatBaseUrl: string;
 
 	// Prompts
 	extractPrompt: string;
@@ -39,6 +44,7 @@ export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
 	anthropic: "claude-haiku-4-5-20251001",
 	ollama: "llama3.2",
 	openrouter: "anthropic/claude-3.5-haiku",
+	"openai-compatible": "",
 };
 
 export const DEFAULT_SETTINGS: LinkVaultSettings = {
@@ -55,6 +61,7 @@ export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	ollamaNumCtx: 8192,
 	customBaseUrl: "",
 	maxTokens: 300,
+	openaiCompatBaseUrl: "http://localhost:1234/v1",
 
 	extractPrompt: `Extract metadata from this saved link or post.
 Reply ONLY with valid JSON — no markdown fences, no explanation.

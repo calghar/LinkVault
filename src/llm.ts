@@ -1,6 +1,6 @@
 import { App, requestUrl, type RequestUrlParam } from "obsidian";
 import type { LinkVaultSettings } from "./settings";
-import { readApiKey } from "./secrets";
+import { OPENAI_COMPAT_SECRET_ID, readApiKey } from "./secrets";
 
 export type LLMErrorCode =
 	| "auth_failed"
@@ -109,16 +109,19 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 
 // Resolves the provider API key from the secret store. Distinguishes a missing key
 // ("not configured") from a store that fails to read ("could not read stored key").
-function resolveApiKey(app: App, providerName: string): string {
-	let key: string | null;
+function readSecret(app: App, providerName: string, id?: string): string | null {
 	try {
-		key = readApiKey(app);
+		return readApiKey(app, id);
 	} catch (err) {
 		throw new LLMError(
 			`Could not read stored ${providerName} key: ${err instanceof Error ? err.message : String(err)}`,
 			"secret_unavailable"
 		);
 	}
+}
+
+function resolveApiKey(app: App, providerName: string): string {
+	const key = readSecret(app, providerName);
 	if (key === null) {
 		throw new LLMError(
 			`${providerName} API key is not configured.`,
@@ -308,6 +311,50 @@ class OpenRouterProvider implements LLMProvider {
 	}
 }
 
+// Any server speaking /chat/completions (LM Studio, llama.cpp, vLLM, Ollama /v1, MLX).
+// The key is optional and has its own secret id.
+class OpenAICompatibleProvider implements LLMProvider {
+	constructor(
+		private readonly app: App,
+		private readonly settings: LinkVaultSettings
+	) {}
+
+	private request(prompt: string, maxTokens: number, extra: object = {}) {
+		const key = readSecret(this.app, "OpenAI-compatible", OPENAI_COMPAT_SECRET_ID);
+		const { model } = this.settings;
+		return {
+			url: `${this.settings.openaiCompatBaseUrl.replace(/\/+$/, "")}/chat/completions`,
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				...(key !== null && { Authorization: `Bearer ${key}` }),
+			},
+			body: JSON.stringify({
+				...(model !== "" && { model }),
+				max_tokens: maxTokens,
+				...extra,
+				messages: [{ role: "user", content: prompt }],
+			}),
+		};
+	}
+
+	async ask(prompt: string): Promise<string> {
+		const params = this.request(prompt, this.settings.maxTokens, { temperature: 0 });
+		return withRetry(() =>
+			send<{ choices?: { message?: { content?: string } }[] }>(
+				params,
+				"OpenAI-compatible",
+				(json) => json?.choices?.[0]?.message?.content
+			)
+		);
+	}
+
+	async testConnection(): Promise<boolean> {
+		await send(this.request("Hi", 1));
+		return true;
+	}
+}
+
 // Ollama is the only provider the plugin sends a window to; the HTTP ones report an explicit
 // context_limit error instead. Null means there is nothing to check a prompt against.
 export function configuredContextWindow(
@@ -327,6 +374,8 @@ export function createProvider(
 			return new OllamaProvider(settings);
 		case "openrouter":
 			return new OpenRouterProvider(app, settings);
+		case "openai-compatible":
+			return new OpenAICompatibleProvider(app, settings);
 		default: {
 			const _exhaustive: never = settings.provider;
 			throw new Error(`Unknown LLM provider: ${String(_exhaustive)}`);
