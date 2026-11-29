@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Refactored provider HTTP handling in `src/llm.ts` to share one request helper, with unchanged requests
 - Added an offline eval replay runner (`npm run eval`) that files cases from stored model replies and compares outcomes with a baseline
 - Added 19 synthetic eval cases, an 11-note synthetic KB, stored Granite replies, a baseline and an `Eval replay` CI step
+- Added eval live mode (`--live`, `--runs`, `--record`, `--compare`) that sends the cases through the plugin's providers and reports p50 and p95 latency
 
 ## [1.2.0] - 2026-08-08
 

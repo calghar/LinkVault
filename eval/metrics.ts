@@ -112,6 +112,37 @@ export function summarize(results: CaseResult[], kbNotes: ReadonlySet<string>) {
 	};
 }
 
+// Nearest-rank percentile (p in 0..100); NaN for an empty list.
+export function percentile(values: number[], p: number): number {
+	if (values.length === 0) return Number.NaN;
+	const sorted = [...values].sort((x, y) => x - y);
+	return sorted[Math.max(0, Math.ceil((p / 100) * sorted.length) - 1)];
+}
+
+export const formatOutcome = ({ note, section }: Outcome): string =>
+	note === null ? "Inbox" : `${note} > ${section ?? "?"}`;
+
+export interface OutcomeDiff {
+	id: string;
+	a: string;
+	b: string;
+}
+
+// Case ids whose note or section differs between two result files; a case in one file only differs.
+export function compareResults(
+	a: Record<string, { outcome: Outcome }>,
+	b: Record<string, { outcome: Outcome }>
+): OutcomeDiff[] {
+	const ids = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+	return ids
+		.map((id) => ({
+			id,
+			a: a[id] ? formatOutcome(a[id].outcome) : "(missing)",
+			b: b[id] ? formatOutcome(b[id].outcome) : "(missing)",
+		}))
+		.filter((d) => d.a !== d.b);
+}
+
 // Ids of non-stale cases whose outcome differs from the baseline entry.
 export function diffBaseline(
 	results: CaseResult[],

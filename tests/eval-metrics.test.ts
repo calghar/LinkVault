@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
 	classify,
+	compareResults,
 	diffBaseline,
 	hashPrompt,
 	isMalformed,
+	percentile,
 	staleReason,
 	summarize,
 	type CaseResult,
@@ -85,6 +87,37 @@ describe("summarize and diffBaseline", () => {
 		};
 		expect(diffBaseline(results, baseline)).toEqual([]);
 		expect(diffBaseline(results, { ...baseline, routable: { note: "Beta", section: null } })).toEqual(["routable"]);
+	});
+});
+
+describe("percentile", () => {
+	const ms = [90, 10, 50, 30, 70, 20, 80, 40, 60, 100];
+
+	it("takes the nearest rank of an unsorted list", () => {
+		expect(percentile(ms, 50)).toBe(50);
+		expect(percentile(ms, 95)).toBe(100);
+	});
+
+	it("handles one element and an empty list", () => {
+		expect(percentile([7], 50)).toBe(7);
+		expect(percentile([7], 95)).toBe(7);
+		expect(percentile([], 50)).toBeNaN();
+	});
+});
+
+describe("compareResults", () => {
+	const at = (note: string | null, section: string | null) => ({ outcome: { note, section } });
+
+	it("lists flipped, section-changed and one-sided cases, and ignores equal ones", () => {
+		const a = { same: at("Alpha", "Basics"), flip: at("Alpha", "Basics"), sec: at("Alpha", "Basics"), gone: at(null, null) };
+		const b = { same: at("Alpha", "Basics"), flip: at("Beta", "Basics"), sec: at("Alpha", "Other"), extra: at(null, null) };
+		expect(compareResults(a, b)).toEqual([
+			{ id: "flip", a: "Alpha > Basics", b: "Beta > Basics" },
+			{ id: "sec", a: "Alpha > Basics", b: "Alpha > Other" },
+			{ id: "gone", a: "Inbox", b: "(missing)" },
+			{ id: "extra", a: "(missing)", b: "Inbox" },
+		]);
+		expect(compareResults(a, a)).toEqual([]);
 	});
 });
 
