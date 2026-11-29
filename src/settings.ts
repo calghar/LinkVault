@@ -3,6 +3,7 @@ import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 import { validateLinkNotesFolder } from "./link-notes/paths";
+import { SUMMARY_MAX_CHARS } from "./link-notes/summary";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
@@ -41,6 +42,7 @@ export interface LinkVaultSettings {
 	linkNotesFolder: string;
 	linkNoteTags: LinkNoteTagMode;
 	tagPrompt: string;
+	linkNoteSummaryPrompt: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -148,6 +150,18 @@ Key points: {{keypoints}}
 Existing tags: {{tagList}}
 
 Reply ONLY with a JSON array of tags, for example ["tag-one","tag-two"]. Reply [] if none fit.`,
+	linkNoteSummaryPrompt: `You are writing the summary for a saved link's note.
+
+Link title: {{title}}
+Key points: {{keypoints}}
+Page content:
+{{content}}
+
+Write one or two plain sentences, at most ${SUMMARY_MAX_CHARS} characters: what the link is about, then one
+concrete detail from the page. Do not repeat the title. Do not guess why the reader saved it.
+
+Reply ONLY with valid JSON — no markdown fences, no explanation:
+{"summary": "..."}`,
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -639,6 +653,23 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.tagPrompt)
 					.onChange(async (value) => {
 						this.plugin.settings.tagPrompt = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("Link note summary prompt")
+			.setDesc(
+				"Prompt for the link note summary; one extra call per link while link notes are on. Must return JSON with summary. Variables: {{title}}, {{keypoints}}, {{content}}, {{why}}"
+			)
+			.addTextArea((text) => {
+				text.inputEl.rows = 8;
+				text.inputEl.cols = 50;
+				text.inputEl.addClass("linkvault-prompt");
+				text.setPlaceholder(DEFAULT_SETTINGS.linkNoteSummaryPrompt)
+					.setValue(this.plugin.settings.linkNoteSummaryPrompt)
+					.onChange(async (value) => {
+						this.plugin.settings.linkNoteSummaryPrompt = value;
 						await this.plugin.saveSettings();
 					});
 			});

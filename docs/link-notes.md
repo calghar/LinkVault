@@ -13,8 +13,8 @@ and the Inbox note is kept even when **After processing** is "Move to trash".
 | --- | --- |
 | `url` | The Inbox `url` |
 | `title` | The extracted title |
-| `summary` | The extracted key points |
-| `why` | The Inbox `why` property, verbatim; left out when the Inbox note has none |
+| `summary` | Model text of at most 500 characters from one extra call per link; the row's key points if that call fails or returns no usable JSON |
+| `why` | The Inbox `why` property, verbatim; left out when the Inbox note has none or it is blank |
 | `kind` | The extracted kind, such as `repo` |
 | `field` | The extracted domain |
 | `tags` | `[]` unless **Link note tags** is on, see below |
@@ -41,6 +41,9 @@ already used by some note in the vault are written, so a pick outside the list i
 The model mode makes one extra model call per link, and only in that mode. It uses the **Tag
 prompt** setting (`{{title}}`, `{{keypoints}}`, `{{tagList}}`). The reply may be a JSON array or a
 comma list. If the call fails or no tag fits, `tags` is `[]` and the link note is still written.
+
+The summary comes from the **Link note summary prompt** (see [Configuration](configuration.md)). With
+**Create link notes** off, LinkVault makes no extra call.
 
 ## File name
 
@@ -77,3 +80,10 @@ Two commands work on link notes, meaning markdown files inside the link notes fo
   property. On any other file it shows a notice and writes nothing.
 
 Both work while **Create link notes** is off. A link note moved outside the folder is ignored.
+
+## Duplicates
+
+While link notes are on, a link note in the folder whose `url` matches the incoming URL (same
+normalisation as the table scan) reports a duplicate naming its `kb_note`, and nothing is written.
+With no match, the table scan runs as before. If you delete a link note, the scan still finds the
+row. Notes outside the folder, and notes with no text `url`, are ignored.

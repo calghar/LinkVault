@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added the commands "Open random unread link" (`open-random-unread-link`) and "Mark link as read" (`mark-link-read`) for link notes
 - Added the `linkNoteTags` setting (`off` by default). `inherit` writes the KB note's tags, limited to tags already used in the vault, to the link note's `tags` property
 - Added the `llm` link note tag mode and the `tagPrompt` setting: one extra model call picks up to three tags from the 50 most used vault tags; picks outside the list are dropped
+- Added a duplicate check by link note `url` while `createLinkNotes` is on; the notice names the note's `kb_note` and nothing is written
+- Added a link note `summary` from one extra model call, capped at 500 characters, with the new `linkNoteSummaryPrompt` setting; blank or missing Inbox `why` is left out, and a failed call falls back to the key points
 
 ### Planned
 

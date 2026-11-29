@@ -99,6 +99,7 @@ describe("processLink tag mode", () => {
 		JSON.stringify({ title: "cluster-audit-lite", keypoints: "Go auditor", kind: "tool", domain: "kubernetes" }),
 		"MATCH: Cloud-Security",
 		"MATCH: Clusters & Containers",
+		JSON.stringify({ summary: "A Go auditor for cluster configuration." }),
 	];
 
 	let llm: ScriptedLLM;

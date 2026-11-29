@@ -78,6 +78,7 @@ All prompts are customisable with template variables:
 | Section match prompt | `{{title}}`, `{{keypoints}}`, `{{sectionList}}`, `{{targetFile}}` |
 | New note prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{fileList}}` |
 | Tag prompt | `{{title}}`, `{{keypoints}}`, `{{tagList}}` — must return a JSON array of tags |
+| Link note summary prompt | `{{title}}`, `{{keypoints}}`, `{{content}}`, `{{why}}` — must return `{"summary": "..."}`; used only while **Create link notes** is on (see [Link notes](link-notes.md)) |
 
 The tag prompt sits in the "Link notes" block and runs only when **Link note tags** is "Pick with
 the model". `{{tagList}}` is the 50 most used tags in the vault. See [Link notes](link-notes.md).
