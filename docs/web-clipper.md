@@ -25,6 +25,14 @@ In the Web Clipper extension, create a new template with these settings:
 | `date` | Date | `{{date}}` |
 | `url` | Text | `{{url}}` |
 | `title` | Text | `{{title}}` |
+| `description` | Text | `{{description}}` |
+| `author` | Text | `{{author}}` |
+| `published` | Text | `{{published}}` |
+| `site` | Text | `{{site}}` |
+| `highlights` | Multitext | `{{highlights}}` |
+
+The last five are read only when **Use clipper properties** is on (see
+[Configuration](configuration.md#capture)). They are optional; a missing or empty one is skipped.
 
 **Note content:**
 

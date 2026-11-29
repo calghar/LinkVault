@@ -2,6 +2,8 @@ import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidia
 import type LinkVaultPlugin from "./main";
 import { createProvider, LLMError, ollamaCapabilityHints } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
+import { parseRules } from "./rules";
+import { reviewPathAllowed } from "./review";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
@@ -38,6 +40,13 @@ export interface LinkVaultSettings {
 	// Debug
 	debugMode: boolean;
 
+	// Capture
+	useClipperProperties: boolean;
+	detectBadPages: boolean;
+	routingRules: string;
+	confirmFiling: "off" | "new-notes" | "all";
+	reviewNotePath: string;
+	detectUrlKinds: boolean;
 	// Ollama keep-alive: "" leaves the field out of the request.
 	ollamaKeepAlive: string;
 }
@@ -136,9 +145,27 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 	contentTruncateChars: 3000,
 	debugMode: false,
 
+	useClipperProperties: false,
+	detectBadPages: false,
+	routingRules: "",
+	confirmFiling: "off",
+	reviewNotePath: "",
+	detectUrlKinds: false,
 	modelProfile: "standard",
 	ollamaKeepAlive: "",
 };
+
+const ROUTING_RULES_DESC =
+	"One rule per line: pattern -> Note, or pattern -> Note > Section. Lines starting with # are comments.";
+const ROUTING_RULES_PLACEHOLDER = "github.com -> Tools-Resources\n*.arxiv.org -> AI-Security > Papers";
+
+// Appends the line number of every rule that will be ignored, for the settings tab.
+export function ruleDescription(text: string): string {
+	const errors = parseRules(text).errors.map((e) => `Line ${e.line}: ${e.reason}`);
+	return errors.length === 0
+		? ROUTING_RULES_DESC
+		: `${ROUTING_RULES_DESC} Ignored: ${errors.join("; ")}.`;
+}
 
 // An integer (seconds, negative keeps the model loaded) or an integer with an s, m or h unit.
 const KEEP_ALIVE_PATTERN = /^-?\d+[smh]?$/;
@@ -594,6 +621,102 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 								num;
 							await this.plugin.saveSettings();
 						}
+					})
+			);
+
+		new Setting(containerEl).setName("Capture").setHeading();
+
+		new Setting(containerEl)
+			.setName("Use clipper properties")
+			.setDesc(
+				"Add the clipper's site, author, published, description, tags and highlights to the content sent to the model. A description of 20+ characters is filed as the key points with no extract call."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.useClipperProperties)
+					.onChange(async (value) => {
+						this.plugin.settings.useClipperProperties = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Detect bad pages")
+			.setDesc(
+				"Leave empty clips and block or error pages in the inbox without calling the model."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.detectBadPages)
+					.onChange(async (value) => {
+						this.plugin.settings.detectBadPages = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Detect URL kinds")
+			.setDesc(
+				"Label YouTube, arXiv, GitHub and .pdf links as video, paper, repo and pdf, whatever the model replied."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.detectUrlKinds)
+					.onChange(async (value) => {
+						this.plugin.settings.detectUrlKinds = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		const rulesSetting = new Setting(containerEl)
+			.setName("Routing rules")
+			.setDesc(ruleDescription(this.plugin.settings.routingRules))
+			.addTextArea((text) => {
+				text.inputEl.rows = 4;
+				text.inputEl.cols = 50;
+				text.setPlaceholder(ROUTING_RULES_PLACEHOLDER)
+					.setValue(this.plugin.settings.routingRules)
+					.onChange(async (value) => {
+						this.plugin.settings.routingRules = value;
+						rulesSetting.setDesc(ruleDescription(value));
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("Confirm before filing")
+			.setDesc(
+				"New notes asks before a new note is created. All also lets you change the section, title and key points before anything is written. A batch never asks and leaves such notes in the inbox."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("off", "Off")
+					.addOption("new-notes", "New notes")
+					.addOption("all", "All")
+					.setValue(this.plugin.settings.confirmFiling)
+					.onChange(async (value) => {
+						this.plugin.settings.confirmFiling = value as LinkVaultSettings["confirmFiling"];
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Review note")
+			.setDesc(
+				"Path of a note that lists bare-name matches, section fallbacks, missing rule sections and links left in the inbox. Empty turns it off. A path inside the knowledge base or inbox folder is refused."
+			)
+			.addText((text) =>
+				text
+					.setPlaceholder("Review.md")
+					.setValue(this.plugin.settings.reviewNotePath)
+					.onChange(async (value) => {
+						const { kbFolder, inboxFolder } = this.plugin.settings;
+						if (!reviewPathAllowed(value, kbFolder, inboxFolder)) {
+							new Notice("LinkVault: the review note cannot be inside the knowledge base or inbox folder.");
+							return;
+						}
+						this.plugin.settings.reviewNotePath = value;
+						await this.plugin.saveSettings();
 					})
 			);
 

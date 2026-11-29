@@ -82,6 +82,72 @@ are organised, rather than a fixed "Overview". The backlink points at your confi
 note, and the table header is your configured header marker, so a customised marker still
 produces a valid table.
 
+### URL kinds
+
+The file-match step sees each link's `kind` (for example `paper`). With **Detect URL kinds** on, or
+the `small` profile, a YouTube, arXiv, GitHub or `.pdf` URL sets that kind to `video`, `paper`,
+`repo` or `pdf` instead of the model's. See [Configuration](configuration.md#capture).
+
+## Routing rules
+
+The **Routing rules** setting (Capture) sends links from chosen sites to a note you name, with no
+file-match or new-note call. It is empty by default, which changes nothing.
+
+```
+# one rule per line: pattern -> Note, or pattern -> Note > Section
+github.com -> Tools-Resources
+*.arxiv.org -> AI-Security > Notable Papers
+example.com/blog -> Blogs
+```
+
+- The first matching line, in text order, wins.
+- A pattern matches when the URL host equals the pattern host, ignoring case and a leading
+  `www.`. `*.host` matches subdomains of `host`, not `host` itself. A path after the host must be
+  a prefix of the URL path (case-sensitive).
+- A pattern needs at least two host labels, so `*.com` is rejected. `#` starts a comment.
+- **Note** is a note name in the KB, matched ignoring case. If it does not exist, the link stays
+  in the Inbox and the notice says `rule target <name> not found`.
+- **Section** is an H2 of that note, matched ignoring case. With a section, the section match is
+  skipped. If the note has no such section, the section match runs as usual and the filing is
+  flagged `rule section missing`.
+- A line that does not parse is ignored, and the settings tab shows its line number.
+- The extract call still runs, and the duplicate check runs for rule-routed links too.
+
+## Confirm before filing
+
+**Confirm before filing** (Capture settings) defaults to `Off`.
+
+- **New notes** opens a dialog before a new note is created. Edit the name, or pick an existing
+  note to file into. A typed name takes the same checks as a generated one, and a name that matches
+  an existing note files into it. The section is then matched in the note you picked.
+- **All** also shows the section, title and key points before any row is written. The section
+  list is the chosen note's sections. A new note offers its own first section. Whitespace in the
+  title and key points is collapsed, and the usual 60 and 80 character limits apply.
+
+Cancel or close the dialog and the note stays in the Inbox with the reason `cancelled`; nothing
+is created, written or trashed. The dialog is for **Process link to KB** only. A batch never asks:
+a note that would need an answer stays in the Inbox as `needs confirmation`.
+
+## Review note
+
+**Review note** (Capture settings) is a path such as `Review.md`. It is empty by default, and
+nothing is written then. A path inside the KB or Inbox folder is refused.
+
+Each item below appends one line, in single-note and batch runs. The note is created if absent,
+and existing lines are never changed.
+
+- a file matched by a bare name instead of `MATCH:`
+- a section fallback (`no clear section`)
+- a rule section that does not exist (`rule section missing`)
+- a note left in the Inbox, with the reason
+
+```
+- [ ] 2026-11-29 [[Tools-Resources#Talks & Videos]] "Cluster audit" <https://example.com/a> — bare-name match
+- [ ] 2026-11-29 [[Inbox/05-thin-clip]] "Just a moment..." <https://example.com/b> — blocked page: just a moment
+```
+
+A clean filing and a duplicate write no line.
+
 ## Duplicate links
 
 Before writing, LinkVault checks whether the URL is already filed anywhere in your KB — not
@@ -91,6 +157,35 @@ note has to be done by hand.
 Comparison ignores scheme case, host case, and a trailing slash. Links differing by path
 case, query string, or fragment are treated as distinct, which errs toward filing a new link
 rather than silently dropping one.
+
+## Processing the whole Inbox
+
+The **Process all Inbox notes** command files every Markdown note under the Inbox folder, one
+at a time in path order, with no dialogs. Each note goes through the same steps as the
+single-note command, and `afterProcessing` applies only to notes that were filed.
+
+- A progress notice shows `LinkVault: n/N`.
+- A note that needs confirmation stays in Inbox with the reason `needs confirmation`; file it
+  with the single-note command.
+- Running the command again during a run stops it after the current note.
+- Three notes in a row that fail with an error stop the run and report the last error.
+- **Process link to KB** refuses with a notice while a run is active.
+- At the end a notice lists the filed, duplicate and left-in-Inbox counts, and each note left
+  in Inbox with its reason and a link that opens it.
+
+## Undoing a filing
+
+The **Undo last filing** command reverts every link filed by the latest run since the plugin
+loaded (a single-note run or a batch), newest first. The record is kept in memory only, so it
+is gone after a restart and after one undo.
+
+- A row is removed only when a line identical to it is still in the section it was filed
+  under. A row you edited is left in place and listed in the result notice.
+- A note the run created is moved to the trash when it still holds exactly what the run left,
+  and the index is rebuilt. A created note you edited stays; only the row is removed.
+- Inbox notes trashed by `afterProcessing` are not restored. The notice gives their number;
+  they are in Obsidian's trash.
+- With nothing recorded, or after the run was undone, the notice says `nothing to undo`.
 
 ## Prompt updates
 

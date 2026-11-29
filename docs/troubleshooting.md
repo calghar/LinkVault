@@ -9,6 +9,8 @@
 | "Rate limited" | The plugin retries automatically — wait a moment and try again |
 | "Already filed in ..." | The URL is already in that note. One URL lives in one note; file it elsewhere by hand |
 | "Could not name a note for ..." | The naming step produced nothing usable. The link stays in your Inbox — retry, or create the note yourself |
+| "Left in Inbox — empty page" | **Detect bad pages** is on and the clip has under 25 words. Re-clip the page, or turn the setting off to file it anyway |
+| "Left in Inbox — blocked page: ..." | **Detect bad pages** is on and the clip is a short block or error page (for example `just a moment`). Open the page, clip it again, or turn the setting off |
 | "No clear section in ... — filed under ..." | The note was chosen confidently but no section fit. Move the row if it landed wrong |
 | "Index markers are malformed" | The managed region's markers are broken. Restore both, in order, then rebuild |
 | Wrong file or section matched | Enable **Debug mode** to see raw AI responses in the console (Ctrl/Cmd+Shift+I) |

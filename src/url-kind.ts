@@ -1,6 +1,6 @@
 import type { ModelProfile } from "./settings";
 
-// null keeps the model kind: unknown host, unparseable URL, or a path that names no item.
+// null keeps the model kind: no rule matched or the URL is unparseable. Host rules precede `.pdf`.
 function kindFromUrl(url: string): string | null {
 	let parsed: URL;
 	try {
@@ -11,19 +11,20 @@ function kindFromUrl(url: string): string | null {
 	const host = parsed.hostname.toLowerCase().replace(/^(www|m)\./, "");
 	const [first, second] = parsed.pathname.split("/").filter(Boolean);
 
-	if (host === "arxiv.org") return first === "abs" || first === "pdf" ? "paper" : null;
-	if (host === "github.com") return first && first !== "orgs" && second ? "repo" : null;
-	if (host === "youtube.com") return first === "watch" ? "video" : null;
-	if (host === "youtu.be") return first ? "video" : null;
-	return null;
+	if (host === "arxiv.org" && (first === "abs" || first === "pdf")) return "paper";
+	if (host === "github.com" && first && first !== "orgs" && second) return "repo";
+	if (host === "youtube.com" && first === "watch") return "video";
+	if (host === "youtu.be" && first) return "video";
+	return parsed.pathname.toLowerCase().endsWith(".pdf") ? "pdf" : null;
 }
 
-// Only `small` overrides; `standard` keeps the model kind so written rows stay identical.
+// Overrides under `small` or when `detect` is on; otherwise the model kind keeps rows identical.
 export function resolveKind(
 	profile: ModelProfile,
 	url: string,
-	modelKind: string
+	modelKind: string,
+	detect = false
 ): string {
-	if (profile !== "small") return modelKind;
+	if (profile !== "small" && !detect) return modelKind;
 	return kindFromUrl(url) ?? modelKind;
 }
