@@ -8,7 +8,8 @@
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"lint": "eslint src/ tests/ eval/",
 		"test": "vitest run",
-		"eval": "node eval/build.mjs"
+		"eval": "node eval/build.mjs",
+		"hooks:install": "sh scripts/install-hooks.sh"
 	},
 	"keywords": [],
 	"author": "",

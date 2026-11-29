@@ -17,21 +17,27 @@ Development setup and contribution guidelines.
    npm install
    ```
 
-3. Start the dev build (watch mode):
+3. Install the pre-commit hook, which runs lint and the type-check:
+
+   ```bash
+   npm run hooks:install
+   ```
+
+4. Start the dev build (watch mode):
 
    ```bash
    npm run dev
    ```
 
-4. Symlink the plugin into your test vault:
+5. Symlink the plugin into your test vault:
 
    ```bash
    ln -s /path/to/LinkVault /path/to/your-vault/.obsidian/plugins/linkvault
    ```
 
-5. In Obsidian, enable the plugin under **Settings → Community Plugins → LinkVault**.
+6. In Obsidian, enable the plugin under **Settings → Community Plugins → LinkVault**.
 
-6. Use **Ctrl/Cmd+Shift+I** to open the developer console for debugging.
+7. Use **Ctrl/Cmd+Shift+I** to open the developer console for debugging.
 
 ## Project Structure
 
@@ -58,6 +64,7 @@ docs/               # User documentation linked from README.md
 - All HTTP calls must use `requestUrl` from the `obsidian` module (never `fetch` or `axios`)
 - Keep functions small and focused
 - Use descriptive variable names
+- CI and the pre-commit hook run the same `npm run lint`
 
 ## Making Changes
 
