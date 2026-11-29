@@ -1,0 +1,14 @@
+{
+	"kbFolder": "Knowledge Base",
+	"indexFile": "Index",
+	"kbIndexExclusions": "Index",
+	"inboxFolder": "Inbox",
+	"headerMarker": "| Title | Link | Key Points |",
+	"afterProcessing": "keep",
+	"provider": "ollama",
+	"model": "granite4.1:3b-q4_K_M",
+	"ollamaHost": "http://localhost:11434",
+	"ollamaNumCtx": 8192,
+	"contentTruncateChars": 3000,
+	"debugMode": true
+}
