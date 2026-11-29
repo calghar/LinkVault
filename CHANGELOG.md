@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added the `llm` link note tag mode and the `tagPrompt` setting: one extra model call picks up to three tags from the 50 most used vault tags; picks outside the list are dropped
 - Added a duplicate check by link note `url` while `createLinkNotes` is on; the notice names the note's `kb_note` and nothing is written
 - Added a link note `summary` from one extra model call, capped at 500 characters, with the new `linkNoteSummaryPrompt` setting; blank or missing Inbox `why` is left out, and a failed call falls back to the key points
+- Added the `relatedLinks` setting (off by default): a new link note gets a marked region listing up to five other link notes that share a tag or its `kb_note`. Only link notes are written
+- Added the command "Build link digest" (`build-link-digest`): writes the link notes saved in the last 7 days, grouped by `kb_note`, into `LinkVault Digest.md` between markers; text outside the markers is kept and malformed markers write nothing
 
 ### Planned
 

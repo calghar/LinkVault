@@ -87,3 +87,26 @@ While link notes are on, a link note in the folder whose `url` matches the incom
 normalisation as the table scan) reports a duplicate naming its `kb_note`, and nothing is written.
 With no match, the table scan runs as before. If you delete a link note, the scan still finds the
 row. Notes outside the folder, and notes with no text `url`, are ignored.
+
+## Related links
+
+With **Related links** on (off by default), a new link note ends with a region between
+`<!-- BEGIN LinkVault related -->` and `<!-- END LinkVault related -->`. It links up to five other
+link notes in the folder that share a tag with the new note, or its `kb_note`. A shared tag scores 1
+and the same `kb_note` scores 1. Notes that score 0 are left out. Ties go to the newest
+`date_saved`, then the path.
+
+The region is written once, when the link note is created. No other file changes, and old link
+notes are not updated. With no match the region says so.
+
+## Weekly digest
+
+**Build link digest** writes `LinkVault Digest.md` in the vault root. Between
+`<!-- BEGIN LinkVault digest (auto-generated — do not edit inside) -->` and
+`<!-- END LinkVault digest -->` it lists every link note whose `date_saved` falls from 7 days ago
+through today, both days included, grouped by `kb_note` (newest first). Notes with no `kb_note` come
+last. With no match the region says so.
+
+The command creates the file when absent and rewrites only the region, so text you add above or
+below it stays. If only one marker is present, or the end marker comes first, nothing is written and
+you get a notice. It works while **Create link notes** is off and runs only when invoked.

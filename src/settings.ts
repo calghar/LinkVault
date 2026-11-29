@@ -43,6 +43,7 @@ export interface LinkVaultSettings {
 	linkNoteTags: LinkNoteTagMode;
 	tagPrompt: string;
 	linkNoteSummaryPrompt: string;
+	relatedLinks: boolean;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -162,6 +163,7 @@ concrete detail from the page. Do not repeat the title. Do not guess why the rea
 
 Reply ONLY with valid JSON — no markdown fences, no explanation:
 {"summary": "..."}`,
+	relatedLinks: false,
 };
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -673,5 +675,19 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl)
+			.setName("Related links")
+			.setDesc(
+				"List up to five link notes that share a tag or KB note in each new link note."
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.relatedLinks)
+					.onChange(async (value) => {
+						this.plugin.settings.relatedLinks = value;
+						await this.plugin.saveSettings();
+					})
+			);
 	}
 }
