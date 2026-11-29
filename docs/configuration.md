@@ -127,6 +127,41 @@ carry a schema, and `standard` request bodies are unchanged.
 is not installed, when **Context window** is above the model's own limit, or when the model has
 8 billion parameters or fewer while the profile is `standard`. The click never changes a setting.
 
+### Capture
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| Use clipper properties | Use Web Clipper properties in place of the extract call when possible | off |
+| Detect bad pages | Leave empty clips and block or error pages in the Inbox without calling the model | off |
+| Detect URL kinds | Label YouTube, arXiv, GitHub and `.pdf` links by URL, whatever the model replied | off |
+| Routing rules | One rule per line, `pattern -> Note` or `pattern -> Note > Section`; matching links skip the file-match call. See [Routing](routing.md#routing-rules) | empty |
+| Review note | Path of a note that lists bare-name matches, section fallbacks and links left in the Inbox; a path inside the KB or Inbox folder is refused. See [Routing](routing.md#review-note) | empty |
+
+With **Use clipper properties** on, a note whose `title` is set and whose `description` is 20 or
+more characters and differs from the title (ignoring case) is filed with that title and the
+description, cut to the key-point limit, as its key points. The extract call is skipped.
+
+Otherwise the extract and new-note prompts' `{{content}}` starts with the `site`, `author`,
+`published`, `description`, `tags` and `highlights` properties that hold text or a list of text,
+then the note body, all within the content truncation limit. Other value types are ignored.
+
+With **Detect bad pages** on, a note is left in the Inbox, with no model call and whatever
+**After processing** says, when its body (frontmatter excluded) has:
+
+- fewer than 150 words and contains one of `just a moment`, `enable javascript and cookies`,
+  `verify you are human`, `access denied`, `page not found` or `sign in to continue`
+  (ignoring case). The notice says `blocked page: <phrase>`.
+- fewer than 25 words and no such phrase. The notice says `empty page`.
+
+A page of 150 words or more is never rejected. Short real pages can match, so the setting is off
+by default.
+
+With **Detect URL kinds** on, the link's `kind` comes from its URL when a rule matches, and the
+model's `kind` is kept otherwise: `youtube.com/watch` and `youtu.be/<id>` are `video`,
+`arxiv.org/abs` and `arxiv.org/pdf` are `paper`, `github.com/<owner>/<repo>` is `repo`, and any
+other path ending in `.pdf` is `pdf`. The `small` profile applies the same rules whatever this
+setting says, including `pdf`.
+
 ### Debug
 
 **Debug mode** logs every prompt and raw model reply to the developer console

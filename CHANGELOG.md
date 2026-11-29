@@ -8,9 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Planned
 
-- **Routing confirmation** — a dialog to confirm a new note's name before it is created, offering existing notes as alternatives.
 - **MLX provider** — native Apple Silicon inference, typically faster than the llama.cpp backend for local models.
-- **Growth** — mobile support (flip `isDesktopOnly`), batch-process the whole Inbox, and a `normalizePath()` pass for clean re-submission.
+- **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.
+
+## [1.4.0] - 2026-11-29
+
+### Added
+
+- Added a **Detect URL kinds** setting (off by default) that labels YouTube, arXiv, GitHub and `.pdf` links as `video`, `paper`, `repo` and `pdf` whatever the model replied; the `small` profile also labels `.pdf` links
+- Added the **Use clipper properties** setting (off by default): a Web Clipper `description` of 20+ characters is filed as the key points with no extract call; otherwise `site`, `author`, `published`, `description`, `tags` and `highlights` lead the content sent to the AI
+- Added the **Detect bad pages** setting (off by default): a clip under 25 words, or under 150 words with a block-page phrase such as `just a moment`, is left in the Inbox with no AI call and the reason `empty page` or `blocked page: <phrase>` in the notice
+- Added the **Process all Inbox notes** command (`process-inbox`), which files every Inbox note in path order, stops when run again or after three errors in a row, and lists the notes it left
+- Added the **Undo last filing** command (`undo-last-filing`), which reverts the latest single or batch run newest first and reports rows you edited
+- Added the **Routing rules** setting (empty by default): `pattern -> Note` or `pattern -> Note > Section` lines send matching links to that note with no file-match or new-note call; bad lines are listed by number in the settings tab
+- Added the **Confirm before filing** setting (`Off` by default): `New notes` asks before a new note is created, and `All` also lets you change the section, title and key points before anything is written; cancel leaves the note in the Inbox, and a batch defers such notes as `needs confirmation`
+- Added an optional review note that records bare-name matches, section fallbacks and links left in Inbox
+
+### Internal
+
+- Split `processLink` into `processInboxNote`, which returns a typed outcome, and a wrapper that shows the unchanged notices
+- Added `src/rules.ts`, a parser and matcher for routing rules
 
 ## [1.3.0] - 2026-11-29
 
