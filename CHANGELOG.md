@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **MLX provider** — native Apple Silicon inference, typically faster than the llama.cpp backend for local models.
 - **Growth** — mobile support (flip `isDesktopOnly`), batch-process the whole Inbox, and a `normalizePath()` pass for clean re-submission.
 
+### Internal
+
+- Added a CI workflow running lint, tests and build, and extended `npm run lint` to cover `tests/`
+
 ## [1.2.0] - 2026-08-08
 
 ### Changed

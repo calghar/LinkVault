@@ -1,3 +1,4 @@
+import js from "@eslint/js";
 import tsparser from "@typescript-eslint/parser";
 import obsidianmd from "eslint-plugin-obsidianmd";
 
@@ -27,5 +28,10 @@ export default [
 				},
 			],
 		},
+	},
+	{
+		files: ["tests/**/*.ts"],
+		languageOptions: { parser: tsparser },
+		rules: js.configs.recommended.rules,
 	},
 ];

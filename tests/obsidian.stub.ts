@@ -15,6 +15,7 @@ export class TFolder {
 }
 
 export class Notice {
+	// eslint-disable-next-line no-unused-vars -- parameter properties are used
 	constructor(public message: string, public timeout?: number) {}
 }
 
@@ -28,7 +29,9 @@ export class App {
 // Never instantiated by a test — it exists so settings.ts can be imported for its defaults.
 export class PluginSettingTab {
 	constructor(
+		// eslint-disable-next-line no-unused-vars -- parameter property
 		public app: App,
+		// eslint-disable-next-line no-unused-vars -- parameter property
 		public plugin: unknown
 	) {}
 }
@@ -48,12 +51,14 @@ export interface RequestResponse {
 }
 
 // ESM live binding: a test reassigns this via setRequestUrl and the provider modules see it.
+// eslint-disable-next-line no-unused-vars -- type-position parameter name
 export let requestUrl: (options: RequestOptions) => Promise<RequestResponse> =
 	() => {
 		throw new Error("requestUrl was called without a stub");
 	};
 
 export function setRequestUrl(
+	// eslint-disable-next-line no-unused-vars -- type-position parameter name
 	fn: (options: RequestOptions) => Promise<RequestResponse>
 ): void {
 	requestUrl = fn;
