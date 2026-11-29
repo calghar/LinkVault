@@ -49,6 +49,8 @@ export interface LinkVaultSettings {
 	ollamaNumCtx: number;
 	customBaseUrl: string;
 	maxTokens: number;
+	// Seconds before a request fails with network_error; 0 sets no timer.
+	requestTimeoutSeconds: number;
 	openaiCompatBaseUrl: string;
 	openaiCompatPreset: OpenAICompatPreset;
 	routingModel: string;
@@ -143,6 +145,7 @@ export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	ollamaNumCtx: 8192,
 	customBaseUrl: "",
 	maxTokens: 300,
+	requestTimeoutSeconds: 0,
 	openaiCompatBaseUrl: "http://localhost:1234/v1",
 	openaiCompatPreset: "lmstudio",
 	routingModel: "",
@@ -603,6 +606,24 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						const num = Number.parseInt(value, 10);
 						if (!Number.isNaN(num) && num > 0) {
 							this.plugin.settings.maxTokens = num;
+							await this.plugin.saveSettings();
+						}
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Request timeout (seconds)")
+			.setDesc(
+				"0 waits as long as the server takes. A request that takes longer fails with a network error and is not retried."
+			)
+			.addText((text) =>
+				text
+					.setPlaceholder("0")
+					.setValue(String(this.plugin.settings.requestTimeoutSeconds))
+					.onChange(async (value) => {
+						const num = Number(value);
+						if (value.trim() !== "" && Number.isFinite(num) && num >= 0) {
+							this.plugin.settings.requestTimeoutSeconds = num;
 							await this.plugin.saveSettings();
 						}
 					})

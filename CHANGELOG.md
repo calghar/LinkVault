@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Added a `/models` check to **Test connection** for `openai-compatible`: it names a missing model with up to 10 listed ids, accepts an empty model when the server lists exactly one, and falls back to a chat call on a 404
 - Added a **Routing model** setting: when set, the file and section match calls use it and extraction and new note naming keep the main model; **Test connection** tests it and labels its failure
 - Added a mobile hint under **Provider** when the Ollama host or OpenAI-compatible Base URL is `localhost` or `127.0.0.1` on a phone or tablet
+- Added the `requestTimeoutSeconds` setting (`0` by default): a request with no reply in that time fails with `network_error` and is not retried; `0` adds no timer
 
 ### Internal
 

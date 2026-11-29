@@ -90,6 +90,7 @@ marker will no longer be matched into.
 | Keep alive | How long Ollama keeps the model loaded: `10m`, `1h`, `300` (seconds) or `-1` (forever). Empty sends nothing (Ollama only) | — |
 | Custom base URL | Override the default API endpoint | — |
 | Max tokens | Max tokens for LLM responses | `300` |
+| Request timeout (seconds) | A request with no reply after this many seconds fails with `network_error` and is not retried; the request itself keeps running. `0` adds no timeout. Applies to every provider and **Test connection** | `0` |
 
 Ollama requests carry `temperature: 0`, the **context window** above as `num_ctx`, and **max
 tokens** as `num_predict`. Left to Ollama's own defaults these are wrong for routing: the model's

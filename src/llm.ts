@@ -157,16 +157,35 @@ function resolveApiKey(app: App, providerName: string): string {
 	return key;
 }
 
+const MS_PER_SECOND = 1000;
+// Longest delay setTimeout takes; a larger one fires at once.
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
+// requestUrl has no timeout, so the request races a timer and keeps running after it loses.
+// Anything but a finite number above 0 adds no timer.
+function withTimeout<T>(request: Promise<T>, seconds: number): Promise<T> {
+	if (!Number.isFinite(seconds) || seconds <= 0) return request;
+	let timer: number | undefined;
+	const expired = new Promise<never>((_, reject) => {
+		timer = activeWindow.setTimeout(
+			() => reject(new LLMError(`No reply within ${seconds} s.`, "network_error", false)),
+			Math.min(seconds * MS_PER_SECOND, MAX_TIMER_MS)
+		);
+	});
+	return Promise.race([request, expired]).finally(() => activeWindow.clearTimeout(timer));
+}
+
 // One request: transport errors and non-200 statuses become LLMError; `pick` extracts the
 // reply text and a non-string result is a format error. Without `pick` it returns "".
 async function send<T = unknown>(
+	timeoutSeconds: number,
 	params: Omit<RequestUrlParam, "throw">,
 	name = "",
 	pick?: (json: T | undefined) => unknown
 ): Promise<string> {
 	let response;
 	try {
-		response = await requestUrl({ ...params, throw: false });
+		response = await withTimeout(requestUrl({ ...params, throw: false }), timeoutSeconds);
 	} catch (err) {
 		throw classifyError(err);
 	}
@@ -204,6 +223,7 @@ class AnthropicProvider implements LLMProvider {
 		const apiKey = resolveApiKey(this.app, "Anthropic");
 		return withRetry(() =>
 			send<{ content?: { text?: string }[] }>(
+				this.settings.requestTimeoutSeconds,
 				{
 					url: `${this.baseUrl}/v1/messages`,
 					method: "POST",
@@ -226,7 +246,7 @@ class AnthropicProvider implements LLMProvider {
 
 	async testConnection(): Promise<boolean> {
 		const apiKey = resolveApiKey(this.app, "Anthropic");
-		await send({
+		await send(this.settings.requestTimeoutSeconds, {
 			url: `${this.baseUrl}/v1/messages`,
 			method: "POST",
 			headers: {
@@ -273,6 +293,7 @@ class OllamaProvider implements LLMProvider {
 	private generate(prompt: string, format?: JsonSchema): Promise<string> {
 		return withRetry(() =>
 			send<{ response?: string }>(
+				this.settings.requestTimeoutSeconds,
 				{
 					url: `${this.host}/api/generate`,
 					method: "POST",
@@ -299,7 +320,10 @@ class OllamaProvider implements LLMProvider {
 	}
 
 	async testConnection(): Promise<boolean> {
-		await send({ url: `${this.host}/api/tags`, method: "GET" });
+		await send(this.settings.requestTimeoutSeconds, {
+			url: `${this.host}/api/tags`,
+			method: "GET",
+		});
 		return true;
 	}
 }
@@ -321,6 +345,7 @@ class OpenRouterProvider implements LLMProvider {
 		const apiKey = resolveApiKey(this.app, "OpenRouter");
 		return withRetry(() =>
 			send<{ choices?: { message?: { content?: string } }[] }>(
+				this.settings.requestTimeoutSeconds,
 				{
 					url: `${this.baseUrl}/chat/completions`,
 					method: "POST",
@@ -344,7 +369,7 @@ class OpenRouterProvider implements LLMProvider {
 
 	async testConnection(): Promise<boolean> {
 		const apiKey = resolveApiKey(this.app, "OpenRouter");
-		await send({
+		await send(this.settings.requestTimeoutSeconds, {
 			url: `${this.baseUrl}/chat/completions`,
 			method: "POST",
 			headers: {
@@ -439,6 +464,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
 		});
 		return withRetry(() =>
 			send<{ choices?: { message?: { content?: string } }[] }>(
+				this.settings.requestTimeoutSeconds,
 				params,
 				"OpenAI-compatible",
 				(json) => json?.choices?.[0]?.message?.content
@@ -450,7 +476,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
 	async testConnection(): Promise<boolean> {
 		const ids = await this.listModels();
 		const model = ids ? this.pickModel(ids) : this.settings.model;
-		await send(this.request("Hi", 1, {}, model));
+		await send(this.settings.requestTimeoutSeconds, this.request("Hi", 1, {}, model));
 		this.testedModel = model;
 		return true;
 	}
@@ -460,6 +486,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
 		const listed: { ids: string[] | null } = { ids: null };
 		try {
 			await send<{ data?: { id?: unknown }[] }>(
+				this.settings.requestTimeoutSeconds,
 				{ url: `${this.baseUrl}/models`, method: "GET", headers: this.headers() },
 				"OpenAI-compatible",
 				(json) => {
