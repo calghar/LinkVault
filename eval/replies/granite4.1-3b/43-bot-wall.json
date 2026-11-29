@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "a73abeb6dfd4407a878651f5b8578fcab0c58a187804ad4bb0d50364934dfe78",
+			"reply": "{\n  \"title\": \"Verify you are human\",\n  \"keypoints\": \"A simple CAPTCHA check to ensure you are not a bot.\",\n  \"kind\": \"tool\",\n  \"domain\": \"web security\"\n}"
+		},
+		{
+			"hash": "ecd1453027aa7e107ce407ffe868715451f43dd021681c48130bc03e09f56eee",
+			"reply": "NEW: web-security"
+		},
+		{
+			"hash": "a1b0cd087a66564b25beb9fe04b2a997f1cbc4bdf3db51562c502e02a44baed9",
+			"reply": "{\"name\": \"Security\", \"tags\": [\"authentication\", \"verification\", \"bot-prevention\"], \"description\": \"This note collects links related to human verification methods and CAPTCHA technologies.\", \"section\": \"CAPTCHA and Human Verification\"}"
+		}
+	]
+}

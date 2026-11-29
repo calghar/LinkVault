@@ -58,6 +58,7 @@ marker will no longer be matched into.
 | Model | Model name | `claude-haiku-4-5-20251001` |
 | Ollama host | Ollama instance URL (Ollama only) | `http://localhost:11434` |
 | Context window | Tokens of context sent to Ollama, 1024–131072 (Ollama only) | `8192` |
+| Keep alive | How long Ollama keeps the model loaded: `10m`, `1h`, `300` (seconds) or `-1` (forever). Empty sends nothing (Ollama only) | — |
 | Custom base URL | Override the default API endpoint | — |
 | Max tokens | Max tokens for LLM responses | `300` |
 
@@ -66,6 +67,9 @@ tokens** as `num_predict`. Left to Ollama's own defaults these are wrong for rou
 sampling temperature is tuned for open-ended generation, and the server's context window is 4096
 regardless of the model's real one — large enough to silently truncate the candidate list for a KB
 of any size. Raise the context window if LinkVault warns that the match prompt exceeds it.
+
+**Keep alive** is sent as `keep_alive` only when set. A value that is not an integer or an integer
+followed by `s`, `m` or `h` is ignored, and the field returns to the stored value.
 
 ### Prompts (advanced)
 
@@ -100,6 +104,29 @@ only when the reply names a file *exactly* — see that page for why.
 
 Editing a prompt opts it out of automatic updates: once its text differs from a shipped
 default, LinkVault treats it as yours and never replaces it.
+
+### Model profile
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| Model profile | `standard` or `small` (local models of 1B to 8B parameters) | `standard` |
+
+`small` sends the shipped small-model prompt for the extract and file match steps, but only
+while the stored prompt still equals the shipped default. An edited prompt is sent as written in
+both profiles. Switching profile never rewrites a stored prompt, and a missing or unrecognised
+value behaves as `standard`.
+
+`small` also cuts an over-long table title or key points at the last space inside the limit and
+adds `...`. `standard` keeps the original cut.
+
+With `small` and Ollama, the extract and new note requests also carry a JSON schema in the
+`format` field, so the reply always parses. A server that answers the schema with a 4xx status
+(other than 429) is asked again once without it. File match and section match requests never
+carry a schema, and `standard` request bodies are unchanged.
+
+**Test connection** with Ollama also checks the model and adds a hint to the notice when the model
+is not installed, when **Context window** is above the model's own limit, or when the model has
+8 billion parameters or fewer while the profile is `standard`. The click never changes a setting.
 
 ### Capture
 

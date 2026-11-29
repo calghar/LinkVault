@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "67402419a645c17bff692dc6ef971bdc49878ed452c0718538afcb8b2ee11036",
+			"reply": "{\n  \"title\": \"Knitting a Cable Sweater from Scratch\",\n  \"keypoints\": \"A step-by-step pattern for a top-down cable sweater with swatching, casting on, yoke shaping, sleeve division, and a four-row cable repeat, plus troubleshooting tips for twisted stitches and uneven tension.\",\n  \"kind\": \"tool\",\n  \"domain\": \"craft\"\n}"
+		},
+		{
+			"hash": "d99dd0ee4f15abd24557b6aef40399f02625bca7b0d3a65a256e1044760d5956",
+			"reply": "NEW: knitting-craft"
+		},
+		{
+			"hash": "b318571cd34dd75c7b44f07be709df4ea9980d729daea82b002dd42d0c2e1f66",
+			"reply": "{\"name\": \"Crafting-Hobbies\", \"tags\": [\"knitting\", \"crochet\", \"textiles\"], \"description\": \"A collection of links and resources for knitting techniques, patterns, and related tools.\", \"section\": \"Introduction to Knitting\"}"
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "690bcbec9f6d1adb994defe3fead110fdce65e0de5afa9dbe9353a62a4c8a2ba",
+			"reply": "{\n  \"title\": \"Weekly Links Roundup: Go, Coffee and Index Funds\",\n  \"keypoints\": \"A newsletter featuring a post on Go error wrapping, reviews of espresso grinders, a long read on index fund fees, a talk on hospital scheduling software, a gallery of pocket synthesisers, and a lemon curd recipe.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"technology\"\n}"
+		},
+		{
+			"hash": "9969f70295f0428530867f25f9f01a2fa9d9e514c38948e32c0a386d84a1a387",
+			"reply": "MATCH: Go-Programming"
+		},
+		{
+			"hash": "ed20a9d7c731333cafada2a8f98da6596c2c1f25aeacf65befce690fa1a0b945",
+			"reply": "MATCH: Concurrency & Profiling"
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "82add53af06acaacfc5f9dc6923193355c8cfaa6311f923636f9d418b35d10a2",
+			"reply": "{\n  \"title\": \"Gongfu Steeping for Oolong\",\n  \"keypoints\": \"Explains the technique of gongfu brewing for oolong tea, detailing leaf amount, water temperature, and steeping times that affect flavor progression.\",\n  \"kind\": \"guide\",\n  \"domain\": \"tea\"\n}"
+		},
+		{
+			"hash": "957db95c99d8ebc95232260fb8f1583db21c240d31475bdf7cd5c6b4c7de3b97",
+			"reply": "MATCH: Tea-Brewing"
+		},
+		{
+			"hash": "14a30985105452504a39209d944a1e4be2d9ff409f5c8459317fc4dc772fe702",
+			"reply": "MATCH: Leaf & Water"
+		}
+	]
+}

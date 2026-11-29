@@ -1,12 +1,13 @@
 import { App, Notice, PluginSettingTab, Setting, SecretComponent } from "obsidian";
 import type LinkVaultPlugin from "./main";
-import { createProvider, LLMError } from "./llm";
+import { createProvider, LLMError, ollamaCapabilityHints } from "./llm";
 import { readApiKey, writeApiKey, clearApiKey } from "./secrets";
 import { parseRules } from "./rules";
 import { reviewPathAllowed } from "./review";
 
 export type LLMProviderType = "anthropic" | "ollama" | "openrouter";
 export type AfterProcessing = "trash" | "keep";
+export type ModelProfile = "standard" | "small";
 
 export interface LinkVaultSettings {
 	// Knowledge Base
@@ -33,6 +34,9 @@ export interface LinkVaultSettings {
 	newNotePrompt: string;
 	contentTruncateChars: number;
 
+	// Model profile
+	modelProfile: ModelProfile;
+
 	// Debug
 	debugMode: boolean;
 
@@ -42,6 +46,8 @@ export interface LinkVaultSettings {
 	routingRules: string;
 	confirmFiling: "off" | "new-notes" | "all";
 	reviewNotePath: string;
+	// Ollama keep-alive: "" leaves the field out of the request.
+	ollamaKeepAlive: string;
 }
 
 export const DEFAULT_MODELS: Record<LLMProviderType, string> = {
@@ -143,6 +149,8 @@ Reply ONLY with valid JSON — no markdown fences, no explanation:
 	routingRules: "",
 	confirmFiling: "off",
 	reviewNotePath: "",
+	modelProfile: "standard",
+	ollamaKeepAlive: "",
 };
 
 const ROUTING_RULES_DESC =
@@ -155,6 +163,13 @@ export function ruleDescription(text: string): string {
 	return errors.length === 0
 		? ROUTING_RULES_DESC
 		: `${ROUTING_RULES_DESC} Ignored: ${errors.join("; ")}.`;
+}
+
+// An integer (seconds, negative keeps the model loaded) or an integer with an s, m or h unit.
+const KEEP_ALIVE_PATTERN = /^-?\d+[smh]?$/;
+
+export function isValidKeepAlive(value: string): boolean {
+	return KEEP_ALIVE_PATTERN.test(value);
 }
 
 // Ollama allocates a KV cache proportional to num_ctx, so an unbounded value can exhaust the
@@ -375,6 +390,27 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 						);
 					});
 				});
+
+			new Setting(containerEl)
+				.setName("Keep alive")
+				.setDesc(
+					"How long Ollama keeps the model loaded, for example 10m, 1h, 300 (seconds) or -1 (forever). Empty uses the server default."
+				)
+				.addText((text) => {
+					text.setPlaceholder("10m")
+						.setValue(this.plugin.settings.ollamaKeepAlive)
+						.onChange(async (value) => {
+							const trimmed = value.trim();
+							if (trimmed === "" || isValidKeepAlive(trimmed)) {
+								this.plugin.settings.ollamaKeepAlive = trimmed;
+								await this.plugin.saveSettings();
+							}
+						});
+					// Invalid input is ignored, so on blur the field shows what is stored.
+					text.inputEl.addEventListener("blur", () => {
+						text.setValue(this.plugin.settings.ollamaKeepAlive);
+					});
+				});
 		}
 
 		if (this.plugin.settings.provider === "openrouter") {
@@ -427,7 +463,12 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 								this.plugin.settings
 							);
 							await provider.testConnection();
-							new Notice("Connection successful");
+							const { settings } = this.plugin;
+							const hints =
+								settings.provider === "ollama"
+									? await ollamaCapabilityHints(settings)
+									: [];
+							new Notice(["Connection successful", ...hints].join("\n"));
 						} catch (err) {
 							const msg =
 								err instanceof LLMError
@@ -439,6 +480,23 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 							button.setDisabled(false);
 							button.setButtonText("Test connection");
 						}
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Model profile")
+			.setDesc(
+				"The small profile suits local models with 1 to 8 billion parameters. It swaps in prompts tuned for them, but only for prompts you have not edited."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("standard", "Standard")
+					.addOption("small", "Small local model")
+					.setValue(this.plugin.settings.modelProfile)
+					.onChange(async (value) => {
+						this.plugin.settings.modelProfile =
+							value as ModelProfile;
+						await this.plugin.saveSettings();
 					})
 			);
 

@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "83dd421192c647c1abe65bd55e6f9cc677373aeac466603a265dcf8d06eb64fa",
+			"reply": "{\n  \"title\": \"Starting a Backyard Beehive\",\n  \"keypoints\": \"A beginner guide covering choosing hive type, ordering nucleus colony, tools, inspections, swarm prevention, winter feed, and local registration requirements.\",\n  \"kind\": \"blog post\",\n  \"domain\": \"agriculture\"\n}"
+		},
+		{
+			"hash": "3b561fee0125157561d1b21a838ebb4f27e7025d8f65fb302f0003a8e54ed46f",
+			"reply": "NEW: backyard-beekeeping"
+		},
+		{
+			"hash": "671363dbffbec5e0d091deab75d34d3ab039de4f2500d7b80cc2e7661ad0f6c5",
+			"reply": "{\"name\": \"Agriculture\", \"tags\": [\"honeybees\", \"beekeeping\", \"backyard\"], \"description\": \"This note collects links related to starting and maintaining a backyard beehive, including hive types, colony management, tools, and seasonal care.\", \"section\": \"Introduction to Beekeeping\"}"
+		}
+	]
+}

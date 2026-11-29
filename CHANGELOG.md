@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- Added the `modelProfile` setting (`standard` or `small`); `small` sends the small-model prompts for unedited extract and file match prompts
+- Added an Ollama **Keep alive** setting that sets `keep_alive` on requests; empty sends nothing
+- Added word-boundary cuts for the table title and key points while `modelProfile` is `small`; `standard` rows are unchanged
+- Added JSON-schema `format` on Ollama extract and new note requests when `modelProfile` is `small`; a 4xx reply other than 429 is resent once without it
+- Added URL-kind labels for arXiv, GitHub and YouTube while `modelProfile` is `small`
+- Added capability hints to the Ollama **Test connection** notice: model not installed, context window above the model limit, and a small model that suggests the `small` profile; no setting is changed
 - **Use clipper properties** setting (off by default): a Web Clipper `description` of 20+ characters is filed as the key points with no extract call; otherwise `site`, `author`, `published`, `description`, `tags` and `highlights` lead the content sent to the AI
 - **Detect bad pages** setting (off by default): a clip under 25 words, or under 150 words with a block-page phrase such as `just a moment`, is left in the Inbox with no AI call and the reason `empty page` or `blocked page: <phrase>` in the notice
 - Added the **Process all Inbox notes** command (`process-inbox`), which files every Inbox note in path order, stops when run again or after three errors in a row, and lists the notes it left

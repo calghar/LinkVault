@@ -3,6 +3,7 @@ import type { LinkVaultSettings } from "./settings";
 import {
 	configuredContextWindow,
 	createProvider,
+	type AskOptions,
 	type LLMProvider,
 } from "./llm";
 import {
@@ -11,6 +12,7 @@ import {
 	getSections,
 	sanitizePromptText,
 	truncate,
+	truncateAtWord,
 	resolveMatch,
 	insertTableRow,
 	buildNewKBFile,
@@ -27,6 +29,8 @@ import type { FilingRecord } from "./undo";
 import { matchRule, parseRules, type RoutingRule } from "./rules";
 import { confirmMode, decideFiling, type Confirmer } from "./confirm-modal";
 import { REASON_BARE_NAME, REASON_SECTION_FALLBACK, recordReview, reviewSource } from "./review";
+import { effectivePrompt, structuredOptions } from "./profile";
+import { resolveKind } from "./url-kind";
 
 const LOG_PREFIX = "[LinkVault]";
 const RULE_SECTION_MISSING = "rule section missing";
@@ -98,18 +102,33 @@ async function extractMetadata(
 	provider: LLMProvider,
 	settings: LinkVaultSettings,
 	content: string,
-	fallbackTitle: string
+	fallbackTitle: string,
+	url: string
 ): Promise<ExtractedMetadata> {
 	try {
-		const prompt = renderPrompt(settings.extractPrompt, { content });
-		const raw = await ask(provider, settings, prompt, "extract");
+		const prompt = renderPrompt(effectivePrompt(settings, "extractPrompt"), {
+			content,
+		});
+		const raw = await ask(
+			provider,
+			settings,
+			prompt,
+			"extract",
+			structuredOptions(settings, "extractPrompt")
+		);
 		log(settings, "Extract raw response:", raw);
 
 		const parsed = extractJSON(raw);
+		// Only `small` cuts on a word; `standard` keeps the 1.2.0 cut so written rows stay identical.
+		const cut = settings.modelProfile === "small" ? truncateAtWord : truncate;
 		return {
-			title: truncate(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
-			keypoints: truncate(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
-			kind: truncate(parsed?.kind ?? "", AXIS_MAX_CHARS),
+			title: cut(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
+			keypoints: cut(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
+			kind: resolveKind(
+				settings.modelProfile,
+				url,
+				truncate(parsed?.kind ?? "", AXIS_MAX_CHARS)
+			),
 			domain: truncate(parsed?.domain ?? "", AXIS_MAX_CHARS),
 		};
 	} catch (err) {
@@ -133,7 +152,8 @@ async function ask(
 	provider: LLMProvider,
 	settings: LinkVaultSettings,
 	prompt: string,
-	label: string
+	label: string,
+	options?: AskOptions
 ): Promise<string> {
 	const contextWindow = configuredContextWindow(settings);
 	const estimate = Math.ceil(prompt.length / CHARS_PER_TOKEN);
@@ -147,7 +167,7 @@ async function ask(
 		);
 	}
 
-	return provider.ask(prompt);
+	return provider.ask(prompt, options);
 }
 
 async function chooseKBFile(
@@ -167,7 +187,7 @@ async function chooseKBFile(
 	);
 	log(settings, "Available KB files:", described);
 
-	const prompt = renderPrompt(settings.fileMatchPrompt, {
+	const prompt = renderPrompt(effectivePrompt(settings, "fileMatchPrompt"), {
 		title: metadata.title,
 		keypoints: routingSummary(metadata),
 		fileList: described.join("\n"),
@@ -209,13 +229,19 @@ async function deriveNewNote(
 	existingBasenames: string[]
 ): Promise<DerivedNote | null> {
 	try {
-		const prompt = renderPrompt(settings.newNotePrompt, {
+		const prompt = renderPrompt(effectivePrompt(settings, "newNotePrompt"), {
 			title: metadata.title,
 			keypoints: metadata.keypoints,
 			content,
 			fileList: existingBasenames.join("\n"),
 		});
-		const raw = await ask(provider, settings, prompt, "new-note");
+		const raw = await ask(
+			provider,
+			settings,
+			prompt,
+			"new-note",
+			structuredOptions(settings, "newNotePrompt")
+		);
 		log(settings, "New note raw response:", raw);
 
 		const parsed = extractJSON(raw);
@@ -334,7 +360,7 @@ async function matchSection(
 
 	let chosen: string | null = null;
 	try {
-		const prompt = renderPrompt(settings.sectionMatchPrompt, {
+		const prompt = renderPrompt(effectivePrompt(settings, "sectionMatchPrompt"), {
 			title: metadata.title,
 			keypoints: routingSummary(metadata),
 			sectionList: sections.join("\n"),
@@ -488,7 +514,9 @@ async function fileInboxNote(
 				kind: "",
 				domain: "",
 			}
-		: await extractMetadata(provider, settings, truncatedContent, fallbackTitle);
+		: await extractMetadata(
+				provider, settings, truncatedContent, fallbackTitle, url
+			);
 	log(settings, "Extracted metadata:", metadata);
 
 	const kbFiles = getKBFiles(app, settings);

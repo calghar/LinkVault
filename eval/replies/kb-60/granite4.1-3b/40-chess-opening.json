@@ -1,0 +1,16 @@
+{
+	"steps": [
+		{
+			"hash": "75990b14cfda98d5ab2980c18f2692130fee6d886a0b97805866c65a6c696719",
+			"reply": "{\n  \"title\": \"A Practical Repertoire Against 1.e4\",\n  \"keypoints\": \"Comparing Caro-Kann, Scandinavian, and French defenses with theory, risk, pawn structures, endgames, and a suggested 20-minute daily study plan for six weeks.\",\n  \"kind\": \"report\",\n  \"domain\": \"chess\"\n}"
+		},
+		{
+			"hash": "6b81bf5ca2468b6abece556bfbe9461ec75a9f3f631099f62d02c26ecbe39adf",
+			"reply": "NEW: chess-strategy-report"
+		},
+		{
+			"hash": "69bce9ae744d2a13464be1e6adb5b16099f121ce5584dbafd0803454b5162b27",
+			"reply": "{\"name\": \"Chess Strategies\", \"tags\": [\"opening-theory\", \"chess-defenses\", \"endgame\"], \"description\": \"A collection of links covering various chess opening defenses and related resources for improving understanding of Caro-Kann, Scandinavian, and French openings.\", \"section\": \"Introduction to Chess Opening Repertoire\"}"
+		}
+	]
+}
