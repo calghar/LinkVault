@@ -24,6 +24,7 @@ import {
 } from "./vault";
 import { parseMatchReply } from "./match";
 import { effectivePrompt, structuredOptions } from "./profile";
+import { resolveKind } from "./url-kind";
 
 const LOG_PREFIX = "[LinkVault]";
 
@@ -92,7 +93,8 @@ async function extractMetadata(
 	provider: LLMProvider,
 	settings: LinkVaultSettings,
 	content: string,
-	fallbackTitle: string
+	fallbackTitle: string,
+	url: string
 ): Promise<ExtractedMetadata> {
 	try {
 		const prompt = renderPrompt(effectivePrompt(settings, "extractPrompt"), {
@@ -113,7 +115,11 @@ async function extractMetadata(
 		return {
 			title: cut(parsed?.title ?? fallbackTitle, CELL_TITLE_MAX),
 			keypoints: cut(parsed?.keypoints ?? "", CELL_KEYPOINTS_MAX),
-			kind: truncate(parsed?.kind ?? "", AXIS_MAX_CHARS),
+			kind: resolveKind(
+				settings.modelProfile,
+				url,
+				truncate(parsed?.kind ?? "", AXIS_MAX_CHARS)
+			),
 			domain: truncate(parsed?.domain ?? "", AXIS_MAX_CHARS),
 		};
 	} catch (err) {
@@ -394,7 +400,7 @@ export async function processLink(
 	const provider = createProvider(app, settings);
 
 	const metadata = await extractMetadata(
-		provider, settings, truncatedContent, fallbackTitle
+		provider, settings, truncatedContent, fallbackTitle, url
 	);
 	log(settings, "Extracted metadata:", metadata);
 
