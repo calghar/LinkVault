@@ -10,6 +10,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.
 
+## [1.6.2] - 2026-11-29
+
+### Added
+
+- Added `npm run hooks:install`, which installs a pre-commit hook that runs `npm run lint` and the type check
+
+### Changed
+
+- Changed the minimum Obsidian version to `1.13.0`; the settings tab now uses only `getSettingDefinitions()` and no longer provides the deprecated `display()`
+- Changed the `process-inbox` command name to **Process all inbox notes**
+- Changed `npm run lint` to run the typed `typescript-eslint` rules and `no-console` on `src/`, `tests/` and `eval/`
+- Changed console output to go through `src/log.ts`, with debug output still gated by `debugMode`
+
+### Fixed
+
+- Fixed the `obsidianmd/ui/sentence-case` disable and undescribed lint directives flagged by the plugin review: the command name now passes the rule and no disable remains in `src/`
+- Fixed `globalThis` use in `eval/run.ts` and unsafe typed values in `src/llm.ts` and `src/row-template.ts`
+
 ## [1.6.1] - 2026-11-29
 
 ### Fixed
