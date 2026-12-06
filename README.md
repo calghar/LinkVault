@@ -14,6 +14,7 @@ An Obsidian plugin that saves web-clipped links into your knowledge base. One co
 - Creates a new note, named after the subject area, when nothing existing fits — matching the structure of your hand-written notes
 - Skips links already filed anywhere in your KB, and tells you which note holds them
 - Files the whole Inbox in one run with the **Process all inbox notes** command, showing progress and listing every note it left behind
+- Files a story from a generated news digest with the **Keep digest story** command, no clipping needed. See [Keeping digest stories](docs/web-clipper.md#keeping-digest-stories)
 - Undoes the last filing, or the last batch run, with the **Undo last filing** command, without touching anything you edited since
 - Maintains an auto-generated index of your KB files and sections, never touching your curated notes
 - All prompts are customisable via template variables
@@ -27,6 +28,10 @@ An Obsidian plugin that saves web-clipped links into your knowledge base. One co
 3. LinkVault extracts a title and summary, then picks a KB note and a section within it
 4. If the URL is already filed anywhere in your KB, you're told where and nothing is written
 5. A table row is inserted, and the inbox note is moved to trash (configurable)
+
+To keep a story from a news digest instead, open the digest note, run **"LinkVault: Keep digest
+story"** and pick the story. LinkVault writes it to the Inbox as a clipped note and files it the
+same way.
 
 If no existing note covers the link, LinkVault creates one named after the subject area
 rather than filing it somewhere approximate. See [Routing](docs/routing.md) for what it does
@@ -79,7 +84,7 @@ Each link uses roughly 1000 tokens across the AI calls. With Claude Haiku, that 
 | --- | --- |
 | [Routing](docs/routing.md) | How a note and section are chosen, when new notes are created, duplicate handling |
 | [KB structure](docs/kb-structure.md) | The file layout LinkVault expects, and the auto-generated index region |
-| [Web Clipper setup](docs/web-clipper.md) | Clipper template and the frontmatter LinkVault reads |
+| [Web Clipper setup](docs/web-clipper.md) | Clipper template, the frontmatter LinkVault reads, and keeping digest stories |
 | [Configuration](docs/configuration.md) | Providers, every setting, prompt variables |
 | [Troubleshooting](docs/troubleshooting.md) | What each message means |
 

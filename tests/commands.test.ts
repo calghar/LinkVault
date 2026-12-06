@@ -114,6 +114,7 @@ describe("commands", () => {
 			{ id: "open-random-unread-link", name: "Open random unread link" },
 			{ id: "mark-link-read", name: "Mark link as read" },
 			{ id: "build-link-digest", name: "Build link digest" },
+			{ id: "keep-digest-story", name: "Keep digest story" },
 		]);
 	});
 });

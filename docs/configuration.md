@@ -68,6 +68,7 @@ A **custom base URL** (Advanced) applies to Anthropic and OpenRouter only. Ollam
 | Index file | Note whose auto-generated region is maintained; excluded from matching | `Index` |
 | Index exclusions | Comma-separated filenames to exclude from AI matching | `Knowledge Base Index` |
 | Inbox folder | Where clipped notes land | `Inbox` |
+| Digest folder | Folder of the generated news digest; **Keep digest story** runs only on notes inside it. See [Keeping digest stories](web-clipper.md#keeping-digest-stories) | `Digest` |
 | Table header marker | Table header string to search for | `\| Title \| Link \| Key Points \|` |
 | After processing | What to do with the inbox file | `trash` |
 
