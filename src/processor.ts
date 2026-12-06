@@ -435,7 +435,7 @@ export type Outcome =
 	| { kind: "needs-confirm" };
 
 // Maps an outcome to the notice processLink has always shown for it.
-function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
+export function reportOutcome(settings: LinkVaultSettings, outcome: Outcome): void {
 	switch (outcome.kind) {
 		case "filed": {
 			const msg = `"${outcome.title}" -> ${outcome.target} > ${outcome.section}`;

@@ -39,6 +39,7 @@ export interface LinkVaultSettings {
 	kbIndexExclusions: string;
 	indexFile: string;
 	inboxFolder: string;
+	digestFolder: string;
 	headerMarker: string;
 	afterProcessing: AfterProcessing;
 
@@ -137,6 +138,7 @@ export const DEFAULT_SETTINGS: LinkVaultSettings = {
 	kbIndexExclusions: "Knowledge Base Index",
 	indexFile: "Index",
 	inboxFolder: "Inbox",
+	digestFolder: "Digest",
 	headerMarker: "| Title | Link | Key Points |",
 	afterProcessing: "trash",
 
@@ -392,6 +394,22 @@ export class LinkVaultSettingTab extends PluginSettingTab {
 							.setValue(this.plugin.settings.inboxFolder)
 							.onChange(async (value) => {
 								this.plugin.settings.inboxFolder = value;
+								await this.plugin.saveSettings();
+							})
+					);
+				},
+			},
+			{
+				name: "Digest folder",
+				desc: "Folder of the generated news digest. Keep digest story files stories from notes inside it.",
+				aliases: ["digest", "news", "folder"],
+				render: (setting) => {
+					setting.addText((text) =>
+						text
+							.setPlaceholder("Digest")
+							.setValue(this.plugin.settings.digestFolder)
+							.onChange(async (value) => {
+								this.plugin.settings.digestFolder = value;
 								await this.plugin.saveSettings();
 							})
 					);

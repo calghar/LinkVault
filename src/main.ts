@@ -19,6 +19,8 @@ import { readApiKey, writeApiKey } from "./secrets";
 import { migratePrompts } from "./prompt-migration";
 import { markActiveRead, openRandomUnread } from "./link-notes/status";
 import { buildLinkDigest } from "./link-notes/digest";
+import { StoryPickerModal, keepDigestStory, keepableStories } from "./digest-keep";
+import type { DigestStory } from "./digest-story";
 
 // Obsidian ignores a command's returned promise, so a rejection would go unhandled.
 function runCommand(fn: () => Promise<void>): () => Promise<void> {
@@ -49,6 +51,17 @@ export default class LinkVaultPlugin extends Plugin {
 		} finally {
 			if (records.length > 0) this.lastRun = records;
 		}
+	}
+
+	// Runs after the picker closes, outside the command callback, so it is wrapped the same way.
+	private keepStory(story: DigestStory): () => Promise<void> {
+		return runCommand(async () => {
+			// A batch may have started while the picker was open.
+			if (refuseDuringBatch()) return;
+			await this.recordRun((onFiled) =>
+				keepDigestStory(this.app, this.settings, story, onFiled, confirmWithModal(this.app))
+			);
+		});
 	}
 
 	async onload(): Promise<void> {
@@ -112,6 +125,17 @@ export default class LinkVaultPlugin extends Plugin {
 			id: "build-link-digest",
 			name: "Build link digest",
 			callback: runCommand(() => buildLinkDigest(this.app, this.settings)),
+		});
+
+		this.addCommand({
+			id: "keep-digest-story",
+			name: "Keep digest story",
+			callback: runCommand(async () => {
+				if (refuseDuringBatch()) return;
+				const stories = await keepableStories(this.app, this.settings);
+				if (!stories) return;
+				new StoryPickerModal(this.app, stories, (story) => void this.keepStory(story)()).open();
+			}),
 		});
 
 		this.addSettingTab(new LinkVaultSettingTab(this.app, this));

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- Added the **Keep digest story** command (`keep-digest-story`): pick a story in a generated digest note, and it is written to the Inbox with Web Clipper properties and filed into the KB
+- Added the `digestFolder` setting, default `Digest`, naming the folder whose notes **Keep digest story** reads
+
 ### Planned
 
 - **Growth** — mobile support (flip `isDesktopOnly`) and a `normalizePath()` pass for clean re-submission.

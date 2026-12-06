@@ -34,9 +34,14 @@ function cutOnWord(text: string): string {
 	return (boundary > 0 ? head.slice(0, boundary) : head).trim();
 }
 
-export function linkNoteFileName(date: string, title: string): string {
+// A title with the characters a file name or a wikilink cannot hold removed, cut on a word.
+export function safeNoteName(title: string): string {
 	const clean = title.replace(FORBIDDEN_CHARS, "").replace(/\s+/g, " ").trim();
-	return `${date} ${cutOnWord(clean) || FALLBACK_TITLE}.md`;
+	return cutOnWord(clean) || FALLBACK_TITLE;
+}
+
+export function linkNoteFileName(date: string, title: string): string {
+	return `${date} ${safeNoteName(title)}.md`;
 }
 
 // `existing` are the paths already in the folder; null when every suffix up to the cap is taken.

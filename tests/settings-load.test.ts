@@ -102,6 +102,7 @@ describe("migrateApiKey", () => {
 			"open-random-unread-link",
 			"mark-link-read",
 			"build-link-digest",
+			"keep-digest-story",
 		]);
 	});
 

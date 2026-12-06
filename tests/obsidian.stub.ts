@@ -119,6 +119,38 @@ export class Setting {
 
 export class Modal {}
 
+// Every suggest modal opened, newest last; a test picks from it.
+export const openedModals: unknown[] = [];
+
+// Not generic: src type-checks against the real class, the stub only has to load.
+export class FuzzySuggestModal {
+	app: App;
+	placeholder = "";
+
+	constructor(app: App) {
+		this.app = app;
+	}
+
+	setPlaceholder(placeholder: string): void {
+		this.placeholder = placeholder;
+	}
+
+	open(): void {
+		openedModals.push(this);
+	}
+}
+
+// Only a type for getActiveViewOfType; the fake app returns whatever view a test set.
+export class MarkdownView {}
+
+// Same split as Obsidian: the subpath keeps its leading "#".
+export function parseLinktext(linktext: string): { path: string; subpath: string } {
+	const at = linktext.indexOf("#");
+	return at === -1
+		? { path: linktext, subpath: "" }
+		: { path: linktext.slice(0, at), subpath: linktext.slice(at) };
+}
+
 export class SecretComponent {
 	onChange(): this {
 		return this;

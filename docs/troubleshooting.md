@@ -12,6 +12,9 @@
 | "Left in Inbox — empty page" | **Detect bad pages** is on and the clip has under 25 words. Re-clip the page, or turn the setting off to file it anyway |
 | "Left in Inbox — blocked page: ..." | **Detect bad pages** is on and the clip is a short block or error page (for example `just a moment`). Open the page, clip it again, or turn the setting off |
 | "No clear section in ... — filed under ..." | The note was chosen confidently but no section fit. Move the row if it landed wrong |
+| "The active file is not a note in the ... folder" | **Keep digest story** runs on a digest note. Open one, or set **Digest folder** to the folder your digest is written to |
+| "No story with a link in ..." | No story in that digest note has an http or https link, so none can be kept |
+| "... was not indexed in time" | Obsidian had not read the new Inbox note's properties after 10 seconds. The note stays in your Inbox; run **Process link to KB** on it |
 | "Index markers are malformed" | The managed region's markers are broken. Restore both, in order, then rebuild |
 | Wrong file or section matched | Enable **Debug mode** to see raw AI responses in the console (Ctrl/Cmd+Shift+I) |
 
